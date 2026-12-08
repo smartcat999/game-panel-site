@@ -21,27 +21,22 @@ export default function InstallCommandBar() {
   };
 
   return (
-    <div className="mt-8 flex max-w-[520px] items-center gap-2 rounded-full border border-white/80 bg-white/90 py-2 pl-5 pr-2 shadow-[0_14px_30px_-18px_rgba(43,58,232,0.45)] backdrop-blur-md">
+    <div className="mt-8 flex max-w-[540px] items-center gap-2 rounded-full border border-white/80 bg-white/90 py-1.5 pl-4 pr-1.5 shadow-[0_12px_28px_-18px_rgba(43,58,232,0.4)] backdrop-blur-md">
       <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-[13px] text-[#14161F]">
         {SITE_LINKS.installCommand}
       </code>
       <button
         type="button"
         onClick={handleCopy}
-        aria-label="复制一键安装命令"
-        className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#2B3AE8] px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-[#2230D0] active:scale-[0.98] ${focusRing}`}
+        aria-label={copied ? "已复制安装命令" : "复制一键安装命令"}
+        title={copied ? "已复制" : "复制安装命令"}
+        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.95] ${focusRing} ${
+          copied
+            ? "bg-[#1D6F42] text-white"
+            : "bg-[#2B3AE8] text-white hover:bg-[#2230D0]"
+        }`}
       >
-        {copied ? (
-          <>
-            <Check className="h-4 w-4" />
-            <span>已复制</span>
-          </>
-        ) : (
-          <>
-            <Copy className="h-4 w-4" />
-            <span>复制命令</span>
-          </>
-        )}
+        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
       </button>
     </div>
   );

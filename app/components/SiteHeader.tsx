@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import LogoMark from "./LogoMark";
 import { SITE_LINKS } from "@/app/lib/catalog";
 
@@ -17,7 +16,7 @@ function GitHubIcon({ className = "h-[18px] w-[18px]" }: { className?: string })
 export default function SiteHeader() {
   return (
     <header className="fixed inset-x-0 top-4 z-40 px-4">
-      <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-2 rounded-full border border-white/75 bg-white/75 pl-3.5 pr-2 shadow-[0_8px_30px_-12px_rgba(43,58,232,0.22)] backdrop-blur-xl sm:pl-4">
+      <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-2 rounded-full border border-white/75 bg-white/75 pl-3.5 pr-2.5 shadow-[0_8px_30px_-12px_rgba(43,58,232,0.22)] backdrop-blur-xl sm:pl-4">
         <Link
           href="/"
           className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full text-[15px] font-semibold tracking-tight text-[#14161F] sm:gap-2.5 ${focusRing}`}
@@ -26,7 +25,7 @@ export default function SiteHeader() {
           <span>GamePanel</span>
         </Link>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <a
             href={SITE_LINKS.github}
             target="_blank"
@@ -41,10 +40,9 @@ export default function SiteHeader() {
             href={SITE_LINKS.demo}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#14161F]/15 bg-white/90 px-3.5 text-sm font-medium text-[#14161F] transition-colors duration-200 hover:border-[#14161F]/35 hover:bg-white sm:px-4 ${focusRing}`}
+            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full bg-[#14161F] px-3.5 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#2B3AE8] ${focusRing}`}
           >
-            <span>在线演示</span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#5B6075]" />
+            在线演示
           </a>
         </div>
       </div>

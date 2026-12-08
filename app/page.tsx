@@ -18,7 +18,8 @@ const focusRing =
 
 export default function HomePage() {
   const announcement = getAnnouncementMeta();
-  const liveEvent = getLiveEvents()[0];
+  const liveEvents = getLiveEvents();
+  const liveEvent = liveEvents[0];
 
   return (
     <div className="min-h-[100dvh] bg-[#F5F7FD] text-[#14161F] antialiased">
@@ -58,8 +59,66 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ---------------------------------------------------------- events (front-and-center right below Hero) */}
+        {liveEvent && (
+          <section className="mx-auto max-w-[1240px] px-6 pb-20 pt-2">
+            <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">当季活动</h2>
+              <Link
+                href="/events"
+                className={`inline-flex items-center gap-1 text-sm font-semibold text-[#2B3AE8] transition-colors hover:text-[#1D2AC2] ${focusRing}`}
+              >
+                <span>全部活动与工具</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            {liveEvents.length === 1 ? (
+              <Link
+                href={liveEvent.href}
+                className={`group grid grid-cols-1 items-center gap-8 rounded-[24px] border border-[#DCE3FB] bg-white p-6 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#BAC8FA] hover:shadow-[0_18px_40px_-28px_rgba(43,58,232,0.35)] sm:p-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 ${focusRing}`}
+              >
+                <div>
+                  <p className="text-sm font-semibold text-[#2B3AE8]">{liveEvent.gameName}</p>
+                  <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#14161F] sm:text-3xl">
+                    {liveEvent.title}
+                  </h3>
+                  <p className="mt-3 max-w-[40ch] text-base leading-relaxed text-[#5B6075]">
+                    {liveEvent.summary}
+                  </p>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B3AE8]">
+                    <span>{liveEvent.actionLabel}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  </span>
+                </div>
+                <DstWinterDiorama compact />
+              </Link>
+            ) : (
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {liveEvents.map((ev) => (
+                  <Link
+                    key={ev.id}
+                    href={ev.href}
+                    className={`group flex flex-col justify-between rounded-[24px] border border-[#DCE3FB] bg-white p-7 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#BAC8FA] ${focusRing}`}
+                  >
+                    <div>
+                      <p className="text-sm font-semibold text-[#2B3AE8]">{ev.gameName}</p>
+                      <h3 className="mt-2 text-xl font-bold text-[#14161F]">{ev.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#5B6075]">{ev.summary}</p>
+                    </div>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B3AE8]">
+                      <span>{ev.actionLabel}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
         {/* ----------------------------------------------------------- games */}
-        <section id="games" className="mx-auto max-w-[1240px] scroll-mt-24 px-6 pb-24 pt-10">
+        <section id="games" className="mx-auto max-w-[1240px] scroll-mt-24 px-6 pb-24 pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">内置 33 款热门游戏</h2>
             <a
@@ -159,32 +218,6 @@ export default function HomePage() {
             </article>
           </div>
         </section>
-
-        {/* ---------------------------------------------------------- events */}
-        {liveEvent && (
-          <section className="mx-auto max-w-[1240px] px-6 pb-24">
-            <div className="grid grid-cols-1 items-center gap-8 rounded-[24px] border border-[#DCE3FB] bg-white p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  饥荒联机版 · 冬日寻宝
-                </h2>
-                <p className="mt-3 max-w-[40ch] text-base leading-relaxed text-[#5B6075]">
-                  {liveEvent.summary}
-                </p>
-                <div className="mt-7">
-                  <Link
-                    href="/events"
-                    className={`inline-flex items-center gap-2 rounded-full bg-[#2B3AE8] px-7 py-3.5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#2230D0] active:scale-[0.98] ${focusRing}`}
-                  >
-                    <span>进入活动广场</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
-              <DstWinterDiorama compact />
-            </div>
-          </section>
-        )}
       </main>
 
       <SiteFooter />

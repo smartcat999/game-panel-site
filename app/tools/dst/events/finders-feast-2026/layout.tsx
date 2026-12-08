@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "冬日寻宝盛宴（Finder's Feast）全图交互点位攻略 · 饥荒联机版",
   description:
-    "2026 饥荒联机版冬日寻宝盛宴（findersfeast.klei.com）每日解谜与实景全图交互点位雷达：D1-D7 精准坐标、科雷官方领奖记录直达与 PC 端按日高亮油猴脚本。",
+    "2026 饥荒联机版冬日寻宝盛宴（findersfeast.klei.com）每日解谜与实景全图交互点位雷达：D1-D8 精准坐标、科雷官方领奖记录直达与 PC 端按日高亮油猴脚本。",
   keywords: [
     "冬日寻宝盛宴",
     "Finder's Feast",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "冬日寻宝盛宴 · 饥荒联机版全图交互点位攻略",
     description:
-      "覆盖 D1–D7 实景全岛缩放点位图、按日精准定位油猴脚本与科雷官方领奖记录直达。",
+      "覆盖 D1–D8 实景全岛缩放点位图、按日精准定位油猴脚本与科雷官方领奖记录直达。",
     type: "website",
     images: [
       {
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "冬日寻宝盛宴 · 饥荒联机版全图交互点位攻略",
     description:
-      "覆盖 D1–D7 实景全岛缩放点位图、按日精准定位油猴脚本与科雷官方领奖记录直达。",
+      "覆盖 D1–D8 实景全岛缩放点位图、按日精准定位油猴脚本与科雷官方领奖记录直达。",
     images: ["/images/tools/dst/events/finders-feast-2026/full-map.jpg"],
   },
 };

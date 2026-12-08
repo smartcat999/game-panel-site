@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         饥荒联机版 Finder's Feast 寻宝高亮雷达（GamePanel Cloud）
 // @namespace    https://dev.gamepanel.site/tools/dst-finders-feast
-// @version      2.2.3
-// @description  纯前端按日精准高亮辅助：独立浮层渲染（点击地图元素不消失）、极简悬浮工具条按 D1-D7 精准标注编号与定位，缩小视野不变形，零凭证读取。
+// @version      2.2.4
+// @description  纯前端按日精准高亮辅助：独立浮层渲染（点击地图元素不消失）、极简悬浮工具条按 D1-D8 精准标注编号与定位，缩小视野不变形，零凭证读取。
 // @author       GamePanel Cloud
 // @match        https://findersfeast.klei.com/*
 // @grant        none
@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "2.2.3";
+  const VERSION = "2.2.4";
   const STYLE_ID = "gp-ff-radar-style";
   const HUD_ID = "gp-ff-radar-hud";
   const OVERLAY_ID = "gp-ff-radar-overlay";
@@ -72,7 +72,6 @@
       hashes: [
         "EB3DE215",
         "0AC3B47B6F383E329C8626432181E94C1F371D83033E39B9EDEDF3D5",
-        "24C94383ADBFF286084C94CA792E4E94556E25C6FCF558255EBBBB23",
       ],
       coords: [
         [14.4, 56.1], [15.9, 21.6], [16.6, 28.7], [33.6, 45.4], [35.8, 36.9],
@@ -136,10 +135,26 @@
         [68.0, 90.2], [78.0, 24.2], [83.0, 68.4], [94.0, 47.7], [97.0, 75.2],
       ],
     },
+    8: {
+      day: 8,
+      title: "9 桶雪球",
+      reward: "节庆绒毛猫帽",
+      tip: "点空全图 9 个雪球木桶，右下底边（89.6%, 98.6%）易漏点。",
+      keywords: ["impossible fight", "ammunition", "cold and round", "这仗没法打", "弹药", "冰凉的圆球", "雪球"],
+      ids: ["2442782", "7768422", "2351256", "6321724", "2374574", "1490549", "7275732", "4457154", "5230950"],
+      hashes: [
+        "24C94383ADBFF286084C94CA792E4E94556E25C6FCF558255EBBBB23",
+        "5B8C9C2A6BDA5297C0975512BE188F3CC6392245052C1B914D748864",
+      ],
+      coords: [
+        [6.4, 72.2], [7.5, 46.8], [10.1, 28.6], [14.0, 23.2], [28.8, 39.2],
+        [31.0, 63.2], [57.0, 94.2], [76.0, 72.2], [89.6, 98.6],
+      ],
+    },
   };
 
-  const LATEST_DAY = 7;
-  let activeDay = LATEST_DAY; // 1..7 or "all"
+  const LATEST_DAY = 8;
+  let activeDay = LATEST_DAY; // 1..8 or "all"
   let highlightOn = true;
   let zoomOut = false;
   let collapsed = false;
@@ -372,10 +387,10 @@
         border-bottom: none;
       }
 
-      /* Single-Row 8-Segment Day Tab Bar */
+      /* Single-Row 9-Segment Day Tab Bar */
       #${HUD_ID} .gp-day-bar {
         display: grid;
-        grid-template-columns: repeat(8, 1fr);
+        grid-template-columns: repeat(9, 1fr);
         gap: 2px;
         padding: 3px;
         border-radius: 8px;
@@ -385,7 +400,7 @@
       #${HUD_ID} .gp-day-btn {
         height: 24px;
         border-radius: 6px;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 600;
         color: #8c99ae;
       }
@@ -982,6 +997,7 @@
           <button type="button" class="gp-day-btn" data-day="5">D5</button>
           <button type="button" class="gp-day-btn" data-day="6">D6</button>
           <button type="button" class="gp-day-btn" data-day="7">D7</button>
+          <button type="button" class="gp-day-btn" data-day="8">D8</button>
           <button type="button" class="gp-day-btn" data-day="all">全</button>
         </div>
 

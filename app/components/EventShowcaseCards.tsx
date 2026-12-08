@@ -9,22 +9,23 @@ const focusRing =
 
 const FEAST_SKINS = [
   { day: 1, name: "礼品包装木甲", img: "/images/tools/dst/events/finders-feast-2026/skins/day1-skin.png" },
-  { day: 2, name: "节日花环", img: "/images/tools/dst/events/finders-feast-2026/skins/day2-skin.png" },
-  { day: 3, name: "冬青长矛", img: "/images/tools/dst/events/finders-feast-2026/skins/day3-skin.png" },
-  { day: 4, name: "驯鹿毛绒火腿棒", img: "/images/tools/dst/events/finders-feast-2026/skins/day4-skin.png" },
-  { day: 5, name: "姜饼箱", img: "/images/tools/dst/events/finders-feast-2026/skins/day5-skin.png" },
+  { day: 2, name: "尤尔节日背包", img: "/images/tools/dst/events/finders-feast-2026/skins/day2-skin.png" },
+  { day: 3, name: "槲寄生飞弹", img: "/images/tools/dst/events/finders-feast-2026/skins/day3-skin.png" },
+  { day: 4, name: "节日毛刷", img: "/images/tools/dst/events/finders-feast-2026/skins/day4-skin.png" },
+  { day: 5, name: "600 科雷点数", img: "/images/tools/dst/events/finders-feast-2026/skins/day5-skin.png" },
   { day: 6, name: "拐杖糖营火", img: "/images/tools/dst/events/finders-feast-2026/skins/day6-skin.png" },
   { day: 7, name: "礼物制图桌", img: "/images/tools/dst/events/finders-feast-2026/skins/day7-skin.png" },
+  { day: 8, name: "节庆绒毛猫帽", img: "/images/tools/dst/events/finders-feast-2026/skins/day8-skin.png" },
 ];
 
 /**
  * Full-bleed Nordic twilight poster card for the 2026 DST Winter Finder's Feast.
  * Combines real stitched Klei island art, looming Deerclops shadow, front-pose
- * Snowfallen diorama, and an interactive 7-skin hover ribbon.
+ * Snowfallen diorama, and an interactive daily skin hover ribbon.
  */
 export function FeastHeroPosterCard() {
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
-  const activeSkin = hoveredDay ? FEAST_SKINS[hoveredDay - 1] : FEAST_SKINS[6];
+  const activeSkin = hoveredDay ? FEAST_SKINS[hoveredDay - 1] : FEAST_SKINS[FEAST_SKINS.length - 1];
 
   return (
     <Link
@@ -57,7 +58,7 @@ export function FeastHeroPosterCard() {
             全岛实景寻宝地图
           </h3>
           <p className="mt-3 max-w-[38ch] text-[15px] leading-relaxed text-white/78">
-            D1 至 D7 免费皮肤实测坐标，4K 全岛地图自由缩放与官方原声。
+            D1 至 D8 免费皮肤实测坐标，4K 全岛地图自由缩放与官方原声。
           </p>
 
           {/* Interactive 7-Skin Prize Ribbon (hover to inspect each day's reward) */}
@@ -265,7 +266,7 @@ export function RadarScriptPosterCard() {
         className="pointer-events-none absolute right-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/18 bg-[#0C142B]/80 px-3 py-1 text-[11px] font-semibold tabular-nums text-white/90 backdrop-blur-md"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-        <span>D1–D7 · v2.2.3</span>
+        <span>D1–D8 · v2.2.4</span>
       </div>
 
       {/* Glowing precision target beacons over map */}

@@ -84,6 +84,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 3.1,
     camZ: 6.3,
   },
+  {
+    day: 8,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day8-snowball.png",
+    height: 1.35,
+    x: -0.35,
+    z: 2.05,
+    camX: 0.75,
+    camZ: 6.5,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

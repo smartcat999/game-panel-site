@@ -34,7 +34,7 @@ export const EVENT_CATALOG: CatalogEntry[] = [
     status: "live",
     title: "2026 冬日寻宝全岛点位",
     shortTitle: "饥荒冬日寻宝",
-    summary: "D1 至 D7 免费皮肤实测坐标与 4000×4000 实景缩放全岛地图。",
+    summary: "D1 至 D8 免费皮肤实测坐标与 4000×4000 实景缩放全岛地图。",
     actionLabel: "查看全岛点位",
     href: "/tools/dst/events/finders-feast-2026",
     featuredVisual: "dst-winter",

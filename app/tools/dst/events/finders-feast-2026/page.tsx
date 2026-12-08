@@ -423,7 +423,7 @@ export default function FindersFeastSubPage() {
                 <div className="space-y-4">
                   <p className="text-xs leading-6 text-[#b3c0d4]">
                     v2.1 独立浮层按日精准过滤（<code className="rounded bg-black/50 px-1.5 py-0.5">@grant none</code>）：支持{" "}
-                    <strong className="text-[#f7cb75]">D1 – D7</strong> 按日切换与自动识别卷轴，仅标注当日任务目标与编号，且点击地图元素后标注不会消失。
+                    <strong className="text-[#f7cb75]">D1 – D8</strong> 按日切换与自动识别卷轴，仅标注当日任务目标与编号，且点击地图元素后标注不会消失。
                   </p>
                   <ol className="space-y-1.5 text-xs text-[#98a6bc]">
                     <li>1. 安装 Tampermonkey 或 Violentmonkey 浏览器扩展</li>

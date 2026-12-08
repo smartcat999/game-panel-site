@@ -35,8 +35,8 @@ export const EVENT_CONFIG = {
   id: "finders-feast-2026",
   periodLabel: "2026 冬季",
   totalDays: 31,
-  unlockedDays: 7,
-  latestDay: 7,
+  unlockedDays: 8,
+  latestDay: 8,
   officialUrl: "https://findersfeast.klei.com/",
   transactionsUrl: "https://accounts.klei.com/account/transactions",
   radarScriptUrl: "/tools/dst-finders-feast-radar.user.js",
@@ -199,11 +199,31 @@ const UNLOCKED_DAYS: DayQuest[] = [
       { x: 97.0, y: 75.2 },
     ],
   },
+  {
+    day: 8,
+    dateLabel: "12月8日",
+    status: "unlocked",
+    target: "点齐全图 9 个装满雪球的木桶，收集打雪仗弹药",
+    reward: "节庆绒毛猫帽",
+    note: "点击每个装有 3 颗雪球的木桶即可收走弹药；右下角最底部边缘（89.6%, 98.6%）藏着 1 桶最容易漏点，点齐 9 桶后点击桌上红丝带雪球领奖。",
+    rewardImage: "/images/tools/dst/events/finders-feast-2026/skins/day8-skin.png",
+    targets: [
+      { x: 6.4, y: 72.2 },
+      { x: 7.5, y: 46.8 },
+      { x: 10.1, y: 28.6 },
+      { x: 14.0, y: 23.2 },
+      { x: 28.8, y: 39.2 },
+      { x: 31.0, y: 63.2 },
+      { x: 57.0, y: 94.2 },
+      { x: 76.0, y: 72.2 },
+      { x: 89.6, y: 98.6, label: "右下底边易漏" },
+    ],
+  },
 ];
 
 function buildMonthQuests(): DayQuest[] {
   const locked: DayQuest[] = [];
-  for (let d = 8; d <= EVENT_CONFIG.totalDays; d++) {
+  for (let d = 9; d <= EVENT_CONFIG.totalDays; d++) {
     locked.push({
       day: d,
       dateLabel: `12月${d}日`,

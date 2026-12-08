@@ -3,8 +3,7 @@ export const SITE_LINKS = {
   gameGuides: "https://github.com/smartcat999/game-panel-lite#支持的游戏",
   deployDocs: "https://github.com/smartcat999/game-panel-lite/blob/main/docs/deployment-and-https.md",
   demo: "https://dev.gamepanel.site",
-  installCommand:
-    "curl -fsSL https://raw.githubusercontent.com/smartcat999/game-panel-lite/main/install.sh | bash",
+  installCommand: "curl -fsSL https://gamepanel.site/install.sh | bash",
 } as const;
 
 export type CatalogItemStatus = "live" | "evergreen" | "archived";

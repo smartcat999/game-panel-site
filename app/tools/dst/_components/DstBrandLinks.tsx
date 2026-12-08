@@ -17,14 +17,15 @@ function GitHubIcon({ className = "h-4 w-4" }: { className?: string }) {
  */
 export function DstBrandLinks() {
   return (
-    <div className="pointer-events-auto flex shrink-0 items-center gap-3.5 text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
+    <div className="pointer-events-auto flex shrink-0 items-center gap-2.5 text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)] sm:gap-3.5">
       <Link
         href="/"
+        aria-label="GamePanel 开源项目官网"
         title="GamePanel 开源项目官网"
-        className="inline-flex items-center gap-1.5 text-[13px] font-semibold tracking-tight whitespace-nowrap transition-opacity hover:opacity-100 opacity-90"
+        className="inline-flex items-center gap-1.5 text-[13px] font-semibold tracking-tight whitespace-nowrap opacity-90 transition-opacity hover:opacity-100"
       >
-        <LogoMark className="h-4 w-4 shrink-0" />
-        <span>GamePanel</span>
+        <LogoMark className="h-[18px] w-[18px] shrink-0 sm:h-4 sm:w-4" />
+        <span className="hidden sm:inline">GamePanel</span>
       </Link>
       <a
         href={SITE_LINKS.github}
@@ -34,7 +35,7 @@ export function DstBrandLinks() {
         title="GitHub"
         className="inline-flex items-center justify-center opacity-80 transition-opacity hover:opacity-100"
       >
-        <GitHubIcon className="h-4 w-4" />
+        <GitHubIcon className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
       </a>
     </div>
   );

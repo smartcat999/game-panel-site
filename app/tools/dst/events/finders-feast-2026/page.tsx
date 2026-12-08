@@ -104,10 +104,10 @@ export default function FindersFeastSubPage() {
 
       {/* 1. CLEAN TOP BAR */}
       <header className="relative z-20 mx-auto flex h-16 w-full max-w-[1360px] items-center justify-between gap-2 px-3 sm:px-5 md:px-10">
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <Link
             href="/tools/dst"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-[#f0ad42] hover:text-white sm:px-3.5"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-[#f0ad42] hover:text-white sm:px-3.5"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
             <span className="sm:hidden">返回</span>

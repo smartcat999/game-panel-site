@@ -7,10 +7,10 @@ ENV npm_config_update_notifier=false
 ENV npm_config_audit=false
 ENV npm_config_fund=false
 ENV CI=true
-RUN npm install -g pnpm@10.6.5 --registry=${NPM_REGISTRY}
+RUN npm install -g pnpm@9.15.4 --registry=${NPM_REGISTRY}
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm --ignore-workspace install --frozen-lockfile --registry=${NPM_REGISTRY}
+RUN pnpm --ignore-workspace install --frozen-lockfile --registry=https://registry.npmmirror.com
 
 FROM dependencies AS build
 

@@ -30,6 +30,7 @@ export default function SiteHeader() {
             href={SITE_LINKS.github}
             target="_blank"
             rel="noopener noreferrer"
+            data-umami-event="click-github"
             aria-label="GitHub 开源仓库"
             title="GitHub 开源仓库"
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#374151] transition-colors duration-200 hover:bg-[#14161F]/[0.06] hover:text-[#14161F] ${focusRing}`}
@@ -40,6 +41,7 @@ export default function SiteHeader() {
             href={SITE_LINKS.demo}
             target="_blank"
             rel="noopener noreferrer"
+            data-umami-event="click-demo"
             className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full bg-[#14161F] px-3.5 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#2B3AE8] ${focusRing}`}
           >
             在线演示

@@ -30,6 +30,7 @@ export default function InstallCommandBar() {
       <button
         type="button"
         onClick={handleCopy}
+        data-umami-event="copy-install-command"
         aria-label={copied ? "已复制安装命令" : "复制一键安装命令"}
         title={copied ? "已复制" : "复制安装命令"}
         className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.95] ${focusRing} ${

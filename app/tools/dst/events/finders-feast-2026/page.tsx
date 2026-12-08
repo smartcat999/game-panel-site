@@ -150,6 +150,7 @@ export default function FindersFeastSubPage() {
           <button
             type="button"
             onClick={() => setModal("radar")}
+            data-umami-event="open-feast-radar"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3 py-1.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:px-3.5"
           >
             <Radar className="h-3.5 w-3.5 shrink-0 text-[#7cc6f7]" />
@@ -206,6 +207,7 @@ export default function FindersFeastSubPage() {
                 <button
                   type="button"
                   onClick={() => setModal("annotated")}
+                  data-umami-event="open-feast-pinmap"
                   className="group mt-4 flex w-full items-center gap-3.5 rounded-2xl border border-white/15 bg-[#080d16]/90 p-2.5 text-left transition hover:border-[#f0ad42]/70 hover:bg-[#0d1422]"
                 >
                   <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black">
@@ -251,6 +253,7 @@ export default function FindersFeastSubPage() {
                       href={EVENT_CONFIG.officialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      data-umami-event="click-klei-official"
                       className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#c93b2b] px-4 text-xs font-bold whitespace-nowrap text-white shadow-[0_8px_22px_rgba(201,59,43,0.4)] transition hover:brightness-110"
                     >
                       <span>前往官方页</span>

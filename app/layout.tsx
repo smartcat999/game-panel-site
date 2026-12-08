@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,15 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script
+          src="/u.js"
+          data-website-id="41f7b46e-0ed5-419b-a86c-a9c2f060fee4"
+          data-domains="gamepanel.site"
+          strategy="afterInteractive"
+        />
+      </body>
     </html>
   );
 }

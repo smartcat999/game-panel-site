@@ -1007,7 +1007,7 @@
           <span id="gp-ff-count">等待加载…</span>
           <div class="gp-foot-links">
             <a class="gp-link-muted" href="https://accounts.klei.com/account/transactions" target="_blank" rel="noreferrer">领奖记录 ↗</a>
-            <a href="https://dev.gamepanel.site/tools/dst/finders-feast" target="_blank" rel="noreferrer">点位图 ↗</a>
+            <a href="https://gamepanel.site/tools/dst/events/finders-feast-2026" target="_blank" rel="noreferrer">点位图 ↗</a>
           </div>
         </div>
       </div>

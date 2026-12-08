@@ -12,35 +12,32 @@ function GitHubIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   );
 }
 
-/** Shared open-source brand links across all immersive game event microsites. */
+/**
+ * Single unified translucent dark capsule (GamePanel | GitHub) that harmonizes
+ * cleanly with both the warm DST shadow-theater stage and the twilight event map.
+ */
 export function DstBrandLinks() {
   return (
-    <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+    <div className="pointer-events-auto inline-flex h-8 shrink-0 items-center rounded-full border border-white/14 bg-black/45 p-0.5 backdrop-blur-md">
       <Link
-        href="/events"
-        title="查看全部游戏活动与开源工具"
-        className="hidden h-8 shrink-0 items-center rounded-full border border-white/15 bg-[#0e1420]/75 px-3 text-xs font-medium whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 hover:text-white sm:inline-flex"
+        href="/"
+        title="GamePanel 开源项目官网"
+        className="inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap text-white/90 transition-colors hover:bg-white/10 hover:text-white"
       >
-        活动广场
+        <LogoMark className="h-3.5 w-3.5 shrink-0" />
+        <span>GamePanel</span>
       </Link>
+      <span aria-hidden="true" className="h-3.5 w-px bg-white/16" />
       <a
         href={SITE_LINKS.github}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="GamePanel Lite GitHub 开源仓库"
-        title="GitHub 开源仓库"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#0e1420]/75 text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 hover:text-white"
+        aria-label="GitHub 开源仓库"
+        title="GitHub"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white"
       >
-        <GitHubIcon className="h-4 w-4" />
+        <GitHubIcon className="h-3.5 w-3.5" />
       </a>
-      <Link
-        href="/"
-        title="了解开源游戏面板 GamePanel"
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/92 px-3 text-xs font-bold whitespace-nowrap text-[#14161F] shadow-md transition hover:bg-white sm:px-3.5"
-      >
-        <LogoMark className="h-4 w-4 shrink-0" />
-        <span>GamePanel</span>
-      </Link>
     </div>
   );
 }

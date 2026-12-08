@@ -26,7 +26,7 @@ export default function DstWinterDiorama({ compact = false }: { compact?: boolea
           compact ? "h-[185px]" : "h-[228px]"
         }`}
       />
-      <div className="relative z-10 mb-3.5 flex items-end justify-center">
+      <div className="relative z-10 mb-3.5 flex origin-bottom scale-[0.74] items-end justify-center sm:scale-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/tools/dst/cast/willow-snowfallen-in-game.png"

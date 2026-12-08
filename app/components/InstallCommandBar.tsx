@@ -22,9 +22,11 @@ export default function InstallCommandBar() {
 
   return (
     <div className="mt-8 flex max-w-[540px] items-center gap-2 rounded-full border border-white/80 bg-white/90 py-1.5 pl-4 pr-1.5 shadow-[0_12px_28px_-18px_rgba(43,58,232,0.4)] backdrop-blur-md">
-      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-[13px] text-[#14161F]">
-        {SITE_LINKS.installCommand}
-      </code>
+      <div className="no-scrollbar min-w-0 flex-1 overflow-x-auto [mask-image:linear-gradient(to_right,#000_90%,transparent)]">
+        <code className="block whitespace-nowrap py-1 pr-6 text-[13px] leading-normal text-[#14161F]">
+          {SITE_LINKS.installCommand}
+        </code>
+      </div>
       <button
         type="button"
         onClick={handleCopy}

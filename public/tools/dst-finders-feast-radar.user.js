@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         饥荒联机版 Finder's Feast 寻宝高亮雷达（GamePanel Cloud）
 // @namespace    https://dev.gamepanel.site/tools/dst-finders-feast
-// @version      2.2.4
-// @description  纯前端按日精准高亮辅助：独立浮层渲染（点击地图元素不消失）、极简悬浮工具条按 D1-D8 精准标注编号与定位，缩小视野不变形，零凭证读取。
+// @version      2.2.5
+// @description  纯前端按日精准高亮辅助：独立浮层渲染（点击地图元素不消失）、极简悬浮工具条按 D1-D9 精准标注编号与定位，缩小视野不变形，零凭证读取。
 // @author       GamePanel Cloud
 // @match        https://findersfeast.klei.com/*
 // @grant        none
@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "2.2.4";
+  const VERSION = "2.2.5";
   const STYLE_ID = "gp-ff-radar-style";
   const HUD_ID = "gp-ff-radar-hud";
   const OVERLAY_ID = "gp-ff-radar-overlay";
@@ -151,10 +151,26 @@
         [31.0, 63.2], [57.0, 94.2], [76.0, 72.2], [89.6, 98.6],
       ],
     },
+    9: {
+      day: 9,
+      title: "7 座暗灯猪人房",
+      reward: "姜饼留声机",
+      tip: "点亮猪王石碑雪地周边 7 座木板猪人房，沃比身后有 1 座。",
+      keywords: ["darkened inside", "rickety planks", "lit up", "earn all their thanks", "黑得看不清", "木板房", "点亮", "感谢声"],
+      ids: ["4684864683", "2357345733", "4637634287", "9657846436", "1634645847", "2352653732", "7634573452"],
+      hashes: [
+        "1BDBCB37AE7451A00F323E99AEF2C82CF43F8A78431A747CEB493554",
+        "27E4923A7D116C0EEAC655DF44D0528083968FBA4AAE37120D86BCE2",
+      ],
+      coords: [
+        [35.5, 77.2], [38.9, 63.8], [41.1, 65.2], [51.8, 84.7],
+        [55.6, 72.1], [57.3, 68.7], [58.8, 80.5],
+      ],
+    },
   };
 
-  const LATEST_DAY = 8;
-  let activeDay = LATEST_DAY; // 1..8 or "all"
+  const LATEST_DAY = 9;
+  let activeDay = LATEST_DAY; // 1..9 or "all"
   let highlightOn = true;
   let zoomOut = false;
   let collapsed = false;
@@ -387,10 +403,10 @@
         border-bottom: none;
       }
 
-      /* Single-Row 9-Segment Day Tab Bar */
+      /* Clean 5-Column Day Tab Grid (Scales cleanly as days unlock) */
       #${HUD_ID} .gp-day-bar {
         display: grid;
-        grid-template-columns: repeat(9, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         gap: 2px;
         padding: 3px;
         border-radius: 8px;
@@ -998,6 +1014,7 @@
           <button type="button" class="gp-day-btn" data-day="6">D6</button>
           <button type="button" class="gp-day-btn" data-day="7">D7</button>
           <button type="button" class="gp-day-btn" data-day="8">D8</button>
+          <button type="button" class="gp-day-btn" data-day="9">D9</button>
           <button type="button" class="gp-day-btn" data-day="all">全</button>
         </div>
 

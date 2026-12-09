@@ -35,8 +35,8 @@ export const EVENT_CONFIG = {
   id: "finders-feast-2026",
   periodLabel: "2026 冬季",
   totalDays: 31,
-  unlockedDays: 8,
-  latestDay: 8,
+  unlockedDays: 9,
+  latestDay: 9,
   officialUrl: "https://findersfeast.klei.com/",
   transactionsUrl: "https://accounts.klei.com/account/transactions",
   radarScriptUrl: "/tools/dst-finders-feast-radar.user.js",
@@ -219,11 +219,29 @@ const UNLOCKED_DAYS: DayQuest[] = [
       { x: 89.6, y: 98.6, label: "右下底边易漏" },
     ],
   },
+  {
+    day: 9,
+    dateLabel: "12月9日",
+    status: "unlocked",
+    target: "点亮全图 7 座暗灯的猪人房，换取猪人们的感谢",
+    reward: "姜饼留声机",
+    note: "7 座摇摇晃晃的木板猪人房全部集中在地图中下部的猪王石碑雪地周边，无需先拾取道具，每座点击 1 下窗户即亮起暖黄灯光，点齐 7 座后点中央木桌金丝带木盒领奖。",
+    rewardImage: "/images/tools/dst/events/finders-feast-2026/skins/day9-skin.png",
+    targets: [
+      { x: 35.5, y: 77.2, label: "猪王石碑左侧" },
+      { x: 38.9, y: 63.8, label: "北侧双拼左屋" },
+      { x: 41.1, y: 65.2, label: "北侧双拼右屋" },
+      { x: 51.8, y: 84.7, label: "沃比身后南屋" },
+      { x: 55.6, y: 72.1, label: "石碑东北左屋" },
+      { x: 57.3, y: 68.7, label: "营火正南右屋" },
+      { x: 58.8, y: 80.5, label: "最右石碑旁" },
+    ],
+  },
 ];
 
 function buildMonthQuests(): DayQuest[] {
   const locked: DayQuest[] = [];
-  for (let d = 9; d <= EVENT_CONFIG.totalDays; d++) {
+  for (let d = 10; d <= EVENT_CONFIG.totalDays; d++) {
     locked.push({
       day: d,
       dateLabel: `12月${d}日`,

@@ -93,6 +93,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 0.75,
     camZ: 6.5,
   },
+  {
+    day: 9,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day9-pighouse.png",
+    height: 1.95,
+    x: 3.55,
+    z: 1.9,
+    camX: 4.45,
+    camZ: 6.6,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

@@ -43,7 +43,7 @@ export const DST_EVENT_TIMELINE: DstEventNode[] = [
     themeLabel: "3D 雪原营火孤岛 · 运镜漫游",
     status: "live",
     href: LATEST_FINDERS_FEAST_HREF,
-    highlight: "已更新至第 7 日（礼物制图桌）· 含交互全图点位与 PC 精准雷达",
+    highlight: "已更新至第 9 日（姜饼留声机）· 含交互全图点位与 PC 精准雷达",
     accentColor: "#e6a43c",
     arcColor: "#6fb3d2",
     camPreset: { x: -0.25, y: 1.55, z: 8.6, lookX: -0.05 },

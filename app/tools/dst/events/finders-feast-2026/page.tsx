@@ -417,7 +417,7 @@ export default function FindersFeastSubPage() {
                 <h2 className="font-serif text-lg font-black">
                   {modal === "calendar" && "十二月 31 日活动日历"}
                   {modal === "vault" && "科雷官方额外福利链接（直连 klei.com）"}
-                  {modal === "radar" && "PC 端按日精准高亮油猴脚本 v2.2"}
+                  {modal === "radar" && "PC 端按日精准高亮油猴脚本 v2.2.5"}
                 </h2>
                 <button
                   type="button"
@@ -484,13 +484,13 @@ export default function FindersFeastSubPage() {
               {modal === "radar" && (
                 <div className="space-y-4">
                   <p className="text-xs leading-6 text-[#b3c0d4]">
-                    v2.1 独立浮层按日精准过滤（<code className="rounded bg-black/50 px-1.5 py-0.5">@grant none</code>）：支持{" "}
-                    <strong className="text-[#f7cb75]">D1 – D8</strong> 按日切换与自动识别卷轴，仅标注当日任务目标与编号，且点击地图元素后标注不会消失。
+                    v2.2.5 独立浮层按日精准过滤（<code className="rounded bg-black/50 px-1.5 py-0.5">@grant none</code>）：支持{" "}
+                    <strong className="text-[#f7cb75]">D1 – D9</strong> 按日切换与自动识别卷轴，仅标注当日任务目标与编号，且点击地图元素后标注不会消失。
                   </p>
                   <ol className="space-y-1.5 text-xs text-[#98a6bc]">
                     <li>1. 安装 Tampermonkey 或 Violentmonkey 浏览器扩展</li>
-                    <li>2. 点击下方按钮覆盖更新至 v2.1.0（右下角标题显示「精准雷达 v2.1」即生效）</li>
-                    <li>3. 刷新 findersfeast.klei.com，自动亮起当日目标并支持「定位下一个」逐个直达</li>
+                    <li>2. 点击下方按钮覆盖更新至 v2.2.5（右下角悬浮窗支持 D1 – D9 一键切换）</li>
+                    <li>3. 刷新 findersfeast.klei.com，自动亮起当日目标并支持「定位」逐个直达</li>
                   </ol>
                   <a
                     href={EVENT_CONFIG.radarScriptUrl}
@@ -498,7 +498,7 @@ export default function FindersFeastSubPage() {
                     rel="noopener noreferrer"
                     className="inline-flex h-10 items-center rounded-full bg-[#f0ad42] px-5 text-xs font-bold text-[#100d09] hover:brightness-110"
                   >
-                    更新脚本 v2.2.3
+                    更新脚本 v2.2.5
                   </a>
                 </div>
               )}

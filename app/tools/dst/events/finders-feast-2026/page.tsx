@@ -6,6 +6,8 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   Crosshair,
   ExternalLink,
   Gift,
@@ -29,6 +31,7 @@ export default function FindersFeastSubPage() {
   const [bgmPlaying, setBgmPlaying] = useState<boolean>(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const mutedRef = useRef<boolean>(false);
+  const dockTrackRef = useRef<HTMLDivElement | null>(null);
 
   const ensureAudio = useCallback(() => {
     if (!audioRef.current) {
@@ -84,6 +87,26 @@ export default function FindersFeastSubPage() {
   );
 
   const unlockedDays = useMemo(() => DAY_QUESTS.slice(0, EVENT_CONFIG.unlockedDays), []);
+
+  useEffect(() => {
+    const activeBtn = dockTrackRef.current?.querySelector<HTMLElement>(`[data-dock-day="${selectedDay}"]`);
+    activeBtn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [selectedDay]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (modal !== null) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowLeft") {
+        setSelectedDay((d) => Math.max(1, d - 1));
+      } else if (e.key === "ArrowRight") {
+        setSelectedDay((d) => Math.min(EVENT_CONFIG.unlockedDays, d + 1));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modal]);
 
   return (
     <div
@@ -282,21 +305,42 @@ export default function FindersFeastSubPage() {
         </div>
       </main>
 
-      {/* 3. CLEAN BOTTOM DAY SELECTOR (No claim checkmarks!) */}
-      <footer className="relative z-20 mx-auto w-full max-w-[1360px] px-4 pb-5 sm:px-5 md:px-10 md:pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-3xl border border-white/12 bg-[#0c111b]/82 px-3.5 py-2.5 backdrop-blur-xl md:rounded-full md:px-4">
-          <div className="flex flex-wrap items-center gap-1.5">
+      {/* 3. SINGLE-LINE FLOATING DAY DOCK (Scales cleanly to 31 days without wrapping) */}
+      <footer className="relative z-20 mx-auto flex w-full max-w-[1360px] justify-center px-3 pb-4 sm:px-5 md:px-10 lg:pb-8">
+        <div
+          role="navigation"
+          aria-label="每日活动切换"
+          className="inline-flex h-[54px] max-w-full items-center gap-1 rounded-2xl border border-white/12 bg-[#0c111b]/80 px-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:gap-1.5 sm:px-2.5"
+        >
+          <button
+            type="button"
+            aria-label="上一天"
+            title="上一天 (←)"
+            disabled={selectedDay <= 1}
+            onClick={() => setSelectedDay((d) => Math.max(1, d - 1))}
+            className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition-[background-color,color,opacity] duration-150 hover:bg-white/8 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <div
+            ref={dockTrackRef}
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {unlockedDays.map((q) => {
               const active = q.day === selectedDay;
               return (
                 <button
                   key={q.day}
                   type="button"
+                  data-dock-day={q.day}
+                  aria-current={active ? "page" : undefined}
+                  title={`第 ${q.day} 日 · ${q.reward}`}
                   onClick={() => setSelectedDay(q.day)}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
+                  className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 ${
                     active
-                      ? "bg-[#f0ad42] text-[#110d08] shadow"
-                      : "border border-white/12 text-[#d5deeb] hover:border-[#f0ad42] hover:text-white"
+                      ? "bg-[#f0ad42] px-3 text-[#161006] shadow-[0_4px_16px_rgba(240,173,66,0.32)]"
+                      : "px-2.5 text-[#9fb0c7] hover:bg-white/8 hover:text-white"
                   }`}
                 >
                   {q.rewardImage && (
@@ -304,11 +348,13 @@ export default function FindersFeastSubPage() {
                     <img
                       src={q.rewardImage}
                       alt={q.reward}
-                      className="h-5 w-5 shrink-0 object-contain"
+                      className={`h-5 w-5 shrink-0 object-contain transition-opacity duration-150 ${
+                        active ? "opacity-100" : "opacity-85"
+                      }`}
                     />
                   )}
-                  <span>D{q.day}</span>
-                  <span className="hidden md:inline">{q.reward}</span>
+                  <span className="tabular-nums">D{q.day}</span>
+                  {active && <span className="hidden font-extrabold sm:inline">{q.reward}</span>}
                 </button>
               );
             })}
@@ -316,11 +362,27 @@ export default function FindersFeastSubPage() {
 
           <button
             type="button"
-            onClick={() => setModal("calendar")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#e2e8f2] transition hover:border-[#f0ad42]"
+            aria-label="下一天"
+            title="下一天 (→)"
+            disabled={selectedDay >= EVENT_CONFIG.unlockedDays}
+            onClick={() => setSelectedDay((d) => Math.min(EVENT_CONFIG.unlockedDays, d + 1))}
+            className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition-[background-color,color,opacity] duration-150 hover:bg-white/8 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent"
           >
-            <Calendar className="h-3.5 w-3.5 text-[#f0ad42]" />
-            <span>全月 31 日</span>
+            <ChevronRight className="h-4 w-4" />
+          </button>
+
+          <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-white/12 sm:mx-1" />
+
+          <button
+            type="button"
+            onClick={() => setModal("calendar")}
+            title="查看全月 31 日活动日历"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.06] px-2.5 text-xs font-bold tabular-nums whitespace-nowrap text-[#e2e8f2] transition-[border-color,background-color,color] duration-150 hover:border-[#f0ad42]/70 hover:bg-white/10 hover:text-white sm:px-3"
+          >
+            <Calendar className="h-3.5 w-3.5 shrink-0 text-[#f0ad42]" />
+            <span>
+              {EVENT_CONFIG.unlockedDays}/{EVENT_CONFIG.totalDays}
+            </span>
           </button>
         </div>
       </footer>

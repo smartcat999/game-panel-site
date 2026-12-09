@@ -3,20 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { DAY_QUESTS, EVENT_CONFIG } from "@/app/tools/dst/events/finders-feast-2026/data";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B3AE8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FD]";
 
-const FEAST_SKINS = [
-  { day: 1, name: "礼品包装木甲", img: "/images/tools/dst/events/finders-feast-2026/skins/day1-skin.png" },
-  { day: 2, name: "尤尔节日背包", img: "/images/tools/dst/events/finders-feast-2026/skins/day2-skin.png" },
-  { day: 3, name: "槲寄生飞弹", img: "/images/tools/dst/events/finders-feast-2026/skins/day3-skin.png" },
-  { day: 4, name: "节日毛刷", img: "/images/tools/dst/events/finders-feast-2026/skins/day4-skin.png" },
-  { day: 5, name: "600 科雷点数", img: "/images/tools/dst/events/finders-feast-2026/skins/day5-skin.png" },
-  { day: 6, name: "拐杖糖营火", img: "/images/tools/dst/events/finders-feast-2026/skins/day6-skin.png" },
-  { day: 7, name: "礼物制图桌", img: "/images/tools/dst/events/finders-feast-2026/skins/day7-skin.png" },
-  { day: 8, name: "节庆绒毛猫帽", img: "/images/tools/dst/events/finders-feast-2026/skins/day8-skin.png" },
-];
+const FEAST_SKINS = DAY_QUESTS.filter(
+  (q): q is typeof q & { rewardImage: string } => q.status === "unlocked" && Boolean(q.rewardImage)
+).map((q) => ({ day: q.day, name: q.reward, img: q.rewardImage }));
 
 /**
  * Full-bleed Nordic twilight poster card for the 2026 DST Winter Finder's Feast.
@@ -58,7 +52,7 @@ export function FeastHeroPosterCard() {
             全岛实景寻宝地图
           </h3>
           <p className="mt-3 max-w-[38ch] text-[15px] leading-relaxed text-white/78">
-            D1 至 D8 免费皮肤实测坐标，4K 全岛地图自由缩放与官方原声。
+            D1 至 D{EVENT_CONFIG.latestDay} 免费皮肤实测坐标，4K 全岛地图自由缩放与官方原声。
           </p>
 
           {/* Interactive 7-Skin Prize Ribbon (hover to inspect each day's reward) */}

@@ -1,3 +1,5 @@
+import { EVENT_CONFIG } from "@/app/tools/dst/events/finders-feast-2026/data";
+
 export const SITE_LINKS = {
   github: "https://github.com/smartcat999/game-panel-lite",
   gameGuides: "https://github.com/smartcat999/game-panel-lite#支持的游戏",
@@ -34,7 +36,7 @@ export const EVENT_CATALOG: CatalogEntry[] = [
     status: "live",
     title: "2026 冬日寻宝全岛点位",
     shortTitle: "饥荒冬日寻宝",
-    summary: "D1 至 D8 免费皮肤实测坐标与 4000×4000 实景缩放全岛地图。",
+    summary: `D1 至 D${EVENT_CONFIG.latestDay} 免费皮肤实测坐标与 4000×4000 实景缩放全岛地图。`,
     actionLabel: "查看全岛点位",
     href: "/tools/dst/events/finders-feast-2026",
     featuredVisual: "dst-winter",
@@ -57,7 +59,7 @@ export const EVENT_CATALOG: CatalogEntry[] = [
     status: "evergreen",
     title: "冬日寻宝油猴雷达脚本",
     shortTitle: "寻宝雷达脚本",
-    summary: "在 Klei 官方活动页按日精准高亮目标点位，零权限读取。",
+    summary: `v${EVENT_CONFIG.radarVersion} 零权限油猴雷达，装一次自动同步至第 31 天，免每日手动更新。`,
     actionLabel: "安装脚本",
     href: "/tools/dst-finders-feast-radar.user.js",
     external: true,

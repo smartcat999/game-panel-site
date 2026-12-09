@@ -1,9 +1,12 @@
 // ==UserScript==
 // @name         饥荒联机版 Finder's Feast 寻宝高亮雷达（GamePanel Cloud）
 // @namespace    https://dev.gamepanel.site/tools/dst-finders-feast
-// @version      2.2.5
-// @description  纯前端按日精准高亮辅助：独立浮层渲染（点击地图元素不消失）、极简悬浮工具条按 D1-D9 精准标注编号与定位，缩小视野不变形，零凭证读取。
+// @version      2.3.0
+// @description  零权限按日精准高亮辅助：装一次自动热拉最新每日坐标 JSON（同步至第 31 天，免每日重装），独立浮层点击不消失，不读取科雷账号信息。
 // @author       GamePanel Cloud
+// @homepageURL  https://gamepanel.site/tools/dst/events/finders-feast-2026
+// @updateURL    https://gamepanel.site/tools/dst-finders-feast-radar.user.js
+// @downloadURL  https://gamepanel.site/tools/dst-finders-feast-radar.user.js
 // @match        https://findersfeast.klei.com/*
 // @grant        none
 // ==/UserScript==
@@ -11,12 +14,14 @@
 (function () {
   "use strict";
 
-  const VERSION = "2.2.5";
+  const VERSION = "2.3.0";
+  const RULES_URL = "https://gamepanel.site/tools/dst-finders-feast-rules.json";
+  const CACHE_KEY = "gp_ff_rules_cache_v1";
   const STYLE_ID = "gp-ff-radar-style";
   const HUD_ID = "gp-ff-radar-hud";
   const OVERLAY_ID = "gp-ff-radar-overlay";
 
-  const DAY_RULES = {
+  const FALLBACK_RULES = {
     1: {
       day: 1,
       title: "11 个沙滩木箱",
@@ -81,7 +86,7 @@
     5: {
       day: 5,
       title: "5 座姜饼屋",
-      reward: "+600 科雷点数",
+      reward: "600 科雷点数",
       tip: "集中在左上雪原，每座屋门需连点 3 次。",
       keywords: ["gumdrop", "gingerbread", "knock", "door", "姜饼", "敲", "糖果屋"],
       ids: ["262845689", "467357027", "632878983", "363738432", "526993748"],
@@ -102,6 +107,7 @@
       tip: "先点右侧秋林红标矿镐（94%, 42%），再挖 12 块金矿。",
       keywords: ["glittering", "gold", "pickaxe", "tool", "mine", "矿", "工具", "闪光", "鹤嘴锄"],
       toolIds: ["25735478534"],
+      toolLabel: "⛏ 矿镐",
       toolCoords: [[94.0, 42.0]],
       hashes: [
         "3B46838A7FFD2937FB4DF536ACCDE1B22E9F08688F9853890A979224",
@@ -169,8 +175,14 @@
     },
   };
 
-  const LATEST_DAY = 9;
-  let activeDay = LATEST_DAY; // 1..9 or "all"
+  let DAY_RULES = { ...FALLBACK_RULES };
+  let latestDay = getMaxDay();
+  let activeDay = latestDay; // 1..N or "all"
+  let userPinnedDay = false;
+  let rulesSyncState = "builtin"; // "builtin" | "cached" | "syncing" | "synced" | "offline"
+  let rulesUpdatedAt = "";
+  let syncInFlight = false;
+
   let highlightOn = true;
   let zoomOut = false;
   let collapsed = false;
@@ -179,6 +191,138 @@
   let refreshTimer = null;
   let dynamicObserver = null;
   let observedDynamicRoot = null;
+
+  function getSortedDayNumbers() {
+    return Object.keys(DAY_RULES)
+      .map(Number)
+      .filter((n) => Number.isFinite(n) && n > 0)
+      .sort((a, b) => a - b);
+  }
+
+  function getMaxDay() {
+    const days = getSortedDayNumbers();
+    return days.length ? days[days.length - 1] : 1;
+  }
+
+  function normalizeRemoteDay(entry) {
+    if (!entry || !Number.isFinite(Number(entry.day))) return null;
+    const dayNum = Number(entry.day);
+    const radar = entry.radar && typeof entry.radar === "object" ? entry.radar : {};
+    const targets = Array.isArray(entry.targets) ? entry.targets : [];
+
+    const toolTargets = targets.filter((t) => t && t.kind === "tool" && Number.isFinite(t.x) && Number.isFinite(t.y));
+    const mainTargets = targets.filter((t) => t && t.kind !== "tool" && Number.isFinite(t.x) && Number.isFinite(t.y));
+
+    const rule = {
+      day: dayNum,
+      title: radar.title || entry.target || `第 ${dayNum} 日`,
+      reward: entry.reward || `第 ${dayNum} 日奖励`,
+      tip: radar.tip || entry.note || "",
+      keywords: Array.isArray(radar.keywords) ? radar.keywords : [],
+      hashes: Array.isArray(radar.hashes) ? radar.hashes : [],
+      coords: mainTargets.map((t) => [t.x, t.y]),
+    };
+
+    if (Array.isArray(radar.ids) && radar.ids.length) {
+      rule.ids = radar.ids.map(String);
+    }
+    if (Array.isArray(radar.toolIds) && radar.toolIds.length) {
+      rule.toolIds = radar.toolIds.map(String);
+    }
+    if (toolTargets.length) {
+      rule.toolCoords = toolTargets.map((t) => [t.x, t.y]);
+      rule.toolLabel = radar.toolLabel || (toolTargets[0].label ? `⛏ ${toolTargets[0].label}` : "⛏ 道具");
+    } else if (radar.toolLabel) {
+      rule.toolLabel = radar.toolLabel;
+    }
+
+    return rule;
+  }
+
+  function mergeRulesPayload(payload) {
+    if (!payload || !Array.isArray(payload.days) || !payload.days.length) {
+      return { mergedCount: 0, prevLatest: latestDay, nextLatest: latestDay };
+    }
+    const prevLatest = latestDay;
+    let mergedCount = 0;
+    const nextMap = { ...DAY_RULES };
+
+    for (const entry of payload.days) {
+      const normalized = normalizeRemoteDay(entry);
+      if (normalized) {
+        nextMap[normalized.day] = normalized;
+        mergedCount += 1;
+      }
+    }
+
+    if (mergedCount > 0) {
+      DAY_RULES = nextMap;
+      latestDay = getMaxDay();
+      if (typeof payload.updatedAt === "string") {
+        rulesUpdatedAt = payload.updatedAt;
+      }
+    }
+
+    return { mergedCount, prevLatest, nextLatest: latestDay };
+  }
+
+  function loadCachedRules() {
+    try {
+      const raw = window.localStorage.getItem(CACHE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      const { mergedCount } = mergeRulesPayload(parsed);
+      if (mergedCount > 0) {
+        rulesSyncState = "cached";
+        activeDay = latestDay;
+      }
+    } catch (_) {
+      // Ignore storage quota / privacy mode errors cleanly
+    }
+  }
+
+  async function syncRemoteRules(manual = false) {
+    if (syncInFlight) return;
+    syncInFlight = true;
+    rulesSyncState = "syncing";
+    updateHudMeta(document.querySelectorAll("#dynamic-elements .dynamic-element").length);
+
+    try {
+      const url = manual ? `${RULES_URL}?t=${Date.now()}` : RULES_URL;
+      const resp = await fetch(url, { mode: "cors", cache: "no-cache" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const payload = await resp.json();
+      const { mergedCount, prevLatest, nextLatest } = mergeRulesPayload(payload);
+
+      if (mergedCount > 0) {
+        try {
+          window.localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+        } catch (_) {
+          // Ignore storage write errors
+        }
+        rulesSyncState = "synced";
+        renderDayBar();
+
+        const detected = detectDayFromText(getScrollText());
+        if (!userPinnedDay) {
+          if (detected) {
+            activeDay = detected;
+            focusIndex = -1;
+          } else if (nextLatest > prevLatest) {
+            activeDay = nextLatest;
+            focusIndex = -1;
+          }
+        }
+      } else {
+        rulesSyncState = "offline";
+      }
+    } catch (_) {
+      rulesSyncState = rulesSyncState === "syncing" ? (rulesUpdatedAt ? "cached" : "offline") : rulesSyncState;
+    } finally {
+      syncInFlight = false;
+      renderOverlay();
+    }
+  }
 
   function ensureStyle() {
     const existing = document.getElementById(STYLE_ID);
@@ -303,7 +447,7 @@
       #${HUD_ID} .gp-brand {
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
         min-width: 0;
       }
       #${HUD_ID} .gp-dot {
@@ -320,6 +464,25 @@
         font-size: 12.5px;
         font-weight: 700;
         color: #f3f6fb;
+        white-space: nowrap;
+      }
+      #${HUD_ID} .gp-sync-tag {
+        font-size: 10px;
+        font-weight: 600;
+        color: #8c99ae;
+        background: #1c222d;
+        border: 1px solid #2c3545;
+        border-radius: 5px;
+        padding: 0 5px;
+        height: 18px;
+        display: inline-flex;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      #${HUD_ID} .gp-sync-tag.gp-synced {
+        color: #f4d08a;
+        border-color: rgba(240, 165, 41, 0.35);
       }
       #${HUD_ID} .gp-head-right {
         display: flex;
@@ -403,7 +566,7 @@
         border-bottom: none;
       }
 
-      /* Clean 5-Column Day Tab Grid (Scales cleanly as days unlock) */
+      /* Clean 5-Column Day Tab Grid (Caps height cleanly up to 31 days) */
       #${HUD_ID} .gp-day-bar {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
@@ -412,12 +575,17 @@
         border-radius: 8px;
         background: #0d1016;
         border: 1px solid #222936;
+        max-height: 84px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #2c3545 transparent;
       }
       #${HUD_ID} .gp-day-btn {
         height: 24px;
         border-radius: 6px;
         font-size: 10.5px;
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
         color: #8c99ae;
       }
       #${HUD_ID} .gp-day-btn:hover {
@@ -493,7 +661,7 @@
         color: #f4d08a;
       }
 
-      /* Clean Hairline Info Section (Fixed Height -> Zero Vertical Shift Across D1-D7) */
+      /* Clean Hairline Info Section (Fixed Height -> Zero Vertical Shift) */
       #${HUD_ID} .gp-meta {
         padding-top: 9px;
         border-top: 1px solid #222936;
@@ -668,7 +836,12 @@
           rule.toolCoords.some(([tx, ty]) => Math.hypot(item.rect.cx - tx, item.rect.cy - ty) <= 2.3);
         if ((idHit || coordHit) && !seen.has(item.el)) {
           seen.add(item.el);
-          matched.push({ el: item.el, rect: item.rect, kind: "tool", label: "⛏ 矿镐" });
+          matched.push({
+            el: item.el,
+            rect: item.rect,
+            kind: "tool",
+            label: rule.toolLabel || "⛏ 道具",
+          });
         }
       }
     }
@@ -716,6 +889,36 @@
     return [...tools, ...targets];
   }
 
+  function renderDayBar() {
+    const bar = document.getElementById("gp-ff-day-bar");
+    if (!bar) return;
+    const days = getSortedDayNumbers();
+    const frag = document.createDocumentFragment();
+
+    for (const d of days) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gp-day-btn" + (String(activeDay) === String(d) ? " gp-active" : "");
+      btn.setAttribute("data-day", String(d));
+      btn.textContent = `D${d}`;
+      if (DAY_RULES[d]?.reward) {
+        btn.title = `第 ${d} 日 · ${DAY_RULES[d].reward}`;
+      }
+      frag.appendChild(btn);
+    }
+
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "gp-day-btn" + (activeDay === "all" ? " gp-active" : "");
+    allBtn.setAttribute("data-day", "all");
+    allBtn.textContent = "全";
+    allBtn.title = "高亮全部互动元素";
+    frag.appendChild(allBtn);
+
+    bar.innerHTML = "";
+    bar.appendChild(frag);
+  }
+
   function updateHudMeta(totalDynamicCount) {
     const rule = activeDay === "all" ? null : DAY_RULES[activeDay];
     const rewardEl = document.getElementById("gp-ff-reward");
@@ -724,6 +927,7 @@
     const countEl = document.getElementById("gp-ff-count");
     const switchBtn = document.getElementById("gp-ff-hl-btn");
     const dotEl = document.getElementById("gp-ff-dot");
+    const syncTagEl = document.getElementById("gp-ff-sync-tag");
     const counterEl = document.getElementById("gp-ff-counter");
     const zoomBtn = document.getElementById("gp-ff-zoom-btn");
 
@@ -733,6 +937,19 @@
     }
     if (dotEl) {
       dotEl.classList.toggle("gp-off", !highlightOn);
+    }
+    if (syncTagEl) {
+      syncTagEl.textContent = rulesSyncState === "syncing" ? "同步中" : `D1–D${latestDay}`;
+      syncTagEl.classList.toggle("gp-synced", rulesSyncState === "synced");
+      const syncHint =
+        rulesSyncState === "synced"
+          ? `已同步云端最新规则（截至 D${latestDay}${rulesUpdatedAt ? ` · ${rulesUpdatedAt.slice(0, 10)}` : ""}）`
+          : rulesSyncState === "cached"
+            ? `已载入本地缓存规则（截至 D${latestDay}），后台同步中`
+            : rulesSyncState === "syncing"
+              ? "正在从 gamepanel.site 拉取最新每日规则…"
+              : `使用内置规则（截至 D${latestDay}），点击 ↻ 可重试云端同步`;
+      syncTagEl.title = `v${VERSION} · ${syncHint}`;
     }
 
     if (zoomBtn) {
@@ -749,7 +966,8 @@
 
     document.querySelectorAll(`#${HUD_ID} .gp-day-btn`).forEach((btn) => {
       const val = btn.getAttribute("data-day");
-      btn.classList.toggle("gp-active", String(activeDay) === val);
+      const isActive = String(activeDay) === val;
+      btn.classList.toggle("gp-active", isActive);
     });
 
     if (rewardEl && subEl && tipEl) {
@@ -848,6 +1066,10 @@
     activeDay = day;
     if (resetFocus) focusIndex = -1;
     renderOverlay();
+    const activeBtn = document.querySelector(`#${HUD_ID} .gp-day-btn[data-day="${String(day)}"]`);
+    if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+      activeBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   }
 
   function setZoom(enabled) {
@@ -906,9 +1128,9 @@
 
   function detectDayFromText(raw) {
     if (!raw) return null;
-    for (const dayStr of Object.keys(DAY_RULES)) {
-      const rule = DAY_RULES[dayStr];
-      if (rule.keywords.some((kw) => raw.includes(kw.toLowerCase()))) {
+    for (const dayNum of getSortedDayNumbers()) {
+      const rule = DAY_RULES[dayNum];
+      if (rule && Array.isArray(rule.keywords) && rule.keywords.some((kw) => raw.includes(String(kw).toLowerCase()))) {
         return rule.day;
       }
     }
@@ -926,7 +1148,7 @@
       if (detected) {
         selectDay(detected, detected !== activeDay);
       } else if (force) {
-        selectDay(activeDay || LATEST_DAY, false);
+        selectDay(activeDay || latestDay, false);
       }
     };
 
@@ -980,6 +1202,8 @@
   }
 
   function mountHud() {
+    loadCachedRules();
+
     const existingHud = document.getElementById(HUD_ID);
     if (existingHud) {
       if (existingHud.dataset.gpVersion === VERSION) return;
@@ -994,6 +1218,7 @@
         <div class="gp-brand">
           <span class="gp-dot" id="gp-ff-dot"></span>
           <span class="gp-title">寻宝雷达</span>
+          <span class="gp-sync-tag" id="gp-ff-sync-tag">D1–D${latestDay}</span>
         </div>
         <div class="gp-head-right">
           <button type="button" id="gp-ff-hl-btn" class="gp-switch gp-on" aria-pressed="true" title="开关地图标注">
@@ -1005,18 +1230,7 @@
       </div>
 
       <div class="gp-body" id="gp-ff-body">
-        <div class="gp-day-bar">
-          <button type="button" class="gp-day-btn" data-day="1">D1</button>
-          <button type="button" class="gp-day-btn" data-day="2">D2</button>
-          <button type="button" class="gp-day-btn" data-day="3">D3</button>
-          <button type="button" class="gp-day-btn" data-day="4">D4</button>
-          <button type="button" class="gp-day-btn" data-day="5">D5</button>
-          <button type="button" class="gp-day-btn" data-day="6">D6</button>
-          <button type="button" class="gp-day-btn" data-day="7">D7</button>
-          <button type="button" class="gp-day-btn" data-day="8">D8</button>
-          <button type="button" class="gp-day-btn" data-day="9">D9</button>
-          <button type="button" class="gp-day-btn" data-day="all">全</button>
-        </div>
+        <div class="gp-day-bar" id="gp-ff-day-bar"></div>
 
         <div class="gp-actions">
           <button type="button" id="gp-ff-prev-btn" class="gp-btn-step" title="上一个">‹</button>
@@ -1025,7 +1239,7 @@
             <span class="gp-counter" id="gp-ff-counter"></span>
           </button>
           <button type="button" id="gp-ff-zoom-btn" class="gp-btn-sec" title="切换地图缩放">缩小</button>
-          <button type="button" id="gp-ff-refresh-btn" class="gp-btn-step" title="刷新标注">↻</button>
+          <button type="button" id="gp-ff-refresh-btn" class="gp-btn-step" title="刷新标注并拉取最新规则">↻</button>
         </div>
 
         <div class="gp-meta">
@@ -1046,14 +1260,16 @@
       </div>
     `;
     document.body.appendChild(hud);
+    renderDayBar();
 
-    hud.querySelectorAll(".gp-day-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const raw = btn.getAttribute("data-day");
-        const nextDay = raw === "all" ? "all" : Number(raw);
-        highlightOn = true;
-        selectDay(nextDay, true);
-      });
+    document.getElementById("gp-ff-day-bar").addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest(".gp-day-btn") : null;
+      if (!btn) return;
+      const raw = btn.getAttribute("data-day");
+      const nextDay = raw === "all" ? "all" : Number(raw);
+      userPinnedDay = true;
+      highlightOn = true;
+      selectDay(nextDay, true);
     });
 
     document.getElementById("gp-ff-hl-btn").addEventListener("click", () => {
@@ -1063,7 +1279,10 @@
     document.getElementById("gp-ff-prev-btn").addEventListener("click", () => stepFocus(-1));
     document.getElementById("gp-ff-next-btn").addEventListener("click", () => stepFocus(1));
     document.getElementById("gp-ff-zoom-btn").addEventListener("click", toggleZoom);
-    document.getElementById("gp-ff-refresh-btn").addEventListener("click", renderOverlay);
+    document.getElementById("gp-ff-refresh-btn").addEventListener("click", () => {
+      renderOverlay();
+      syncRemoteRules(true);
+    });
     document.getElementById("gp-ff-min-btn").addEventListener("click", (e) => {
       collapsed = !collapsed;
       hud.classList.toggle("gp-collapsed", collapsed);
@@ -1071,6 +1290,7 @@
     });
 
     watchPageLifecycle();
+    syncRemoteRules(false);
   }
 
   if (document.readyState === "loading") {

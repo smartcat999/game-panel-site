@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -9,6 +10,7 @@ import {
   Compass,
   Eye,
   EyeOff,
+  LayoutGrid,
   Maximize2,
   Minimize2,
   Pause,
@@ -18,19 +20,21 @@ import {
   Upload,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
 import { DstBrandLinks } from "../dst/_components/DstBrandLinks";
 import { CHARACTER_CARDS, HOLO_FINISHES, type HoloFinish } from "./cards";
 import { Holo25DCard } from "./Holo25DCard";
 import { Moc3CardCanvas } from "./Moc3CardCanvas";
 
-const TOTAL_SLIDES = CHARACTER_CARDS.length + 1; // 4 official DST 2.5D holo cards + 1 .moc3 slot
+const TOTAL_SLIDES = CHARACTER_CARDS.length + 1; // 18 official DST 2.5D holo cards + 1 .moc3 slot
 
 export default function Live2DGalleryPage() {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [finish, setFinish] = useState<HoloFinish>(CHARACTER_CARDS[0].defaultFinish);
   const [fullscreen, setFullscreen] = useState<boolean>(false);
   const [hideChrome, setHideChrome] = useState<boolean>(false);
+  const [binderOpen, setBinderOpen] = useState<boolean>(false);
   const [paused, setPaused] = useState<boolean>(false);
   const [bgmOn, setBgmOn] = useState<boolean>(false);
   const [gyroOn, setGyroOn] = useState<boolean>(false);
@@ -39,6 +43,7 @@ export default function Live2DGalleryPage() {
   const [moc3Name, setMoc3Name] = useState<string>("自定义 Live2D");
 
   const pointerRef = useRef({ x: 0, y: 0, active: false });
+  const dockTrackRef = useRef<HTMLDivElement | null>(null);
   const bgmRef = useRef<HTMLAudioElement | null>(null);
   const touchStartX = useRef<number | null>(null);
 
@@ -60,6 +65,25 @@ export default function Live2DGalleryPage() {
     }
   }, []);
 
+  // Support optional deep-link ?c=wanda or ?c=wendy
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get("c")?.toLowerCase();
+    if (!slug) return;
+    if (slug === "moc3") {
+      applySlide(CHARACTER_CARDS.length);
+      return;
+    }
+    const idx = CHARACTER_CARDS.findIndex((c) => c.id === slug);
+    if (idx >= 0) applySlide(idx);
+  }, [applySlide]);
+
+  // Smoothly auto-center active character pill in bottom dock
+  useEffect(() => {
+    const activeBtn = dockTrackRef.current?.querySelector<HTMLElement>(`[data-card-idx="${activeIndex}"]`);
+    activeBtn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [activeIndex]);
+
   const goPrev = useCallback(() => {
     applySlide((activeIndex - 1 + TOTAL_SLIDES) % TOTAL_SLIDES);
   }, [activeIndex, applySlide]);
@@ -73,18 +97,21 @@ export default function Live2DGalleryPage() {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (e.key === "ArrowLeft") goPrev();
-      else if (e.key === "ArrowRight") goNext();
-      else if (e.key === "Escape") {
+      if (e.key === "Escape") {
+        setBinderOpen(false);
         setHideChrome(false);
         setFullscreen(false);
+        return;
       }
+      if (binderOpen) return;
+      if (e.key === "ArrowLeft") goPrev();
+      else if (e.key === "ArrowRight") goNext();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goPrev, goNext]);
+  }, [binderOpen, goPrev, goNext]);
 
-  // Pointer & touch drag tilt feeding Holo25DCard
+  // Pointer tilt feeding Holo25DCard
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
@@ -104,7 +131,7 @@ export default function Live2DGalleryPage() {
     };
   }, []);
 
-  // Optional Mobile Gyroscope Tilt (tilting phone sweeps the rainbow laser foil!)
+  // Optional Mobile Gyroscope Tilt
   useEffect(() => {
     if (!gyroOn) return;
     const onOrient = (e: DeviceOrientationEvent) => {
@@ -138,7 +165,7 @@ export default function Live2DGalleryPage() {
     }
   };
 
-  // Optional atmospheric BGM synced to active character
+  // Atmospheric BGM synced to active character
   const toggleBgm = useCallback(() => {
     const src = activeCard?.bgm || "/audio/dst-winter.mp3";
     if (!bgmRef.current) {
@@ -177,11 +204,11 @@ export default function Live2DGalleryPage() {
   }, []);
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (fullscreen) return;
+    if (fullscreen || binderOpen) return;
     touchStartX.current = e.touches[0]?.clientX ?? null;
   };
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (fullscreen || touchStartX.current === null) return;
+    if (fullscreen || binderOpen || touchStartX.current === null) return;
     const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
     const delta = endX - touchStartX.current;
     touchStartX.current = null;
@@ -336,6 +363,9 @@ export default function Live2DGalleryPage() {
             <span className="sm:hidden">3D 镭射卡</span>
             <span className="hidden sm:inline">饥荒 3D 镭射典藏卡</span>
           </span>
+          <span className="hidden rounded-full border border-white/12 bg-white/[0.06] px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#cbd5e1] md:inline">
+            {isMoc3Slot ? ".MOC3" : `${activeIndex + 1} / ${CHARACTER_CARDS.length}`}
+          </span>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -442,14 +472,14 @@ export default function Live2DGalleryPage() {
         </button>
       </main>
 
-      {/* 3. BOTTOM DECK: 4 VIRAL HOLO FINISHES + CHARACTER SWITCHER */}
-      <footer className="relative z-20 mx-auto flex w-full max-w-[820px] flex-col items-center gap-2.5 px-3 pb-4 sm:pb-6">
+      {/* 3. BOTTOM DECK: 4 VIRAL HOLO FINISHES + SCALABLE 18-CHARACTER SINGLE-LINE DOCK + BINDER */}
+      <footer className="relative z-20 mx-auto flex w-full max-w-[1040px] flex-col items-center gap-2.5 px-3 pb-4 sm:pb-6">
         {/* 4 Community-Viral Laser Foil Finish Pills */}
         {activeCard && (
           <div
             role="radiogroup"
             aria-label="切换镭射卡面工艺"
-            className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/12 bg-[#0b111f]/82 px-2 py-1 backdrop-blur-xl"
+            className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/12 bg-[#0b111f]/82 px-1.5 py-1 backdrop-blur-xl sm:gap-1.5 sm:px-2"
           >
             <span className="hidden items-center gap-1 pr-1 pl-1.5 text-[10.5px] font-semibold text-[#94a3b8] sm:inline-flex">
               <Sparkles className="h-3 w-3 text-[#f0ad42]" />
@@ -465,7 +495,7 @@ export default function Live2DGalleryPage() {
                   aria-checked={active}
                   onClick={() => setFinish(opt.id)}
                   data-umami-event={`holo-finish-${opt.id}`}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold transition ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2 text-[11px] font-bold transition sm:px-2.5 ${
                     active
                       ? "bg-white/16 text-white ring-1 ring-white/35"
                       : "text-white/65 hover:bg-white/8 hover:text-white"
@@ -479,52 +509,156 @@ export default function Live2DGalleryPage() {
           </div>
         )}
 
-        {/* Character Card Switcher + .moc3 Importer */}
+        {/* Scalable Single-Line 18-Survivor Horizontal Dock + Binder Button */}
         <div
-          role="tablist"
-          aria-label="切换饥荒典藏角色卡"
-          className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-2xl border border-white/14 bg-[#0c1220]/86 p-1 shadow-xl backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1"
+          role="navigation"
+          aria-label="切换全 18 位饥荒典藏角色卡"
+          className="inline-flex h-[52px] max-w-full items-center gap-1 rounded-2xl border border-white/14 bg-[#0c1220]/86 px-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.52)] backdrop-blur-xl sm:gap-1.5 sm:px-2"
         >
-          {CHARACTER_CARDS.map((c, idx) => {
-            const selected = activeIndex === idx;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => applySlide(idx)}
-                className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl px-1.5 text-[11px] font-bold whitespace-nowrap transition sm:h-9 sm:gap-1.5 sm:px-2.5 sm:text-xs ${
-                  selected ? "bg-white/14 text-white" : "text-white/60 hover:bg-white/8 hover:text-white"
-                }`}
-                style={selected ? { boxShadow: `inset 0 0 0 1px ${c.accent}88` } : undefined}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={c.portrait}
-                  alt={c.name}
-                  className="h-5 w-4 object-contain sm:h-6 sm:w-5"
-                />
-                <span>{c.name}</span>
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="上一位角色"
+            title="上一位角色 (←)"
+            className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition hover:bg-white/10 hover:text-white"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <div
+            ref={dockTrackRef}
+            role="tablist"
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {CHARACTER_CARDS.map((c, idx) => {
+              const selected = activeIndex === idx;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="tab"
+                  data-card-idx={idx}
+                  aria-selected={selected}
+                  title={`${c.name} · ${c.title}`}
+                  onClick={() => applySlide(idx)}
+                  className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-2 text-xs font-bold whitespace-nowrap transition sm:px-2.5 ${
+                    selected ? "bg-white/16 text-white" : "text-white/60 hover:bg-white/8 hover:text-white"
+                  }`}
+                  style={selected ? { boxShadow: `inset 0 0 0 1px ${c.accent}99` } : undefined}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={c.portrait} alt={c.name} className="h-6 w-5 shrink-0 object-contain" />
+                  <span>{c.name}</span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              role="tab"
+              data-card-idx={CHARACTER_CARDS.length}
+              aria-selected={isMoc3Slot}
+              onClick={() => applySlide(CHARACTER_CARDS.length)}
+              className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2.5 text-xs font-bold whitespace-nowrap transition ${
+                isMoc3Slot ? "bg-[#f0ad42] text-[#161006]" : "text-[#f7cb75] hover:bg-[#f0ad42]/15"
+              }`}
+            >
+              <Upload className="h-3.5 w-3.5 shrink-0" />
+              <span>导入 .moc3</span>
+            </button>
+          </div>
 
           <button
             type="button"
-            role="tab"
-            aria-selected={isMoc3Slot}
-            onClick={() => applySlide(CHARACTER_CARDS.length)}
-            className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl px-2 text-[11px] font-bold whitespace-nowrap transition sm:h-9 sm:px-2.5 sm:text-xs ${
-              isMoc3Slot ? "bg-[#f0ad42] text-[#161006]" : "text-[#f7cb75] hover:bg-[#f0ad42]/15"
-            }`}
+            onClick={goNext}
+            aria-label="下一位角色"
+            title="下一位角色 (→)"
+            className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition hover:bg-white/10 hover:text-white"
           >
-            <Upload className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
-            <span className="sm:hidden">.moc3</span>
-            <span className="hidden sm:inline">导入 .moc3</span>
+            <ChevronRight className="h-4 w-4" />
+          </button>
+
+          <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-white/12" />
+
+          <button
+            type="button"
+            onClick={() => setBinderOpen(true)}
+            title="打开 18 位角色卡册总览"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-white/14 bg-white/[0.06] px-2.5 text-xs font-bold tabular-nums whitespace-nowrap text-[#e2e8f2] transition hover:border-[#f0ad42]/70 hover:bg-white/12 hover:text-white"
+          >
+            <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-[#f0ad42]" />
+            <span>{CHARACTER_CARDS.length}</span>
           </button>
         </div>
       </footer>
+
+      {/* 4. COLLECTOR CARD BINDER MODAL (Quick 1-Click Jump Across All 18 DST Survivors!) */}
+      <AnimatePresence>
+        {binderOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setBinderOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[86vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0c111d] p-5 text-[#f3f0e8] shadow-2xl sm:p-6"
+            >
+              <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                  <h2 className="font-serif text-lg font-black">饥荒全 18 位幸存者 · 3D 镭射典藏卡册</h2>
+                  <p className="mt-0.5 text-xs text-[#94a3b8]">点选任意角色立刻展开 2.5D 立体镭射卡</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setBinderOpen(false)}
+                  aria-label="关闭卡册"
+                  className="rounded-full border border-white/15 p-1.5 text-[#9aa8be] hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+                {CHARACTER_CARDS.map((c, idx) => {
+                  const selected = activeIndex === idx;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        applySlide(idx);
+                        setBinderOpen(false);
+                      }}
+                      className={`group flex flex-col items-center rounded-2xl border p-2.5 text-center transition hover:-translate-y-0.5 ${
+                        selected
+                          ? "border-[#f0ad42] bg-[#f0ad42]/16"
+                          : "border-white/10 bg-white/[0.03] hover:border-white/30 hover:bg-white/[0.07]"
+                      }`}
+                    >
+                      <div className="flex h-20 w-full items-center justify-center">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={c.portrait}
+                          alt={c.name}
+                          className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
+                        />
+                      </div>
+                      <span className="mt-1.5 text-xs font-extrabold text-white">{c.name}</span>
+                      <span className="mt-0.5 line-clamp-1 text-[10px] text-[#94a3b8]">{c.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

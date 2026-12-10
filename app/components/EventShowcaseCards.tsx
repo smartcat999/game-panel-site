@@ -260,7 +260,7 @@ export function RadarScriptPosterCard() {
         className="pointer-events-none absolute right-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/18 bg-[#0C142B]/80 px-3 py-1 text-[11px] font-semibold tabular-nums text-white/90 backdrop-blur-md"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-        <span>D1–D8 · v2.2.4</span>
+        <span>D1–D{EVENT_CONFIG.latestDay} · v{EVENT_CONFIG.radarVersion}</span>
       </div>
 
       {/* Glowing precision target beacons over map */}
@@ -286,7 +286,7 @@ export function RadarScriptPosterCard() {
         <p className="text-xs font-semibold text-[#93C5FD]">油猴脚本 · 零权限开源</p>
         <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-white">冬日寻宝精准雷达</h3>
         <p className="mt-1.5 text-sm text-white/78">
-          在官方活动页按日高亮目标，定位自动还原缩放。
+          装一次自动同步至第 31 天，免每日手动更新。
         </p>
         <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#93C5FD]">
           <span>安装脚本</span>
@@ -294,5 +294,67 @@ export function RadarScriptPosterCard() {
         </span>
       </div>
     </a>
+  );
+}
+
+/**
+ * Collector holographic poster card for the 18-survivor 2.5D laser card gallery (/tools/live2d).
+ */
+export function HoloCardsPosterCard() {
+  return (
+    <Link
+      href="/tools/live2d"
+      data-umami-event="open-holo-cards-from-events"
+      className={`group relative flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[24px] bg-[#0B1020] p-7 shadow-[0_20px_48px_-28px_rgba(11,16,32,0.72)] transition-transform duration-300 hover:-translate-y-0.5 ${focusRing}`}
+    >
+      {/* Subtle prismatic holographic aurora background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_24%_22%,rgba(56,189,248,0.34),transparent_52%),radial-gradient(circle_at_78%_28%,rgba(244,63,94,0.3),transparent_54%),linear-gradient(145deg,#0d152a_0%,#151029_55%,#090d19_100%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-45 mix-blend-color-dodge bg-[repeating-linear-gradient(122deg,rgba(255,60,172,0.45)_0%,rgba(255,230,0,0.4)_18%,rgba(0,245,160,0.45)_38%,rgba(56,189,248,0.5)_58%,rgba(167,139,250,0.45)_78%,rgba(255,60,172,0.45)_100%)]"
+      />
+
+      {/* Fanned 3-Card Miniature Official Klei Portrait Showcase */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-5 flex items-center justify-center"
+      >
+        <div className="relative h-[146px] w-[240px]">
+          <div className="absolute top-3 left-2 flex h-[126px] w-[92px] -rotate-12 items-center justify-center rounded-xl border border-white/25 bg-[#121a30]/90 p-1.5 shadow-xl transition-transform duration-500 group-hover:-translate-x-2 group-hover:-rotate-[16deg]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/tools/live2d/official/willow.png" alt="" className="max-h-full max-w-full object-contain" />
+          </div>
+          <div className="absolute top-3 right-2 flex h-[126px] w-[92px] rotate-12 items-center justify-center rounded-xl border border-white/25 bg-[#1a132c]/90 p-1.5 shadow-xl transition-transform duration-500 group-hover:translate-x-2 group-hover:rotate-[16deg]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/tools/live2d/official/wanda.png" alt="" className="max-h-full max-w-full object-contain" />
+          </div>
+          <div className="relative z-10 mx-auto flex h-[138px] w-[102px] items-center justify-center rounded-xl border border-sky-300/60 bg-[linear-gradient(145deg,#183154,#0d1426)] p-1.5 shadow-[0_14px_30px_rgba(0,0,0,0.65)] transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:scale-105">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/tools/live2d/official/wilson.png" alt="" className="max-h-full max-w-full object-contain" />
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom dark vignette for clean legibility */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,24,0.08)_0%,rgba(8,12,24,0.52)_54%,rgba(7,10,20,0.95)_100%)]"
+      />
+
+      <div className="relative z-10">
+        <p className="text-xs font-semibold text-[#7DD3FC]">全 18 角色 · 4 种镭射工艺</p>
+        <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-white">3D 镭射典藏人物卡</h3>
+        <p className="mt-1.5 text-sm text-white/78">
+          2.5D 破框立体景深、体感反光、全屏壁纸与 .moc3 预览。
+        </p>
+        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#7DD3FC]">
+          <span>打开卡册</span>
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+        </span>
+      </div>
+    </Link>
   );
 }

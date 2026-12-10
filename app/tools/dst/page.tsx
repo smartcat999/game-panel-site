@@ -330,6 +330,16 @@ export default function DstTimelineHubPage() {
               </span>
             )}
           </button>
+          <Link
+            href="/tools/live2d"
+            onClick={(e) => e.stopPropagation()}
+            aria-label="全 18 位角色 3D 镭射典藏卡"
+            title="全 18 位角色 3D 镭射典藏卡"
+            className="inline-flex h-8 items-center gap-1 rounded-full border border-[#e6be78]/30 bg-[#1a120c]/60 px-2.5 text-[11px] font-bold whitespace-nowrap text-[#efd29e] backdrop-blur-sm transition hover:bg-[#e6be78] hover:text-[#160f09]"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden sm:inline">镭射卡</span>
+          </Link>
         </div>
 
         {/* Sculpted DST Day / Dusk / Night / Full-Moon Switcher */}

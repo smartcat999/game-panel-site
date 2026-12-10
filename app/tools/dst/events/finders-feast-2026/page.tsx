@@ -13,6 +13,7 @@ import {
   Gift,
   Lock,
   Radar,
+  Sparkles,
   Volume2,
   VolumeX,
   X,
@@ -180,6 +181,16 @@ export default function FindersFeastSubPage() {
             <span className="hidden sm:inline">雷达脚本</span>
             <span className="sm:hidden">雷达</span>
           </button>
+          <Link
+            href="/tools/live2d"
+            data-umami-event="open-holo-cards-from-feast"
+            title="全 18 位饥荒角色 3D 镭射典藏卡"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3 py-1.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-[#f0ad42]/70 hover:text-white sm:px-3.5"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c084fc]" />
+            <span className="hidden sm:inline">镭射卡</span>
+            <span className="sm:hidden">卡片</span>
+          </Link>
           <DstBrandLinks />
         </nav>
       </header>

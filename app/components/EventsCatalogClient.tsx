@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import {
   FeastHeroPosterCard,
+  HoloCardsPosterCard,
   OrigamiTheaterPosterCard,
   RadarScriptPosterCard,
 } from "./EventShowcaseCards";
@@ -66,7 +67,8 @@ export default function EventsCatalogClient() {
       {showDst && (
         <div className="mt-8 space-y-5">
           <FeastHeroPosterCard />
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <HoloCardsPosterCard />
             <OrigamiTheaterPosterCard />
             <RadarScriptPosterCard />
           </div>

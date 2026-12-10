@@ -346,9 +346,9 @@ export function HoloCardsPosterCard() {
 
       <div className="relative z-10">
         <p className="text-xs font-semibold text-[#7DD3FC]">全 18 角色 · 4 种镭射工艺</p>
-        <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-white">3D 镭射典藏人物卡</h3>
+        <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-white">饥荒立体镭射典藏卡</h3>
         <p className="mt-1.5 text-sm text-white/78">
-          2.5D 破框立体景深、体感反光、全屏壁纸与 .moc3 预览。
+          官方立绘破框立体视差、体感反光、全屏壁纸与 .moc3 预览。
         </p>
         <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#7DD3FC]">
           <span>打开卡册</span>

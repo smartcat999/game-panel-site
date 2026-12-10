@@ -360,8 +360,8 @@ export default function Live2DGalleryPage() {
             <span className="sm:hidden">返回</span>
           </Link>
           <span className="font-serif text-sm font-black tracking-wide whitespace-nowrap text-[#faf5ea] sm:text-base">
-            <span className="sm:hidden">3D 镭射卡</span>
-            <span className="hidden sm:inline">饥荒 3D 镭射典藏卡</span>
+            <span className="sm:hidden">立体镭射卡</span>
+            <span className="hidden sm:inline">饥荒立体镭射典藏卡</span>
           </span>
           <span className="hidden rounded-full border border-white/12 bg-white/[0.06] px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#cbd5e1] md:inline">
             {isMoc3Slot ? ".MOC3" : `${activeIndex + 1} / ${CHARACTER_CARDS.length}`}
@@ -611,8 +611,8 @@ export default function Live2DGalleryPage() {
             >
               <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
                 <div>
-                  <h2 className="font-serif text-lg font-black">饥荒全 18 位幸存者 · 3D 镭射典藏卡册</h2>
-                  <p className="mt-0.5 text-xs text-[#94a3b8]">点选任意角色立刻展开 2.5D 立体镭射卡</p>
+                  <h2 className="font-serif text-lg font-black">饥荒全 18 位幸存者 · 立体镭射卡册</h2>
+                  <p className="mt-0.5 text-xs text-[#94a3b8]">点选任意角色，滑动即可欣赏浮雕视差与镭射反光</p>
                 </div>
                 <button
                   type="button"

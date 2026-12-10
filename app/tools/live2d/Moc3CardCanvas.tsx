@@ -25,6 +25,7 @@ interface PixiLive2DWindow extends Window {
         ) => Promise<{
           width: number;
           height: number;
+          internalModel?: { width?: number; height?: number; originalWidth?: number; originalHeight?: number };
           x: number;
           y: number;
           scale: { set: (s: number) => void };
@@ -154,14 +155,18 @@ export function Moc3CardCanvas({
   onModelReady,
 }: Moc3CardCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageHostRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const onModelReadyRef = useRef(onModelReady);
+  onModelReadyRef.current = onModelReady;
+
   const [urlInput, setUrlInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!modelSource || !canvasRef.current || !hostRef.current) return;
+    const stageHost = stageHostRef.current;
+    if (!modelSource || !stageHost || !hostRef.current) return;
     let cancelled = false;
     let app: { destroy: (removeView?: boolean) => void; renderer: { resize: (w: number, h: number) => void } } | null = null;
     let revokedUrls: string[] = [];
@@ -173,14 +178,19 @@ export function Moc3CardCanvas({
       setError(null);
       try {
         const PIXI = await ensureCubismRuntime();
-        if (cancelled || !PIXI || !canvasRef.current || !hostRef.current) return;
+        if (cancelled || !PIXI || !stageHostRef.current || !hostRef.current) return;
+
+        // Always create a brand-new canvas so PixiJS never inherits a lost WebGL context!
+        stageHostRef.current.innerHTML = "";
+        const canvas = document.createElement("canvas");
+        canvas.className = "block h-full w-full";
+        stageHostRef.current.appendChild(canvas);
 
         const rect = hostRef.current.getBoundingClientRect();
         const pixiApp = new PIXI.Application({
-          view: canvasRef.current,
+          view: canvas,
           width: Math.max(200, Math.round(rect.width)),
           height: Math.max(260, Math.round(rect.height)),
-          transparent: true,
           backgroundAlpha: 0,
           antialias: true,
           autoDensity: true,
@@ -203,17 +213,21 @@ export function Moc3CardCanvas({
         const model = await PIXI.live2d!.Live2DModel.from(loadArg, { autoInteract: false });
         if (cancelled) return;
 
+        // Cache unscaled natural dimensions ONCE before calling scale.set()!
+        const natW = model.internalModel?.originalWidth || model.internalModel?.width || model.width || 1000;
+        const natH = model.internalModel?.originalHeight || model.internalModel?.height || model.height || 1400;
+
         const fitModel = () => {
           if (!hostRef.current) return;
           const r = hostRef.current.getBoundingClientRect();
-          pixiApp.renderer.resize(Math.max(200, Math.round(r.width)), Math.max(260, Math.round(r.height)));
-          const natW = model.width || 1000;
-          const natH = model.height || 1400;
-          const scale = Math.min((r.width * 1.15) / natW, (r.height * 1.12) / natH);
+          const w = Math.max(200, Math.round(r.width));
+          const h = Math.max(260, Math.round(r.height));
+          pixiApp.renderer.resize(w, h);
+          const scale = Math.min((w * 1.18) / natW, (h * 1.15) / natH);
           model.scale.set(scale);
           model.anchor.set(0.5, 0.5);
-          model.x = r.width * 0.5;
-          model.y = r.height * 0.55;
+          model.x = w * 0.5;
+          model.y = h * 0.58;
         };
 
         pixiApp.stage.addChild(model);
@@ -239,7 +253,7 @@ export function Moc3CardCanvas({
         ro = new ResizeObserver(fitModel);
         ro.observe(hostRef.current);
 
-        onModelReady?.({ name: modelName });
+        onModelReadyRef.current?.({ name: modelName });
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "模型加载失败，请确认包含 .model3.json 与 .moc3 文件");
@@ -255,10 +269,15 @@ export function Moc3CardCanvas({
       cancelled = true;
       if (onPointerMove) window.removeEventListener("pointermove", onPointerMove);
       ro?.disconnect();
-      app?.destroy(false);
+      try {
+        app?.destroy(true);
+      } catch {
+        // Ignore teardown errors if context was already lost
+      }
+      stageHost.innerHTML = "";
       revokedUrls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [modelSource, onModelReady]);
+  }, [modelSource]);
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -273,7 +292,7 @@ export function Moc3CardCanvas({
       onDrop={handleDrop}
       className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_30%,#1e2942_0%,#0e1422_62%,#080c15_100%)]"
     >
-      <canvas ref={canvasRef} className={`block h-full w-full ${modelSource ? "opacity-100" : "opacity-0"}`} />
+      <div ref={stageHostRef} className={`h-full w-full ${modelSource ? "opacity-100" : "opacity-0"}`} />
 
       {loading && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#0a0f1c]/75 backdrop-blur-sm">

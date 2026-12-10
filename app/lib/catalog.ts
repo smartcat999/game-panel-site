@@ -53,6 +53,17 @@ export const EVENT_CATALOG: CatalogEntry[] = [
     href: "/tools/dst",
   },
   {
+    id: "dst-wilson-live2d",
+    gameId: "dst",
+    gameName: "饥荒联机版",
+    status: "evergreen",
+    title: "威尔逊 Live2D 静图复活",
+    shortTitle: "威尔逊 Live2D",
+    summary: "静态立绘 11 层 Live2D 拆解：视线追踪、摸头彩蛋、猛戳触发掉 San 暗影手与一键拆层透视。",
+    actionLabel: "立即互动",
+    href: "/tools/dst/live",
+  },
+  {
     id: "dst-radar-userscript",
     gameId: "dst",
     gameName: "饥荒联机版",

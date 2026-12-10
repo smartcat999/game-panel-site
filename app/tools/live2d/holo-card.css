@@ -1,0 +1,327 @@
+/* Community-grade 3D Holographic Laser Card & 2.5D Pop-Out Depth System
+ * Inspired by pokemon-cards-css (color-dodge prismatic rainbow beams, cosmos glitter,
+ * etched secret gold foil, dynamic specular spotlight glare, and true translateZ depth). */
+
+.gp-holo-scene {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.gp-holo-card {
+  --mx: 50%;
+  --my: 50%;
+  --bg-x: 50%;
+  --bg-y: 50%;
+  --hyp: 0.4;
+  --rx: 0deg;
+  --ry: 0deg;
+  --px: 0;
+  --py: 0;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  will-change: transform;
+}
+
+/* Base card plate (clipped to rounded corners) */
+.gp-holo-plate {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  transform: translateZ(0px);
+  box-shadow:
+    0 30px 70px -18px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Deep Z-recessed background art inside the plate */
+.gp-holo-bg-depth {
+  position: absolute;
+  inset: -10%;
+  transform: translate3d(calc(var(--px) * -18px), calc(var(--py) * -14px), 0) scale(1.08);
+  will-change: transform;
+}
+
+/* ===================== 1. PRISMATIC RAINBOW LASER FOIL ===================== */
+.gp-foil-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 24px;
+  mix-blend-mode: color-dodge;
+  opacity: calc(0.55 + var(--hyp) * 0.42);
+  transition: opacity 220ms ease;
+}
+
+/* Prism: Classic viral diagonal rainbow laser beams + micro scanlines */
+.gp-holo-card[data-finish="prism"] .gp-foil-layer {
+  background-image:
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 42, 133, 0.92) 0%,
+      rgba(255, 168, 0, 0.92) 10%,
+      rgba(255, 238, 0, 0.92) 18%,
+      rgba(0, 245, 160, 0.92) 28%,
+      rgba(0, 212, 255, 0.95) 38%,
+      rgba(139, 92, 246, 0.95) 48%,
+      rgba(255, 42, 133, 0.92) 58%
+    ),
+    repeating-linear-gradient(
+      -32deg,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  background-size: 280% 280%, 100% 100%;
+  background-position: var(--bg-x) var(--bg-y), center;
+  filter: brightness(0.76) contrast(1.45) saturate(1.45);
+}
+
+/* Cosmos: Starry galaxy holofoil glitter + prismatic scatter */
+.gp-holo-card[data-finish="cosmos"] .gp-foil-layer {
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.95) 0 1.4px, transparent 2.4px),
+    radial-gradient(circle at 76% 18%, rgba(165, 243, 252, 0.95) 0 1.8px, transparent 3px),
+    radial-gradient(circle at 42% 62%, rgba(244, 114, 182, 0.95) 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 82% 72%, rgba(253, 224, 71, 0.95) 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 26% 84%, rgba(129, 140, 248, 0.95) 0 1.8px, transparent 3.2px),
+    repeating-linear-gradient(
+      132deg,
+      #38bdf8 0%,
+      #818cf8 18%,
+      #e879f9 36%,
+      #fb7185 52%,
+      #fde047 70%,
+      #34d399 86%,
+      #38bdf8 100%
+    );
+  background-size:
+    110px 110px,
+    140px 140px,
+    95px 95px,
+    130px 130px,
+    160px 160px,
+    300% 300%;
+  background-position:
+    calc(var(--bg-x) * 0.6) calc(var(--bg-y) * 0.6),
+    calc(var(--bg-x) * -0.5) calc(var(--bg-y) * 0.7),
+    calc(var(--bg-x) * 0.9) calc(var(--bg-y) * -0.4),
+    calc(var(--bg-x) * -0.7) calc(var(--bg-y) * -0.6),
+    calc(var(--bg-x) * 0.4) calc(var(--bg-y) * 0.9),
+    var(--bg-x) var(--bg-y);
+  filter: brightness(0.84) contrast(1.55) saturate(1.6);
+}
+
+/* Gold: Etched Secret Gold Rare metallic foil */
+.gp-holo-card[data-finish="gold"] .gp-foil-layer {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 246, 179, 0.2) 0px,
+      rgba(255, 246, 179, 0.2) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(251, 191, 36, 0.18) 0px,
+      rgba(251, 191, 36, 0.18) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(
+      122deg,
+      #451a03 0%,
+      #b45309 18%,
+      #fde047 34%,
+      #fffbeb 46%,
+      #f59e0b 58%,
+      #78350f 78%,
+      #fef08a 100%
+    );
+  background-size: 100% 100%, 100% 100%, 280% 280%;
+  background-position: center, center, var(--bg-x) var(--bg-y);
+  filter: brightness(0.82) contrast(1.5) saturate(1.35);
+}
+
+/* Aurora: Liquid iridescent pearlescent foil */
+.gp-holo-card[data-finish="aurora"] .gp-foil-layer {
+  background-image:
+    conic-gradient(
+      from calc(var(--px) * 70deg + 140deg) at var(--mx) var(--my),
+      rgba(45, 212, 191, 0.85),
+      rgba(96, 165, 250, 0.85),
+      rgba(192, 132, 252, 0.9),
+      rgba(244, 114, 182, 0.85),
+      rgba(45, 212, 191, 0.85)
+    ),
+    repeating-linear-gradient(
+      105deg,
+      rgba(255, 255, 255, 0.1) 0px,
+      rgba(255, 255, 255, 0.1) 2px,
+      transparent 2px,
+      transparent 7px
+    );
+  background-size: 200% 200%, 100% 100%;
+  background-position: var(--bg-x) var(--bg-y), center;
+  filter: brightness(0.78) contrast(1.35) saturate(1.4);
+}
+
+/* Secondary reverse-angle foil cross-beam (makes tilting look physically laminated!) */
+.gp-foil-cross {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 24px;
+  mix-blend-mode: overlay;
+  opacity: calc(0.45 + var(--hyp) * 0.45);
+  background-image: repeating-linear-gradient(
+    -58deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.04) 12%,
+    rgba(255, 255, 255, 0.34) 18%,
+    rgba(125, 211, 252, 0.25) 22%,
+    rgba(244, 114, 182, 0.25) 26%,
+    transparent 34%
+  );
+  background-size: 260% 260%;
+  background-position: calc(100% - var(--bg-x)) calc(100% - var(--bg-y));
+}
+
+/* Glossy Spotlight Glare sweeping smoothly across card surface */
+.gp-glare-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 24px;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    farthest-corner circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.36) 24%,
+    rgba(0, 0, 0, 0.35) 85%
+  );
+  opacity: calc(0.55 + var(--hyp) * 0.45);
+}
+
+/* Metallic Rim Sheen on outer card border */
+.gp-holo-border {
+  position: absolute;
+  inset: -2px;
+  border-radius: 26px;
+  padding: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    calc(125deg + var(--px) * 45deg),
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(125, 211, 252, 0.55) 22%,
+    rgba(244, 114, 182, 0.55) 48%,
+    rgba(253, 224, 71, 0.72) 74%,
+    rgba(255, 255, 255, 0.6) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transform: translateZ(4px);
+}
+
+/* ===================== 2. TRUE 2.5D POP-OUT LAYERS (translateZ!) ===================== */
+.gp-pop-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(calc(var(--px) * -22px), calc(var(--py) * -16px + 12px), 10px) scale(0.96);
+  filter: brightness(0) blur(14px);
+  opacity: 0.62;
+  will-change: transform;
+}
+
+.gp-pop-character {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(calc(var(--px) * 14px), calc(var(--py) * 10px - 10px), 54px) scale(1.04);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.gp-pop-character-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88%;
+  height: 82%;
+  margin-top: -22px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gp-pop-character-inner[data-breathing="true"] {
+    animation: gpFloatBreath 4.2s ease-in-out infinite;
+  }
+}
+
+@keyframes gpFloatBreath {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.016);
+  }
+}
+
+/* Foreground Laser Glint sweeping across the pop-out character silhouette */
+.gp-pop-holo-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  opacity: calc(0.26 + var(--hyp) * 0.32);
+  background-image: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(125, 211, 252, 0.72) 40%,
+    rgba(255, 255, 255, 0.88) 48%,
+    rgba(244, 114, 182, 0.72) 56%,
+    rgba(253, 224, 71, 0.65) 64%,
+    transparent 78%
+  );
+  background-size: 260% 260%;
+  background-position: var(--bg-x) var(--bg-y);
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+/* Top-most floating HUD & Typography layer (true 2.5D floating above character!) */
+.gp-pop-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(78px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-holo-card {
+    transform: none !important;
+  }
+  .gp-pop-character,
+  .gp-pop-shadow,
+  .gp-holo-bg-depth {
+    transform: none !important;
+  }
+}

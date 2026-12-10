@@ -102,6 +102,16 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 4.45,
     camZ: 6.6,
   },
+  {
+    day: 10,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day10-beehive.png",
+    extraSrc: "/images/tools/dst/events/finders-feast-2026/items/day10-bee.png",
+    height: 1.65,
+    x: -3.25,
+    z: 2.0,
+    camX: -2.15,
+    camZ: 6.6,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

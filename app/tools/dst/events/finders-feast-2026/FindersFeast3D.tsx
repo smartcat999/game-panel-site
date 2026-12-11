@@ -112,6 +112,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: -2.15,
     camZ: 6.6,
   },
+  {
+    day: 11,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day11-merm.png",
+    height: 1.55,
+    x: 1.55,
+    z: 2.35,
+    camX: 2.55,
+    camZ: 6.8,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

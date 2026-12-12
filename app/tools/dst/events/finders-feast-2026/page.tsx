@@ -90,8 +90,13 @@ export default function FindersFeastSubPage() {
   const unlockedDays = useMemo(() => DAY_QUESTS.slice(0, EVENT_CONFIG.unlockedDays), []);
 
   useEffect(() => {
-    const activeBtn = dockTrackRef.current?.querySelector<HTMLElement>(`[data-dock-day="${selectedDay}"]`);
-    activeBtn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    const track = dockTrackRef.current;
+    const activeBtn = track?.querySelector<HTMLElement>(`[data-dock-day="${selectedDay}"]`);
+    if (!track || !activeBtn) return;
+    track.scrollTo({
+      left: activeBtn.offsetLeft + (activeBtn.offsetWidth - track.clientWidth) / 2,
+      behavior: "smooth",
+    });
   }, [selectedDay]);
 
   useEffect(() => {
@@ -127,7 +132,7 @@ export default function FindersFeastSubPage() {
       />
 
       {/* 1. CLEAN TOP BAR */}
-      <header className="relative z-20 mx-auto flex h-16 w-full max-w-[1360px] items-center justify-between gap-2 px-3 sm:px-5 md:px-10">
+      <header className="relative z-20 mx-auto flex min-h-16 w-full max-w-[1360px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5 md:px-10">
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <Link
             href="/tools/dst"
@@ -279,8 +284,33 @@ export default function FindersFeastSubPage() {
                 </button>
               )}
 
+              <div className="mt-4 space-y-1 text-xs leading-5 text-[#dce4f0]">
+                <p>
+                  <strong className="text-[#faf5ea]">网页寻宝盛宴</strong>：12 月漏领的奖励，可在 2027 年 2 月底前到{" "}
+                  <a
+                    href={EVENT_CONFIG.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#f7cb75] underline underline-offset-2 hover:text-white"
+                  >
+                    Klei 网页
+                  </a>补领。
+                </p>
+                <p>
+                  <strong className="text-[#faf5ea]">游戏内冬季盛宴</strong>：北京时间 12 月 18 日凌晨 2 点开启。
+                  <a
+                    href="https://steamcommunity.com/app/322330/announcements/?l=schinese"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#f7cb75] underline underline-offset-2 hover:text-white"
+                  >
+                    Klei 公告
+                  </a>
+                </p>
+              </div>
+
               {/* Official Event CTA + Direct Klei Transactions Verification */}
-              <div className="mt-5 flex items-center gap-2">
+              <div className="mt-3 flex items-center gap-2">
                 {currentQuest.status === "unlocked" ? (
                   <>
                     <a
@@ -336,7 +366,7 @@ export default function FindersFeastSubPage() {
 
           <div
             ref={dockTrackRef}
-            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {unlockedDays.map((q) => {
               const active = q.day === selectedDay;

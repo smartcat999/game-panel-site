@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { DST_SURVIVOR_CATALOG } from "./_lib/cast";
-import { DST_EVENT_TIMELINE, DstEventNode } from "./_lib/events";
+import { DST_EVENT_TIMELINE, DstEventNode, LATEST_FINDERS_FEAST_HREF, WINTERS_FEAST_HREF } from "./_lib/events";
 import { dstAudio } from "./_lib/dstAudio";
 import { DstBrandLinks } from "./_components/DstBrandLinks";
 import { OrigamiPuppet3D, TimeOfDay } from "./_components/OrigamiPuppet3D";
@@ -510,39 +510,8 @@ export default function DstTimelineHubPage() {
             })}
           </div>
 
-          <div className="mt-2.5 flex items-center justify-between gap-3 px-0.5">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                    activeNode.status === "live"
-                      ? "animate-pulse bg-[#c93b2b]"
-                      : "bg-[#e6be78]/50"
-                  }`}
-                />
-                <span className="font-mono text-[10.5px] tracking-wide whitespace-nowrap text-[#cbb89b]">
-                  {activeNode.dateRange}
-                </span>
-              </div>
-              <div className="mt-0.5 truncate font-serif text-base font-black tracking-wide text-[#fff5e2]">
-                {activeNode.title}
-              </div>
-            </div>
-
-            {activeNode.href ? (
-              <Link
-                href={activeNode.href}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#c93b2b] px-4 text-xs font-bold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(201,59,43,0.45)] transition hover:brightness-110"
-              >
-                <span>进入活动</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </Link>
-            ) : (
-              <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#e6be78]/20 bg-[#1a120c]/75 px-3.5 text-xs whitespace-nowrap text-[#a5947c]">
-                <Lock className="h-3 w-3 shrink-0" />
-                <span>筹备中</span>
-              </span>
-            )}
+          <div className="mt-2.5">
+            <SeasonActions event={activeNode} />
           </div>
         </div>
       </footer>
@@ -671,7 +640,7 @@ export default function DstTimelineHubPage() {
                 transition={{ type: "spring", stiffness: 210, damping: 24 }}
                 style={{ x: "-50%", y: "-50%" }}
                 className={`pointer-events-auto absolute z-20 items-center gap-1.5 rounded-full px-3 py-1 text-xs whitespace-nowrap transition-colors sm:px-3.5 ${
-                  Math.abs(offset) >= 2 ? "hidden sm:flex" : "flex"
+                  Math.abs(offset) >= 2 ? "hidden lg:flex" : "flex"
                 } ${
                   isActive
                     ? "border border-[#f3cf88]/85 bg-[#2c1e13] font-bold text-[#fff5df] shadow-[0_0_22px_rgba(230,164,60,0.38)]"
@@ -707,40 +676,8 @@ export default function DstTimelineHubPage() {
                 initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22 }}
-                className="flex items-center gap-3 sm:gap-4"
               >
-                <div className="min-w-0 text-left">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        activeNode.status === "live"
-                          ? "animate-pulse bg-[#c93b2b]"
-                          : "bg-[#e6be78]/50"
-                      }`}
-                    />
-                    <span className="font-mono text-[10.5px] tracking-wide whitespace-nowrap text-[#cbb89b] sm:text-[11px]">
-                      {activeNode.dateRange}
-                    </span>
-                  </div>
-                  <div className="font-serif text-sm font-black tracking-wide whitespace-nowrap text-[#fff5e2] sm:text-lg">
-                    {activeNode.title}
-                  </div>
-                </div>
-
-                {activeNode.href ? (
-                  <Link
-                    href={activeNode.href}
-                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#c93b2b] px-3.5 text-xs font-bold whitespace-nowrap text-white shadow-[0_6px_22px_rgba(201,59,43,0.45)] transition hover:brightness-110 sm:px-4"
-                  >
-                    <span>进入活动</span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-                  </Link>
-                ) : (
-                  <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#e6be78]/20 bg-[#1a120c]/75 px-3 text-xs whitespace-nowrap text-[#a5947c] sm:px-3.5">
-                    <Lock className="h-3 w-3 shrink-0" />
-                    <span>筹备中</span>
-                  </span>
-                )}
+                <SeasonActions event={activeNode} />
               </motion.div>
 
               <button
@@ -760,6 +697,59 @@ export default function DstTimelineHubPage() {
       <div className="pointer-events-none fixed right-3 bottom-2 z-20 hidden text-[10px] tracking-wide text-[#a89880]/55 lg:block">
         非官方玩家同人剧场 · 美术与音乐版权归 Klei Entertainment 所有
       </div>
+    </div>
+  );
+}
+
+function SeasonActions({ event }: { event: DstEventNode }) {
+  if (event.href === LATEST_FINDERS_FEAST_HREF) {
+    return (
+      <div className="grid grid-cols-2 divide-x divide-[#e6be78]/30 md:w-[340px]">
+        {[
+          { href: event.href, title: event.title, label: "网页 · 12.01 起", color: "#f3c579" },
+          { href: WINTERS_FEAST_HREF, title: "冬季盛宴预告", label: "游戏内 · 12.18 开启", color: "#9cd9ef" },
+        ].map(({ href, title, label, color }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group flex min-h-11 flex-col items-center justify-center gap-1 whitespace-nowrap focus-visible:outline-[#f3cf88]"
+          >
+            <span className="bg-[#130d09] px-1 text-[11px] tabular-nums" style={{ color }}>{label}</span>
+            <span className="flex items-center gap-1 font-serif text-sm font-black text-[#fff5e2] group-hover:text-[#f3cf88] min-[360px]:text-base md:text-lg">
+              {title}
+              <ArrowRight className="size-3.5" style={{ color }} />
+            </span>
+          </Link>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-3 px-0.5 md:gap-4">
+      <div className="min-w-0 text-left">
+        <div className="flex items-center gap-1.5">
+          <span className={`size-1.5 shrink-0 rounded-full ${event.status === "live" ? "animate-pulse bg-[#c93b2b]" : "bg-[#e6be78]/50"}`} />
+          <span className="font-mono text-[10.5px] tracking-wide whitespace-nowrap text-[#cbb89b] md:text-[11px]">
+            {event.dateRange}
+          </span>
+        </div>
+        <div className="truncate font-serif text-base font-black tracking-wide text-[#fff5e2] md:text-lg">
+          {event.title}
+        </div>
+      </div>
+      {event.href ? (
+        <Link
+          href={event.href}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#c93b2b] px-4 text-xs font-bold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(201,59,43,0.45)] transition hover:brightness-110"
+        >
+          进入活动 <ArrowRight className="size-3.5" />
+        </Link>
+      ) : (
+        <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#e6be78]/20 bg-[#1a120c]/75 px-3 text-xs whitespace-nowrap text-[#a5947c]">
+          <Lock className="size-3" /> 筹备中
+        </span>
+      )}
     </div>
   );
 }

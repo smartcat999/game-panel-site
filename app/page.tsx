@@ -5,7 +5,7 @@ import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import InstallCommandBar from "./components/InstallCommandBar";
 import HomeHeroIsland from "./components/HomeHeroIsland";
-import { FeastHeroPosterCard } from "./components/EventShowcaseCards";
+import { WinterEventPosters } from "./components/EventShowcaseCards";
 import {
   FEATURED_GAMES,
   getAnnouncementMeta,
@@ -72,7 +72,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <FeastHeroPosterCard />
+            <WinterEventPosters />
           </section>
         )}
 

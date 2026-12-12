@@ -4,11 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowLeft,
   Calendar,
   ChevronLeft,
   ChevronRight,
-  Crosshair,
+  Ellipsis,
   ExternalLink,
   Gift,
   Lock,
@@ -18,12 +17,16 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { EventInvitation, RewardCalendar } from "../../_components/EventPaper";
+import { WINTERS_FEAST_HREF } from "../../_lib/events";
+import { WinterEventHeader } from "../../_components/WinterEventHeader";
 import { DstBrandLinks } from "../../_components/DstBrandLinks";
 import { DAY_QUESTS, EVENT_CONFIG, KLEI_LINKS } from "./data";
 import { FindersFeast3D } from "./FindersFeast3D";
 import { InteractivePinMapModal } from "./InteractivePinMapModal";
+import styles from "./rewards.module.css";
 
-type ModalKind = null | "annotated" | "calendar" | "vault" | "radar";
+type ModalKind = null | "annotated" | "calendar" | "invite" | "vault" | "radar";
 
 export default function FindersFeastSubPage() {
   const [selectedDay, setSelectedDay] = useState<number>(EVENT_CONFIG.latestDay);
@@ -117,7 +120,7 @@ export default function FindersFeastSubPage() {
   return (
     <div
       onPointerDown={unlockBgm}
-      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip bg-[#0b1019] text-[#f3f0e8]"
+      className={`${styles.page} relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip bg-[#0b1019] text-[#f3f0e8]`}
     >
       {/* Standalone 3D Official Klei Winter Diorama (Zero placeholder geometry!) */}
       <FindersFeast3D activeDay={selectedDay} onSelectDay={setSelectedDay} />
@@ -131,23 +134,8 @@ export default function FindersFeastSubPage() {
         }}
       />
 
-      {/* 1. CLEAN TOP BAR */}
-      <header className="relative z-20 mx-auto flex min-h-16 w-full max-w-[1360px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5 md:px-10">
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-          <Link
-            href="/tools/dst"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-[#f0ad42] hover:text-white sm:px-3.5"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-            <span className="sm:hidden">返回</span>
-            <span className="hidden sm:inline">活动时间线</span>
-          </Link>
-          <span className="hidden font-serif text-base font-black tracking-wide whitespace-nowrap text-[#f7f2e7] md:inline">
-            冬日寻宝盛宴
-          </span>
-          <span className="hidden rounded-full border border-[#f0ad42]/30 bg-[#f0ad42]/12 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#f7cb75] lg:inline">
-            {EVENT_CONFIG.periodLabel}
-          </span>
+      <WinterEventHeader current="finders" onInvite={() => setModal("invite")}>
+        <div className="flex shrink-0 items-center gap-1 text-xs min-[360px]:gap-1.5 sm:gap-2">
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
@@ -164,185 +152,157 @@ export default function FindersFeastSubPage() {
           >
             {bgmMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
           </button>
-        </div>
-
-        <nav className="flex shrink-0 items-center gap-1.5 text-xs sm:gap-2">
           <button
             type="button"
             onClick={() => setModal("vault")}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3 py-1.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:px-3.5"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 h-9 px-2 max-[360px]:h-8 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:px-3.5"
           >
             <Gift className="h-3.5 w-3.5 shrink-0 text-[#f0ad42]" />
-            <span className="sm:hidden">福利</span>
-            <span className="hidden sm:inline">额外福利</span>
+            <span className="max-sm:sr-only md:hidden">福利</span>
+            <span className="hidden md:inline">额外福利</span>
           </button>
           <button
             type="button"
             onClick={() => setModal("radar")}
             data-umami-event="open-feast-radar"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3 py-1.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:px-3.5"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 h-9 px-2 max-[360px]:h-8 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:px-3.5"
           >
             <Radar className="h-3.5 w-3.5 shrink-0 text-[#7cc6f7]" />
-            <span className="hidden sm:inline">雷达脚本</span>
-            <span className="sm:hidden">雷达</span>
+            <span className="hidden md:inline">雷达脚本</span>
+            <span className="max-sm:sr-only md:hidden">雷达</span>
           </button>
-          <Link
-            href="/tools/live2d"
-            data-umami-event="open-holo-cards-from-feast"
-            title="全 18 位饥荒角色立体镭射典藏卡"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3 py-1.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-[#f0ad42]/70 hover:text-white sm:px-3.5"
+          <button
+            type="button"
+            popoverTarget="feast-more"
+            aria-label="更多入口"
+            className="grid size-9 max-[360px]:size-8 place-items-center rounded-full border border-white/15 bg-[#0e1420]/75 lg:hidden"
           >
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c084fc]" />
-            <span className="hidden sm:inline">镭射卡</span>
-            <span className="sm:hidden">卡片</span>
-          </Link>
-          <DstBrandLinks />
-        </nav>
-      </header>
+            <Ellipsis className="size-5" />
+          </button>
+          <div id="feast-more" popover="auto" className="fixed inset-auto top-14 right-3 m-0 rounded-2xl border border-white/15 bg-[#101724] p-4 text-white shadow-xl [&_a]:min-h-10">
+            <Link href="/tools/live2d" className="flex items-center gap-2 font-semibold">
+              <Sparkles className="size-4 text-[#c084fc]" />
+              镭射卡
+            </Link>
+            <div className="border-t border-white/10 [&_span]:inline">
+              <DstBrandLinks />
+            </div>
+          </div>
+          <div className="hidden items-center gap-3 lg:flex">
+            <Link
+              href="/tools/live2d"
+              data-umami-event="open-holo-cards-from-feast"
+              title="全 18 位饥荒角色立体镭射典藏卡"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3 py-1.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-[#f0ad42]/70 hover:text-white sm:px-3.5"
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c084fc]" />
+              <span className="hidden sm:inline">镭射卡</span>
+              <span className="sm:hidden">卡片</span>
+            </Link>
+            <DstBrandLinks />
+          </div>
+        </div>
+      </WinterEventHeader>
 
       {/* 2. FOCUSED FLOATING QUEST CARD (Real Klei Sprite + Real Annotated Map + Single Official CTA, Zero Claim State!) */}
-      <main className="pointer-events-none relative z-20 mx-auto flex w-full max-w-[1360px] flex-1 items-end px-5 pb-6 md:items-center md:justify-end md:px-10 md:pb-0">
-        <div className="pointer-events-auto w-full max-w-[400px] rounded-3xl border border-white/15 bg-[#0c111b]/84 p-6 shadow-2xl backdrop-blur-xl">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentQuest.day}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className="min-h-[258px]"
+      <main className="pointer-events-none relative z-20 mx-auto flex w-full max-w-[1360px] flex-1 items-end justify-center px-3 pb-3 md:items-center md:justify-end md:px-10 md:pb-0">
+        <div className="pointer-events-auto w-full max-w-[412px] rounded-3xl border border-white/15 bg-[#0c111b]/90 p-4 md:p-5 shadow-2xl backdrop-blur-xl">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-block rounded-full bg-[#f0ad42]/20 px-3 py-1 text-xs font-bold text-[#f7cb75]">
+                {currentQuest.dateLabel} · 第 {currentQuest.day} 日
+              </span>
+              <h1 className="mt-1.5 text-balance font-serif text-2xl md:text-3xl font-black text-[#faf5ea]">
+                {currentQuest.reward}
+              </h1>
+            </div>
+
+            {currentQuest.rewardImage && (
+              <div className="flex size-16 shrink-0 md:size-20 items-center justify-center rounded-2xl border border-[#f0ad42]/35 bg-gradient-to-b from-[#201912] to-[#111520] p-2 shadow-[0_8px_24px_rgba(240,173,66,0.18)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={currentQuest.rewardImage}
+                  alt={currentQuest.reward}
+                  className="size-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]"
+                />
+              </div>
+            )}
+          </div>
+
+          <p className="mt-2 min-h-10 text-pretty text-sm font-semibold text-[#e6edf7]">
+            {currentQuest.target}
+          </p>
+
+          {/* Clickable Live 1:1 Pin-Overlaid Island Mini-Map Preview */}
+          {currentQuest.status === "unlocked" && (
+            <button
+              type="button"
+              onClick={() => setModal("annotated")}
+              data-umami-event="open-feast-pinmap"
+              className="group mt-3 flex w-full items-center gap-4 text-left"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <span className="inline-block rounded-full bg-[#f0ad42]/20 px-3 py-1 text-xs font-bold text-[#f7cb75]">
-                    {currentQuest.dateLabel} · 第 {currentQuest.day} 日
-                  </span>
-                  <h1 className="mt-3 font-serif text-3xl font-black text-[#faf5ea]">
-                    {currentQuest.reward}
-                  </h1>
-                </div>
-
-                {currentQuest.rewardImage && (
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-[#f0ad42]/35 bg-gradient-to-b from-[#201912] to-[#111520] p-2 shadow-[0_8px_24px_rgba(240,173,66,0.18)]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={currentQuest.rewardImage}
-                      alt={currentQuest.reward}
-                      className="max-h-full max-w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]"
-                    />
-                  </div>
-                )}
+              <div className="relative aspect-square w-[40%] max-w-36 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={EVENT_CONFIG.fullMapImage}
+                  alt={`第 ${currentQuest.day} 日全图点位预览`}
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                />
+                {currentQuest.targets.map((t, idx) => (
+                  <span
+                    key={idx}
+                    style={{ left: `${t.x}%`, top: `${t.y}%` }}
+                    className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/80 shadow ${
+                      t.kind === "tool"
+                        ? "h-2.5 w-2.5 bg-[#ef4444] ring-2 ring-[#fef08a]/80"
+                        : "h-2 w-2 bg-[#f59e0b]"
+                    }`}
+                  />
+                ))}
               </div>
 
-              <p className="mt-2.5 min-h-[2.5rem] text-sm font-semibold text-[#e6edf7]">
-                {currentQuest.target}
-              </p>
-              <p className="mt-1.5 min-h-[2.75rem] text-xs leading-5 text-[#98a6bc]">
-                {currentQuest.note}
-              </p>
+              <div className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-[#faf5ea]">今日寻宝地图</span>
+                <span className="mt-1 block text-xs text-[#b5c3d8]">已标出 {currentQuest.targets.length} 处点位</span>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#f7cb75] group-hover:underline">
+                  查看全图 <ChevronRight className="size-4" />
+                </span>
+              </div>
+            </button>
+          )}
 
-              {/* Clickable Live 1:1 Pin-Overlaid Island Mini-Map Preview */}
-              {currentQuest.status === "unlocked" && (
-                <button
-                  type="button"
-                  onClick={() => setModal("annotated")}
-                  data-umami-event="open-feast-pinmap"
-                  className="group mt-4 flex w-full items-center gap-3.5 rounded-2xl border border-white/15 bg-[#080d16]/90 p-2.5 text-left transition hover:border-[#f0ad42]/70 hover:bg-[#0d1422]"
+          {/* Official Event CTA + Direct Klei Transactions Verification */}
+          <div className="mt-3 flex items-center gap-2">
+            {currentQuest.status === "unlocked" ? (
+              <>
+                <a
+                  href={EVENT_CONFIG.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-umami-event="click-klei-official"
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#c93b2b] px-4 text-xs font-bold whitespace-nowrap text-white shadow-[0_8px_22px_rgba(201,59,43,0.4)] transition hover:brightness-110"
                 >
-                  <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={EVENT_CONFIG.fullMapImage}
-                      alt={`第 ${currentQuest.day} 日全图点位预览`}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
-                    {currentQuest.targets.map((t, idx) => (
-                      <span
-                        key={idx}
-                        style={{ left: `${t.x}%`, top: `${t.y}%` }}
-                        className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/80 shadow ${
-                          t.kind === "tool"
-                            ? "h-2.5 w-2.5 bg-[#ef4444] ring-2 ring-[#fef08a]/80"
-                            : "h-2 w-2 bg-[#f59e0b]"
-                        }`}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#faf5ea]">
-                      <Crosshair className="h-3.5 w-3.5 text-[#f0ad42]" />
-                      <span>交互式全图点位</span>
-                    </div>
-                    <p className="mt-1 text-[11px] leading-4 text-[#98a6bc]">
-                      已精确标出 {currentQuest.targets.length} 处坐标，支持滚轮缩放、拖拽与逐点聚焦
-                    </p>
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#f0ad42]/18 px-2.5 py-0.5 text-[11px] font-bold text-[#f7cb75] transition group-hover:bg-[#f0ad42] group-hover:text-[#110d08]">
-                      查看全图点位
-                    </span>
-                  </div>
-                </button>
-              )}
-
-              <div className="mt-4 space-y-1 text-xs leading-5 text-[#dce4f0]">
-                <p>
-                  <strong className="text-[#faf5ea]">网页寻宝盛宴</strong>：12 月漏领的奖励，可在 2027 年 2 月底前到{" "}
-                  <a
-                    href={EVENT_CONFIG.officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#f7cb75] underline underline-offset-2 hover:text-white"
-                  >
-                    Klei 网页
-                  </a>补领。
-                </p>
-                <p>
-                  <strong className="text-[#faf5ea]">游戏内冬季盛宴</strong>：北京时间 12 月 18 日凌晨 2 点开启。
-                  <a
-                    href="https://steamcommunity.com/app/322330/announcements/?l=schinese"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#f7cb75] underline underline-offset-2 hover:text-white"
-                  >
-                    Klei 公告
-                  </a>
-                </p>
-              </div>
-
-              {/* Official Event CTA + Direct Klei Transactions Verification */}
-              <div className="mt-3 flex items-center gap-2">
-                {currentQuest.status === "unlocked" ? (
-                  <>
-                    <a
-                      href={EVENT_CONFIG.officialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-umami-event="click-klei-official"
-                      className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#c93b2b] px-4 text-xs font-bold whitespace-nowrap text-white shadow-[0_8px_22px_rgba(201,59,43,0.4)] transition hover:brightness-110"
-                    >
-                      <span>前往官方页</span>
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                    <a
-                      href={EVENT_CONFIG.transactionsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="打开科雷官方领奖记录核对皮肤"
-                      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold whitespace-nowrap text-[#e2e8f0] transition hover:border-[#f0ad42] hover:text-white"
-                    >
-                      <span>领奖记录</span>
-                      <ExternalLink className="h-3 w-3 opacity-75" />
-                    </a>
-                  </>
-                ) : (
-                  <span className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 text-xs text-[#8f9db3]">
-                    <Lock className="h-3.5 w-3.5" />
-                    待科雷官方解锁
-                  </span>
-                )}
-              </div>
-            </motion.div>
-          </AnimatePresence>
+                  <span>前往官方页</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={EVENT_CONFIG.transactionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="打开科雷官方领奖记录核对皮肤"
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold whitespace-nowrap text-[#e2e8f0] transition hover:border-[#f0ad42] hover:text-white"
+                >
+                  <span>领奖记录</span>
+                  <ExternalLink className="h-3 w-3 opacity-75" />
+                </a>
+              </>
+            ) : (
+              <span className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 text-xs text-[#8f9db3]">
+                <Lock className="h-3.5 w-3.5" />
+                待科雷官方解锁
+              </span>
+            )}
+          </div>
         </div>
       </main>
 
@@ -417,7 +377,9 @@ export default function FindersFeastSubPage() {
           <button
             type="button"
             onClick={() => setModal("calendar")}
-            title="查看全月 31 日活动日历"
+            aria-haspopup="dialog"
+            aria-label="打开奖励日历"
+            title="打开奖励日历"
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.06] px-2.5 text-xs font-bold tabular-nums whitespace-nowrap text-[#e2e8f2] transition-[border-color,background-color,color] duration-150 hover:border-[#f0ad42]/70 hover:bg-white/10 hover:text-white sm:px-3"
           >
             <Calendar className="h-3.5 w-3.5 shrink-0 text-[#f0ad42]" />
@@ -428,7 +390,19 @@ export default function FindersFeastSubPage() {
         </div>
       </footer>
 
-      {/* 4. CLEAN MODALS (Interactive Full-Map Radar / 31-Day Overview / Extra Klei Links / PC Radar) */}
+      {modal === "calendar" && (
+        <RewardCalendar year={2026} month={12} days={DAY_QUESTS} selectedDay={selectedDay}
+          onSelect={setSelectedDay} onClose={() => setModal(null)} />
+      )}
+      {modal === "invite" && (
+        <EventInvitation title="致幸存者的一封信" onClose={() => setModal(null)}
+          href={WINTERS_FEAST_HREF} action="前往冬季盛宴">
+          <p>寒冬将至，营火已经点燃。</p>
+          <p>今年的冬季盛宴即将到来，新宝物、节日新装和直播掉落等着你。</p>
+          <time dateTime="2026-12-18T02:00:00+08:00">北京时间 12 月 18 日凌晨 2 点开启</time>
+        </EventInvitation>
+      )}
+
       <AnimatePresence>
         {modal === "annotated" && (
           <InteractivePinMapModal
@@ -439,7 +413,7 @@ export default function FindersFeastSubPage() {
           />
         )}
 
-        {modal && modal !== "annotated" && (
+        {(modal === "vault" || modal === "radar") && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -456,7 +430,6 @@ export default function FindersFeastSubPage() {
             >
               <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
                 <h2 className="font-serif text-lg font-black">
-                  {modal === "calendar" && "十二月 31 日活动日历"}
                   {modal === "vault" && "科雷官方额外福利链接（直连 klei.com）"}
                   {modal === "radar" && `PC 端按日精准高亮油猴脚本 v${EVENT_CONFIG.radarVersion}`}
                 </h2>
@@ -468,39 +441,6 @@ export default function FindersFeastSubPage() {
                   <X className="h-4 w-4" />
                 </button>
               </div>
-
-              {modal === "calendar" && (
-                <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-                  {DAY_QUESTS.map((q) => {
-                    const locked = q.status === "locked";
-                    return (
-                      <button
-                        key={q.day}
-                        type="button"
-                        onClick={() => {
-                          setSelectedDay(q.day);
-                          setModal(null);
-                        }}
-                        className={`flex flex-col items-start justify-between rounded-2xl border p-2.5 text-left transition ${
-                          q.day === selectedDay
-                            ? "border-[#f0ad42] bg-[#f0ad42]/20 text-white"
-                            : locked
-                              ? "border-white/8 bg-white/[0.02] text-[#606f85]"
-                              : "border-white/15 bg-white/5 text-[#e6edf7] hover:border-[#f0ad42]"
-                        }`}
-                      >
-                        <div className="flex w-full items-center justify-between text-xs font-bold">
-                          <span>{String(q.day).padStart(2, "0")}</span>
-                          {locked ? <Lock className="h-3 w-3 opacity-50" /> : null}
-                        </div>
-                        <span className="mt-1.5 line-clamp-1 text-[10.5px] opacity-85">
-                          {locked ? "待解锁" : q.reward}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
 
               {modal === "vault" && (
                 <div className="divide-y divide-white/8">

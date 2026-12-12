@@ -1,0 +1,12 @@
+/* The tea table sits in the middle of a wide decorative frame. */
+.page img[src$="/day11-skin.png"] {
+  object-fit: cover;
+  border-radius: 50%;
+  scale: 1.1;
+}
+
+.page dialog img[src$="/day11-skin.png"] {
+  width: min(90%, clamp(24px, 4.8dvh, 36px));
+  height: auto;
+  aspect-ratio: 1;
+}

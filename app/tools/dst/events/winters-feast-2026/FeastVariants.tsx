@@ -1,0 +1,309 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowLeft, Check, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import Countdown from "./Countdown";
+import s from "./variants.module.css";
+
+const base = "/images/tools/dst/";
+const cast = (name: string) => base + "cast/" + name + ".png";
+const news = [
+  { title: "神秘宝物", text: "今年要一路“溜”进冬季盛宴。Klei 暗示新宝物和速度有关，具体用途还未揭晓。" },
+  { title: "节日新装", text: "新皮肤将随冬季盛宴登场，往年的节日服饰也会回归。" },
+  { title: "直播掉落", text: "冬季盛宴期间还有直播奖励。观看时长和领取方式请留意 Klei 的后续公告。" },
+  { title: "掉落加成", text: "盛宴期间，游戏内物品掉落率提高。具体倍率尚未公布。" },
+] as const;
+
+function Sprite({ src, className }: { src: string; className?: string }) {
+  return <Image src={src} alt="" width={180} height={180} draggable={false} className={className} unoptimized loading="eager" />;
+}
+
+const giftBox = base + "events/finders-feast-2026/skins/day5-skin.png";
+
+function Box({ index }: { index: number }) {
+  return (
+    <span className={s.box} style={{ "--hue": [0, 154, 58, -35][index] + "deg" } as CSSProperties} aria-hidden="true">
+      <Sprite src={giftBox} className={s.bottom} />
+      <Sprite src={giftBox} className={s.lid} />
+    </span>
+  );
+}
+
+function AdventCalendar() {
+  return (
+    <section className={s.paper} aria-label="2026 年 12 月活动日历">
+      <span className={s.holly} aria-hidden="true">❄</span>
+      <h2>2026 年 12 月</h2>
+      <div className={s.month}>
+        {Array.from("一二三四五六日", day => <b key={day}>{day}</b>)}
+        <span />
+        {Array.from({ length: 31 }, (_, i) => (
+          <span key={i} data-event={i === 17 ? "winter" : i === 0 ? "finders" : undefined}>{i + 1}</span>
+        ))}
+      </div>
+      <div className={s.legend}>
+        <span>1 日　网页寻宝开始</span>
+        <strong>18 日　冬季盛宴开启</strong>
+      </div>
+    </section>
+  );
+}
+
+function TreeMusic() {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className={s.music}>
+      <audio ref={audio} src="/audio/dst-winter.mp3" preload="none" loop
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <button type="button" aria-label={playing ? "关闭节日原声" : "播放节日原声"}
+        onClick={() => {
+          const track = audio.current;
+          if (!track) return;
+          if (playing) track.pause();
+          else {
+            setFailed(false);
+            track.play().catch(() => setFailed(true));
+          }
+        }}>
+        {playing ? <Volume2 size={18} /> : <VolumeX size={18} />}
+      </button>
+      {failed && <span role="status">原声暂不可用</span>}
+    </div>
+  );
+}
+
+const snowBanks = [[32, 42], [58, 43], [41, 55], [76, 52], [17, 69], [54, 73]];
+
+const breezes = ["sway", "gust"];
+const birdActions = ["peck", "hop", "look", "peck"];
+
+// Choose again only after the previous movement has settled.
+function useAmbientAction(choices: string[], pause: number) {
+  const [action, setAction] = useState("idle");
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number;
+    function schedule() {
+      window.clearTimeout(timer);
+      if (motion.matches || document.hidden) {
+        setAction("idle");
+      } else if (action === "idle") {
+        timer = window.setTimeout(() => {
+          setAction(choices[Math.floor(Math.random() * choices.length)]);
+        }, pause * (1 + Math.random()));
+      }
+    }
+    schedule();
+    motion.addEventListener("change", schedule);
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      motion.removeEventListener("change", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+    };
+  }, [action, choices, pause]);
+  return [action, setAction] as const;
+}
+
+function FestiveTree({ onShake }: { onShake: () => void }) {
+  const [wind, setWind] = useAmbientAction(breezes, 600);
+  const tree = <Sprite src={cast("festive-tree")} />;
+  return (
+    <button type="button" className={s.fir} aria-label="摇一摇圣诞树" onClick={() => {
+      if (wind === "shake") return;
+      setWind("shake");
+      onShake();
+    }}>
+      <span data-wind={wind} className={wind === "shake" ? s.shaking : undefined} aria-hidden="true">
+        <span className={s.roots}>{tree}</span>
+        <span className={s.bough}>
+          {tree}
+          <span className={s.crown} onAnimationEnd={e => {
+            if (e.target === e.currentTarget) setWind("idle");
+          }}>
+            {tree}
+            <i className={s.gold} /><i className={s.red} />
+          </span>
+          <i className={s.amber} /><i className={s.ice} />
+        </span>
+        {wind === "shake" && snowBanks.map(([x, y], bank) => (
+          <span key={bank} className={s.powder} style={{ left: x + "%", top: y + "%", "--side": x < 50 ? -1 : 1,
+            "--lag": 110 + bank * 53 + "ms" } as CSSProperties}>
+            <b /><b /><b /><b /><b />
+          </span>
+        ))}
+      </span>
+    </button>
+  );
+}
+
+function Clearing({ complete, children }: { complete: boolean; children: ReactNode }) {
+  const [action, setAction] = useAmbientAction(birdActions, 1350);
+  const [lit, setLit] = useState(true);
+  return (
+    <div className={s.clearing} data-complete={complete}>
+      <FestiveTree onShake={() => { if (action !== "flight") setAction("hop"); }} />
+      <button type="button" className={s.bird} aria-label="逗逗雪鸟" onClick={() => setAction("flight")}>
+        <span data-action={action} className={action === "flight" ? s.flight : undefined}>
+          <span className={s.body} onAnimationEnd={e => {
+            if (e.target === e.currentTarget) setAction("idle");
+          }}>
+            <Sprite src={cast("snowbird")} />
+            <svg className={s.wing} viewBox="0 0 64 64" aria-hidden="true" stroke="#0b1316" strokeLinejoin="round">
+              <path fill="#426977" strokeWidth="1.7" d="M39 32Q34 23 26 19L6 6 12 17 4 14Q8 23 14 26L7 24Q10 32 19 34L14 35Q26 44 38 37Z" />
+              <path fill="#b1dce3" d="M36 31 14 14 24 26 12 20 25 32 15 29Q27 39 36 35Z" />
+              <path fill="none" d="m17 18 13 11m-15-6 12 8m-7 1 9 3" />
+            </svg>
+          </span>
+        </span>
+      </button>
+      <TreeMusic />
+      <button type="button" className={s.lamp} aria-label="提灯" aria-pressed={lit} onClick={() => setLit(!lit)}>
+        <Sprite src={cast("lantern")} />
+      </button>
+      <div className={s.gifts}>{children}</div>
+    </div>
+  );
+}
+
+function Surprise() {
+  return (
+    <span className={s.surprise} aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => (
+        <i key={i} style={{ "--angle": i * 25 - 138 + "deg", "--distance": 34 + i % 4 * 11 + "px" } as CSSProperties} />
+      ))}
+    </span>
+  );
+}
+
+type Variant = "tree" | "table" | "calendar";
+
+export default function FeastVariants({ view, children }: { view: Variant; children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState(0);
+  const [round, setRound] = useState(0);
+  const [opened, setOpened] = useState<number[]>([]);
+  const item = news[selected];
+  const [reading, setReading] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  function dismiss() {
+    setReading(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
+  useEffect(() => {
+    if (!reading) return;
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") dismiss(); };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [reading]);
+
+  function unwrap(index: number, button: HTMLButtonElement) {
+    setSelected(index);
+    setRound(n => n + 1);
+    setOpened(prev => prev.includes(index) ? prev : [...prev, index]);
+    if (view === "tree") {
+      trigger.current = button;
+      setReading(true);
+      return;
+    }
+    const rect = button.getBoundingClientRect();
+    dialog.current?.style.setProperty("--from-x", (rect.left + rect.width / 2 - window.innerWidth / 2) + "px");
+    dialog.current?.style.setProperty("--from-y", (rect.top + rect.height / 2 - window.innerHeight / 2) + "px");
+    dialog.current?.showModal();
+  }
+
+  const gifts = news.map(({ title }, i) => (
+    <button type="button" key={title} className={s.gift}
+      data-open={view === "tree" && opened.includes(i)}
+      data-active={reading && i === selected}
+      aria-label={`拆开礼物：${title}`} onClick={e => unwrap(i, e.currentTarget)}>
+      <span className={s.wrap} key={reading && selected === i ? round : 0}>
+        <Box index={i} />
+        {reading && selected === i && <Surprise />}
+      </span>
+      <span className={s.tag}>{opened.includes(i) && <Check size={14} />}{title}</span>
+    </button>
+  ));
+
+  return (
+    <main className={`${s.page} ${s[view]}`} onClick={e => {
+      if (reading && e.target instanceof Element && !e.target.closest("button, a")) dismiss();
+    }}>
+      {children}
+      {view === "tree" && <div className={s.weather} aria-hidden="true"><i /><i /><i /><b /></div>}
+      <div className={s.content}>
+        <section className={s.heading} aria-hidden={reading}>
+          <h1>冬季盛宴</h1>
+          <p>北京时间 <time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日凌晨 2 点</time> 开启</p>
+          <Countdown />
+        </section>
+
+        {view === "tree" && (
+          <div className={s.note} role="status" aria-atomic="true">
+            {reading && (
+              <div key={round}>
+                <h2>{item.title}</h2>
+                <p>{item.text.split(/(?<=。)/).map(line => <span key={line}>{line}</span>)}</p>
+              </div>
+            )}
+          </div>
+        )}
+        {view === "tree" && <Clearing complete={opened.length === news.length}>{gifts}</Clearing>}
+        {view === "table" && (
+          <div className={s.supper}>
+            <div className={s.gifts}>{gifts}</div>
+            <div className={s.invitation}>
+              <span className={s.holly} aria-hidden="true">❄</span>
+              <h2>给幸存者的请柬</h2>
+              <p>快从寒风里进屋来吧！<br />给你留了个位子。</p>
+              <a href="https://steamcommunity.com/app/322330/announcements/?l=schinese" target="_blank" rel="noopener noreferrer">读 Klei 公告</a>
+            </div>
+          </div>
+        )}
+        {view === "calendar" && (
+          <div className={s.almanac}>
+            <AdventCalendar />
+            <div className={s.inventory}>
+              <h2>盛宴礼物</h2>
+              <div className={s.gifts}>{gifts}</div>
+            </div>
+          </div>
+        )}
+        <p className={s.hint}>
+          {reading ? (
+            <button type="button" onClick={dismiss} className={s.back}>
+              <ArrowLeft size={15} />返回倒计时
+            </button>
+          ) : opened.length === news.length ? "四份消息都已读过，再点礼物可以重看" : "拆开礼物，看看今年有什么新消息"}
+        </p>
+      </div>
+
+      <dialog className={s.dialog} ref={dialog} aria-labelledby="gift-name"
+        onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+        <div className={s.reveal} key={round}>
+          <button type="button" aria-label="关闭" className={s.close} onClick={() => dialog.current?.close()}><X /></button>
+          <div className={s.burst} aria-hidden="true">
+            {Array.from({ length: 18 }, (_, i) => (
+              <i key={i} style={{ "--angle": i * 20 + "deg", "--distance": 78 + (i % 4) * 17 + "px" } as CSSProperties} />
+            ))}
+            <Box index={selected} />
+          </div>
+          <div className={s.message}>
+            <h2 id="gift-name">{item.title}</h2>
+            <p>{item.text}</p>
+            <button type="button" className={s.replay} onClick={() => {
+              dialog.current?.style.removeProperty("--from-x");
+              dialog.current?.style.removeProperty("--from-y");
+              setRound(n => n + 1);
+            }}><RotateCcw size={16} />再拆一次</button>
+          </div>
+        </div>
+      </dialog>
+    </main>
+  );
+}

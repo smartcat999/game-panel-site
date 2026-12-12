@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { LATEST_FINDERS_FEAST_HREF, WINTERS_FEAST_HREF } from "@/app/tools/dst/_lib/events";
 import { DAY_QUESTS, EVENT_CONFIG } from "@/app/tools/dst/events/finders-feast-2026/data";
 
 const focusRing =
@@ -12,95 +13,73 @@ const FEAST_SKINS = DAY_QUESTS.filter(
   (q): q is typeof q & { rewardImage: string } => q.status === "unlocked" && Boolean(q.rewardImage)
 ).map((q) => ({ day: q.day, name: q.reward, img: q.rewardImage }));
 
-/**
- * Full-bleed Nordic twilight poster card for the 2026 DST Winter Finder's Feast.
- * Combines real stitched Klei island art, looming Deerclops shadow, front-pose
- * Snowfallen diorama, and an interactive daily skin hover ribbon.
- */
-export function FeastHeroPosterCard() {
+export function WinterEventPosters() {
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
   const activeSkin = hoveredDay ? FEAST_SKINS[hoveredDay - 1] : FEAST_SKINS[FEAST_SKINS.length - 1];
+  const panel = "group relative isolate flex min-w-0 flex-col overflow-hidden px-6 py-7 text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white lg:px-9 lg:py-9";
+  const heading = "mt-2 text-[28px] font-bold leading-tight tracking-tight sm:text-[32px] lg:text-[36px]";
+  const action = "mt-auto flex items-center gap-2 pt-6 text-sm font-semibold group-hover:underline underline-offset-4";
 
   return (
-    <Link
-      href="/tools/dst/events/finders-feast-2026"
-      className={`group relative block overflow-hidden rounded-[26px] bg-[#121D42] shadow-[0_24px_60px_-28px_rgba(18,29,66,0.55)] transition-transform duration-300 hover:-translate-y-0.5 ${focusRing}`}
-    >
-      {/* Full-bleed real island backdrop tinted in GamePanel's twilight cobalt */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/tools/dst/events/finders-feast-2026/full-map.jpg"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full scale-[1.06] object-cover object-[32%_68%] opacity-40 transition-transform duration-700 ease-out group-hover:scale-[1.11]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(104deg,rgba(13,21,50,0.95)_0%,rgba(22,36,84,0.86)_48%,rgba(43,58,232,0.42)_100%)]"
-      />
-      {/* Subtle frost aurora bloom on the right stage */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-12 -top-16 h-[340px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(165,186,255,0.28)_0%,rgba(43,58,232,0)_70%)]"
-      />
-
-      <div className="relative z-10 grid min-h-[340px] grid-cols-1 items-center gap-6 px-7 py-8 sm:min-h-[370px] sm:px-11 sm:py-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-8">
-        {/* Left editorial typography + interactive 7-skin prize strip */}
-        <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-[#A8BCFF]">饥荒联机版 · 2026 冬日寻宝</p>
-          <h3 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-[38px] sm:leading-[1.12]">
-            全岛实景寻宝地图
-          </h3>
-          <p className="mt-3 max-w-[38ch] text-[15px] leading-relaxed text-white/78">
-            D1 至 D{EVENT_CONFIG.latestDay} 免费皮肤实测坐标，4K 全岛地图自由缩放与官方原声。
-          </p>
-
-          {/* Interactive 7-Skin Prize Ribbon (hover to inspect each day's reward) */}
-          <div className="mt-6">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              {FEAST_SKINS.map((skin) => {
-                const isSelected = activeSkin.day === skin.day;
-                return (
-                  <span
-                    key={skin.day}
-                    onMouseEnter={() => setHoveredDay(skin.day)}
-                    onMouseLeave={() => setHoveredDay(null)}
-                    className={`inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border p-1 backdrop-blur-md transition-[transform,background-color,border-color] duration-200 sm:h-10 sm:w-10 sm:p-1.5 ${
-                      isSelected
-                        ? "-translate-y-1 border-white/55 bg-white/22 shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)]"
-                        : "border-white/15 bg-white/10 hover:-translate-y-0.5 hover:bg-white/16"
-                    }`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={skin.img}
-                      alt={skin.name}
-                      className="max-h-full max-w-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]"
-                    />
-                  </span>
-                );
-              })}
-            </div>
-            <p className="mt-2.5 text-xs tabular-nums text-[#C4D3FF]">
-              第 {activeSkin.day} 日奖励：{activeSkin.name}
-            </p>
+    <div className="grid gap-0.5 overflow-hidden rounded-[26px] bg-[#aebdd7] shadow-[0_24px_60px_-28px_rgba(18,29,66,0.55)] md:grid-cols-[1.12fr_1fr]">
+      <Link href={LATEST_FINDERS_FEAST_HREF} className={`${panel} bg-[#121D42]`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={EVENT_CONFIG.fullMapImage}
+          alt=""
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[32%_68%] motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(13,21,50,.98),rgba(22,36,84,.82)_55%,rgba(26,48,125,.4))]" />
+        <p className="text-[13px] font-semibold text-[#c4d3ff]">饥荒联机版 · 网页寻宝</p>
+        <h3 className={heading}>全岛实景寻宝地图</h3>
+        <p className="mt-2 text-sm leading-6 text-white/90">前 {EVENT_CONFIG.latestDay} 天的寻宝点位和每日奖励</p>
+        <div className="mt-5">
+          <div className="flex flex-wrap items-center gap-1 min-[360px]:gap-1.5 xl:gap-2">
+            {FEAST_SKINS.map((skin) => {
+              const isSelected = activeSkin.day === skin.day;
+              return (
+                <span
+                  key={skin.day}
+                  onMouseEnter={() => setHoveredDay(skin.day)}
+                  onMouseLeave={() => setHoveredDay(null)}
+                  className={`inline-flex size-8 min-[360px]:size-[34px] items-center justify-center rounded-xl border p-1 backdrop-blur-md motion-safe:transition-[transform,background-color,border-color] duration-200 xl:h-10 xl:w-10 xl:p-1.5 ${
+                    isSelected
+                      ? "-translate-y-1 border-white/55 bg-white/22 shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)]"
+                      : "border-white/15 bg-white/10 hover:-translate-y-0.5 hover:bg-white/16"
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={skin.img}
+                    alt={skin.name}
+                    className="max-h-full max-w-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]"
+                  />
+                </span>
+              );
+            })}
           </div>
-
-          <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-            <span>进入寻宝地图</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-          </span>
+          <p className="mt-2.5 text-xs tabular-nums text-[#C4D3FF]">
+            第 {activeSkin.day} 日奖励：{activeSkin.name}
+          </p>
         </div>
 
-        {/* Right layered shadow-puppet winter stage */}
-        <div className="relative flex h-[235px] items-end justify-center sm:h-[285px]">
+        <span className={action}>进入寻宝地图 <ArrowRight size={16} /></span>
+      </Link>
+
+      <Link href={WINTERS_FEAST_HREF} className={`${panel} @container min-h-[286px] bg-[radial-gradient(ellipse_at_85%_64%,#7690b4_0%,#314770_48%,#101d3a_98%)]`}>
+        <p className="text-[13px] font-semibold text-[#d4e9ff]">饥荒联机版 · 游戏内活动</p>
+        <h3 className={heading}>冬季盛宴</h3>
+        <p className="mt-2 text-sm leading-6 text-white/95">
+          <time dateTime="2026-12-18T02:00:00+08:00">北京时间 12 月 18 日凌晨 2 点</time>开启
+        </p>
+        <div aria-hidden="true" className="pointer-events-none absolute -right-3 bottom-1 -z-10 flex h-[220px] w-[400px] origin-bottom-right scale-[.6] items-end justify-center @[270px]:scale-[.68] @[380px]:right-0 @[380px]:scale-[.8] @[460px]:scale-100">
           {/* Looming giant Deerclops shadow silhouette */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/tools/dst/cast/deerclops.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -top-4 right-2 h-[250px] w-auto object-contain opacity-25 brightness-0 invert blur-[0.5px] transition-transform duration-700 group-hover:scale-[1.04] sm:h-[295px]"
+            className="pointer-events-none absolute -top-8 right-2 h-[250px] w-auto object-contain opacity-25 brightness-0 invert blur-[0.5px] motion-safe:transition-transform duration-700 motion-safe:group-hover:scale-[1.04] sm:h-[310px]"
           />
           {/* Festive Tree */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -108,10 +87,10 @@ export function FeastHeroPosterCard() {
             src="/images/tools/dst/cast/festive-tree.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-5 left-1/2 h-[205px] -translate-x-1/2 object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] sm:h-[240px]"
+            className="pointer-events-none absolute bottom-5 left-[45%] h-[205px] -translate-x-1/2 object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] @[460px]:h-[240px]"
           />
           {/* Snowfallen quartet with exact single-pose front crop */}
-          <div className="relative z-10 flex origin-bottom scale-[0.76] items-end justify-center transition-transform duration-500 ease-out group-hover:-translate-y-1 sm:scale-[0.94] lg:scale-100">
+          <div className="relative z-10 flex origin-bottom scale-[0.94] items-end justify-center motion-safe:transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/tools/dst/cast/willow-snowfallen-in-game.png"
@@ -138,8 +117,9 @@ export function FeastHeroPosterCard() {
             />
           </div>
         </div>
-      </div>
-    </Link>
+        <span className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#ffdf99] underline-offset-4 group-hover:underline @[380px]:mt-auto">查看预告 <ArrowRight size={16} /></span>
+      </Link>
+    </div>
   );
 }
 

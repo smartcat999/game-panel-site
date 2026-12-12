@@ -121,6 +121,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 2.55,
     camZ: 6.8,
   },
+  {
+    day: 12,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day12-sleeper.png",
+    height: 1.25,
+    x: -4.25,
+    z: 1.75,
+    camX: -3.15,
+    camZ: 6.5,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

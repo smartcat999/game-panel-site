@@ -65,7 +65,10 @@ function TreeMusic() {
           if (playing) track.pause();
           else {
             setFailed(false);
-            track.play().catch(() => setFailed(true));
+            track.play().catch((error: unknown) => {
+              if (error instanceof DOMException && error.name === "AbortError") return;
+              setFailed(true);
+            });
           }
         }}>
         {playing ? <Volume2 size={18} /> : <VolumeX size={18} />}

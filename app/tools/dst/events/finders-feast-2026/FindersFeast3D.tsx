@@ -130,6 +130,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: -3.15,
     camZ: 6.5,
   },
+  {
+    day: 13,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day13-campfire.png",
+    height: 1.35,
+    x: 4.35,
+    z: 0.75,
+    camX: 5.1,
+    camZ: 6.2,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

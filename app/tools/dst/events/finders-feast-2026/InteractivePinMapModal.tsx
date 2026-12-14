@@ -47,11 +47,13 @@ export function InteractivePinMapModal({
   onClose,
 }: InteractivePinMapModalProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const dayTrackRef = useRef<HTMLDivElement | null>(null);
   const [vpSize, setVpSize] = useState({ width: 760, height: 620 });
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [noteExpanded, setNoteExpanded] = useState(false);
 
   const dragRef = useRef({
     active: false,
@@ -123,9 +125,33 @@ export function InteractivePinMapModal({
       setZoom(1);
       setPan({ x: 0, y: 0 });
       setActiveIndex(null);
+      setNoteExpanded(false);
     },
     [onSelectDay]
   );
+
+  const currentDayPos = useMemo(
+    () => unlockedDays.findIndex((d) => d.day === quest.day),
+    [unlockedDays, quest.day]
+  );
+
+  useEffect(() => {
+    const track = dayTrackRef.current;
+    if (!track) return;
+    const activeBtn = track.querySelector<HTMLElement>(`[data-map-day="${quest.day}"]`);
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }, [quest.day]);
+
+  const handleDayTrackWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
+    const el = dayTrackRef.current;
+    if (!el) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    }
+  }, []);
 
   const stepTarget = useCallback(
     (delta: number) => {
@@ -223,7 +249,7 @@ export function InteractivePinMapModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/84 p-2.5 backdrop-blur-md md:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/84 p-1.5 backdrop-blur-md sm:p-3 md:p-5"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.97, y: 8 }}
@@ -231,32 +257,64 @@ export function InteractivePinMapModal({
         exit={{ opacity: 0, scale: 0.97, y: 6 }}
         transition={{ duration: 0.18 }}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[90vh] w-full max-w-[1260px] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0c121d] text-[#f3f0e8] shadow-2xl"
+        className="flex h-[94dvh] w-full max-w-[1260px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0c121d] text-[#f3f0e8] shadow-2xl sm:h-[90dvh] sm:rounded-3xl"
       >
         {/* Top Control Bar */}
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0e1522] px-3 py-2.5 sm:px-4 sm:py-3">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
-            {unlockedDays.map((d) => {
-              const active = d.day === quest.day;
-              return (
-                <button
-                  key={d.day}
-                  type="button"
-                  onClick={() => handleDaySwitch(d.day)}
-                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold whitespace-nowrap transition sm:px-3 ${
-                    active
-                      ? "bg-[#f0ad42] text-[#110d08] shadow"
-                      : "border border-white/12 bg-white/[0.04] text-[#cfd9e8] hover:border-[#f0ad42] hover:text-white"
-                  }`}
-                >
-                  {d.rewardImage && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={d.rewardImage} alt={d.reward} className="h-4 w-4 object-contain" />
-                  )}
-                  <span>D{d.day}</span>
-                </button>
-              );
-            })}
+        <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-white/10 bg-[#0e1522] px-2.5 py-2 sm:gap-2 sm:px-4 sm:py-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            <button
+              type="button"
+              aria-label="前一天"
+              disabled={currentDayPos <= 0}
+              onClick={() => currentDayPos > 0 && handleDaySwitch(unlockedDays[currentDayPos - 1].day)}
+              className="inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[#cbd5e1] transition hover:border-white/30 hover:text-white disabled:cursor-not-allowed disabled:opacity-25"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
+
+            <div
+              ref={dayTrackRef}
+              onWheel={handleDayTrackWheel}
+              className="no-scrollbar scroll-fade-x flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5"
+            >
+              {unlockedDays.map((d) => {
+                const active = d.day === quest.day;
+                return (
+                  <button
+                    key={d.day}
+                    type="button"
+                    data-map-day={d.day}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => handleDaySwitch(d.day)}
+                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold whitespace-nowrap transition sm:px-3 ${
+                      active
+                        ? "bg-[#f0ad42] text-[#110d08] shadow-[0_2px_12px_rgba(240,173,66,0.35)]"
+                        : "border border-white/12 bg-white/[0.04] text-[#cfd9e8] hover:border-[#f0ad42] hover:text-white"
+                    }`}
+                  >
+                    {d.rewardImage && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={d.rewardImage} alt={d.reward} className="h-4 w-4 shrink-0 object-contain" />
+                    )}
+                    <span className="tabular-nums">D{d.day}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              aria-label="后一天"
+              disabled={currentDayPos < 0 || currentDayPos >= unlockedDays.length - 1}
+              onClick={() =>
+                currentDayPos >= 0 &&
+                currentDayPos < unlockedDays.length - 1 &&
+                handleDaySwitch(unlockedDays[currentDayPos + 1].day)
+              }
+              className="inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[#cbd5e1] transition hover:border-white/30 hover:text-white disabled:cursor-not-allowed disabled:opacity-25"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
@@ -285,7 +343,7 @@ export function InteractivePinMapModal({
               type="button"
               onClick={() => applyZoom(zoom / 1.35)}
               aria-label="缩小地图"
-              className="rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-[#cbd5e1] hover:border-white/35 hover:text-white"
+              className="hidden rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-[#cbd5e1] hover:border-white/35 hover:text-white sm:inline-flex"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -293,7 +351,7 @@ export function InteractivePinMapModal({
               type="button"
               onClick={() => applyZoom(zoom * 1.35)}
               aria-label="放大地图"
-              className="rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-[#cbd5e1] hover:border-white/35 hover:text-white"
+              className="hidden rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-[#cbd5e1] hover:border-white/35 hover:text-white sm:inline-flex"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -301,7 +359,7 @@ export function InteractivePinMapModal({
               type="button"
               onClick={resetView}
               aria-label="重置视角"
-              className="rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-[#cbd5e1] hover:border-white/35 hover:text-white"
+              className="hidden rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-[#cbd5e1] hover:border-white/35 hover:text-white sm:inline-flex"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -309,7 +367,7 @@ export function InteractivePinMapModal({
               type="button"
               onClick={onClose}
               aria-label="关闭点位图"
-              className="ml-1 rounded-full border border-white/15 bg-white/[0.06] p-1.5 text-[#cbd5e1] hover:border-white/40 hover:text-white"
+              className="rounded-full border border-white/15 bg-white/[0.06] p-1.5 text-[#cbd5e1] hover:border-white/40 hover:text-white sm:ml-1"
             >
               <X className="h-4 w-4" />
             </button>
@@ -422,18 +480,58 @@ export function InteractivePinMapModal({
               })}
             </div>
 
-            {/* Quiet Corner Zoom/Pan Hint (Desktop only so mobile pins stay unobstructed) */}
+            {/* Quiet Corner Zoom/Pan Hint (Desktop) */}
             <div className="pointer-events-none absolute bottom-3 left-3 hidden rounded-full border border-white/12 bg-black/70 px-3 py-1 text-[11px] text-[#cbd5e1] backdrop-blur-md sm:block">
               滚轮缩放 ({Math.round(zoom * 100)}%) · 拖拽平移 · 点击编号自动放大居中
             </div>
+
+            {/* Compact Floating Zoom Controls on Mobile (< sm) so Top Bar stays spacious */}
+            <div className="absolute right-2.5 bottom-2.5 z-30 flex items-center gap-1 rounded-full border border-white/15 bg-[#0c121d]/85 p-1 shadow-lg backdrop-blur-md sm:hidden">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  applyZoom(zoom / 1.35);
+                }}
+                aria-label="缩小地图"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06] text-[#e2e8f0] active:bg-white/15"
+              >
+                <Minus className="h-3.5 w-3.5" />
+              </button>
+              <span className="min-w-[38px] text-center text-[10px] font-bold tabular-nums text-[#cbd5e1]">
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  applyZoom(zoom * 1.35);
+                }}
+                aria-label="放大地图"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06] text-[#e2e8f0] active:bg-white/15"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  resetView();
+                }}
+                aria-label="重置视角"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06] text-[#e2e8f0] active:bg-white/15"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
 
-          {/* Right Coordinate Navigator Sidebar */}
-          <aside className="flex max-h-[34vh] w-full shrink-0 flex-col border-t border-white/10 bg-[#0e1522] md:max-h-none md:w-[300px] md:border-t-0 md:border-l">
-            <div className="border-b border-white/10 p-4">
-              <div className="flex items-center gap-3">
+          {/* Right Coordinate Navigator Sidebar (Bottom Sheet on Mobile) */}
+          <aside className="flex h-[46%] min-h-[250px] max-h-[380px] w-full shrink-0 flex-col overflow-hidden border-t border-white/10 bg-[#0e1522] md:h-auto md:max-h-none md:min-h-0 md:w-[310px] md:border-t-0 md:border-l">
+            <div className="shrink-0 border-b border-white/10 px-3 py-2.5 md:p-4">
+              <div className="flex items-center gap-2.5 md:gap-3">
                 {quest.rewardImage && (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#f0ad42]/35 bg-[#171c28] p-1.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#f0ad42]/35 bg-[#171c28] p-1 md:h-12 md:w-12 md:p-1.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={quest.rewardImage}
@@ -442,19 +540,32 @@ export function InteractivePinMapModal({
                     />
                   </div>
                 )}
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold text-[#f7cb75]">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-bold text-[#f7cb75] md:text-[11px]">
                     {quest.dateLabel} · 第 {quest.day} 日
                   </div>
-                  <div className="truncate font-serif text-lg font-black text-white">
+                  <div className="truncate font-serif text-base font-black text-white md:text-lg">
                     {quest.reward}
                   </div>
                 </div>
               </div>
-              <p className="mt-2.5 text-xs leading-5 text-[#9eb0c7]">{quest.note}</p>
+
+              <button
+                type="button"
+                onClick={() => setNoteExpanded((prev) => !prev)}
+                className="mt-1.5 block w-full text-left md:pointer-events-none md:mt-2.5"
+              >
+                <p
+                  className={`text-[11px] leading-4 text-[#9eb0c7] md:text-xs md:leading-5 ${
+                    noteExpanded ? "" : "line-clamp-2 md:line-clamp-none"
+                  }`}
+                >
+                  {quest.note}
+                </p>
+              </button>
 
               {/* Stepper controls */}
-              <div className="mt-3 flex items-center gap-2">
+              <div className="mt-2 flex items-center gap-2 md:mt-3">
                 <button
                   type="button"
                   onClick={() => stepTarget(-1)}
@@ -463,7 +574,7 @@ export function InteractivePinMapModal({
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>上一个</span>
                 </button>
-                <span className="min-w-[54px] text-center text-xs font-bold text-[#f7cb75]">
+                <span className="min-w-[54px] text-center text-xs font-bold tabular-nums text-[#f7cb75]">
                   {activeIndex === null ? `共 ${targets.length} 处` : `${activeIndex + 1} / ${targets.length}`}
                 </span>
                 <button
@@ -478,7 +589,7 @@ export function InteractivePinMapModal({
             </div>
 
             {/* Clickable Numbered Coordinate List */}
-            <div className="flex-1 space-y-1.5 overflow-y-auto p-3">
+            <div className="dark-scrollbar min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2.5 md:p-3">
               {numberedTargets.map(({ target, idx, displayNum }) => {
                 const isSelected = activeIndex === idx;
                 const isTool = target.kind === "tool";
@@ -487,7 +598,7 @@ export function InteractivePinMapModal({
                     key={`${quest.day}-list-${idx}`}
                     type="button"
                     onClick={() => focusTarget(idx, Math.max(zoom, 2.6))}
-                    className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition ${
+                    className={`flex w-full items-center justify-between rounded-xl border px-2.5 py-2 text-left text-xs transition md:px-3 ${
                       isSelected
                         ? "border-[#38bdf8] bg-[#38bdf8]/16 text-white"
                         : isTool
@@ -495,9 +606,9 @@ export function InteractivePinMapModal({
                           : "border-white/8 bg-white/[0.03] text-[#d5deeb] hover:border-[#f0ad42]/60 hover:bg-white/[0.06]"
                     }`}
                   >
-                    <span className="flex items-center gap-2 font-semibold">
+                    <span className="flex min-w-0 items-center gap-2 font-semibold">
                       <span
-                        className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-black ${
+                        className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-black ${
                           isSelected
                             ? "bg-[#38bdf8] text-[#082f49]"
                             : isTool
@@ -507,12 +618,12 @@ export function InteractivePinMapModal({
                       >
                         {isTool ? "⛏" : displayNum}
                       </span>
-                      <span>
+                      <span className="truncate">
                         {isTool ? target.label ?? "先拿矿镐" : target.label ?? getBiomeLabel(target.x, target.y)}
                       </span>
                     </span>
 
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#8fa2bc]">
+                    <span className="ml-2 inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-[#8fa2bc]">
                       <span>
                         {target.x.toFixed(0)}%, {target.y.toFixed(0)}%
                       </span>
@@ -523,7 +634,7 @@ export function InteractivePinMapModal({
               })}
             </div>
 
-            <div className="flex items-center gap-2 border-t border-white/10 p-3">
+            <div className="flex shrink-0 items-center gap-2 border-t border-white/10 px-3 py-2.5 md:p-3">
               <a
                 href={EVENT_CONFIG.officialUrl}
                 target="_blank"

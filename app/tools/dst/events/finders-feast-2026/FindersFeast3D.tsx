@@ -139,6 +139,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 5.1,
     camZ: 6.2,
   },
+  {
+    day: 14,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day14-mushroom.png",
+    height: 1.15,
+    x: -2.15,
+    z: 2.55,
+    camX: -1.05,
+    camZ: 7.0,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

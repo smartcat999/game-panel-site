@@ -397,9 +397,9 @@ export default function FindersFeastSubPage() {
       {modal === "invite" && (
         <EventInvitation title="致幸存者的一封信" onClose={() => setModal(null)}
           href={WINTERS_FEAST_HREF} action="前往冬季盛宴">
-          <p>寒冬将至，营火已经点燃。</p>
-          <p>今年的冬季盛宴即将到来，新宝物、节日新装和直播掉落等着你。</p>
-          <time dateTime="2026-12-18T02:00:00+08:00">北京时间 12 月 18 日凌晨 2 点开启</time>
+          <p>寒冬已至，营火已经点燃。</p>
+          <p>2026 冬季盛宴已正式开席！新蜡烛活动、限时免费圣诞装、直播掉落与隐藏 1,000 科雷点数礼链均已开放。</p>
+          <time dateTime="2026-12-18T02:00:00+08:00">2026 年 12 月 18 日正式开启</time>
         </EventInvitation>
       )}
 

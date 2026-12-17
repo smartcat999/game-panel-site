@@ -168,6 +168,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 3.85,
     camZ: 7.15,
   },
+  {
+    day: 17,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day17-treeguard.png",
+    height: 2.35,
+    x: -4.15,
+    z: 2.75,
+    camX: -3.05,
+    camZ: 7.4,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

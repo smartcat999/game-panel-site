@@ -177,6 +177,16 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: -3.05,
     camZ: 7.4,
   },
+  {
+    day: 18,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day18-merm-bubble.png",
+    extraSrc: "/images/tools/dst/events/finders-feast-2026/items/day18-bubble.png",
+    height: 0.95,
+    x: 4.15,
+    z: 2.45,
+    camX: 5.05,
+    camZ: 7.05,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

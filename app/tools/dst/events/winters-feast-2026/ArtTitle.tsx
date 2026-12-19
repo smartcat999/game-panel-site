@@ -12,27 +12,36 @@ interface ArtTitleProps {
 }
 
 const RHYTHM = [
-  { r: -3.2, y: -3, s: 1.04 },
-  { r: 2.4, y: 3, s: 0.97 },
-  { r: -1.8, y: -2, s: 1.07 },
-  { r: 3.1, y: 2, s: 0.99 },
-  { r: -2.6, y: 4, s: 1.03 },
-  { r: 1.9, y: -4, s: 0.96 },
-  { r: -2.2, y: 1, s: 1.05 },
+  { r: -3.0, y: -3, s: 1.04 },
+  { r: 2.3, y: 2, s: 0.98 },
+  { r: -1.7, y: -2, s: 1.06 },
+  { r: 2.8, y: 2, s: 0.99 },
+  { r: -2.4, y: 3, s: 1.03 },
+  { r: 1.8, y: -3, s: 0.97 },
+  { r: -2.0, y: 1, s: 1.04 },
 ] as const;
 
-const TONE_GRADIENTS: Record<Tone, string> = {
-  gold: "linear-gradient(180deg, #fffbe8 6%, #f8cf72 62%, #c9862d 100%)",
-  frost: "linear-gradient(180deg, #ffffff 8%, #cbeeff 60%, #72c0ea 100%)",
-  ember: "linear-gradient(180deg, #fff9de 8%, #ffd26e 58%, #db8230 100%)",
-  ivory: "linear-gradient(180deg, #fffdf4 10%, #f1dfb9 78%, #d2b37c 100%)",
-};
-
-const TONE_SHADOWS: Record<Tone, string> = {
-  gold: "drop-shadow(0 5px 0 rgba(16, 10, 5, 0.85)) drop-shadow(0 0 22px rgba(255, 198, 92, 0.36))",
-  frost: "drop-shadow(0 5px 0 rgba(6, 18, 30, 0.85)) drop-shadow(0 0 24px rgba(125, 211, 252, 0.42))",
-  ember: "drop-shadow(0 5px 0 rgba(20, 10, 4, 0.88)) drop-shadow(0 0 26px rgba(255, 178, 66, 0.44))",
-  ivory: "drop-shadow(0 4px 0 rgba(12, 8, 5, 0.82)) drop-shadow(0 0 18px rgba(246, 214, 152, 0.24))",
+const TONE_STYLES: Record<Tone, { color: string; shadow: string }> = {
+  gold: {
+    color: "#ffe296",
+    shadow:
+      "0 2px 0 #7b4e16, 0 5px 0 rgba(16, 10, 5, 0.92), 0 0 22px rgba(255, 200, 92, 0.42)",
+  },
+  frost: {
+    color: "#d9f3ff",
+    shadow:
+      "0 2px 0 #2f6c94, 0 5px 0 rgba(6, 18, 30, 0.92), 0 0 24px rgba(125, 211, 252, 0.45)",
+  },
+  ember: {
+    color: "#ffda82",
+    shadow:
+      "0 2px 0 #8a4614, 0 5px 0 rgba(20, 10, 4, 0.92), 0 0 26px rgba(255, 174, 62, 0.48)",
+  },
+  ivory: {
+    color: "#f7ead0",
+    shadow:
+      "0 2px 0 #5b4528, 0 4px 0 rgba(12, 8, 5, 0.88), 0 0 18px rgba(246, 214, 152, 0.25)",
+  },
 };
 
 export function ArtTitle({
@@ -43,8 +52,9 @@ export function ArtTitle({
   className = "",
   subtle = false,
 }: ArtTitleProps) {
-  const factor = subtle ? 0.52 : 1;
+  const factor = subtle ? 0.5 : 1;
   const chars = Array.from(text);
+  const { color, shadow } = TONE_STYLES[tone];
 
   return (
     <Tag
@@ -54,8 +64,8 @@ export function ArtTitle({
       style={{
         fontFamily: '"DSTFeastBrush", "Kaiti SC", "STKaiti", "Songti SC", serif',
         fontWeight: 400,
-        textShadow: "none",
-        filter: TONE_SHADOWS[tone],
+        color,
+        textShadow: shadow,
       }}
     >
       {chars.map((ch, i) => {
@@ -73,12 +83,7 @@ export function ArtTitle({
         const glyphStyle: CSSProperties = {
           display: "inline-block",
           transform: `translateY(${ty}px) rotate(${rot}deg) scale(${sc})`,
-          backgroundImage: TONE_GRADIENTS[tone],
-          WebkitBackgroundClip: "text",
-          backgroundClip: "text",
-          color: "transparent",
-          textShadow: "none",
-          paddingInline: "0.02em",
+          paddingInline: "0.025em",
         };
         return (
           <span key={i} aria-hidden="true" style={glyphStyle}>

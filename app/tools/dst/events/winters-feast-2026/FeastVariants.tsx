@@ -292,13 +292,15 @@ export default function FeastVariants({ view, children }: { view: Variant; child
               </div>
             </div>
           )}
-          <div className={s.hint}>
-            <a
-              href="#guide"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#f4e4c2]/85 transition hover:text-[#ffe39c] sm:text-sm"
-            >
-              <ArrowDown size={14} />
-              向下探索冬季盛宴
+          <div className={s.scrollCueWrap}>
+            <a href="#guide" aria-label="向下浏览活动图鉴" className={s.scrollCue}>
+              <span className={s.scrollThread} aria-hidden="true">
+                <i />
+              </span>
+              <span className={s.scrollChevrons} aria-hidden="true">
+                <b />
+                <b />
+              </span>
             </a>
           </div>
         </div>

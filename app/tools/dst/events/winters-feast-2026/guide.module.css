@@ -38,14 +38,21 @@
   gap: 10px;
 }
 
+.displayTitle {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 .ribbonTab {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 9px 18px;
-  font-family: "Songti SC", "STSong", serif;
-  font-weight: 900;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
   font-size: 15px;
   color: #ffebbd;
   background: linear-gradient(180deg, #3c2918, #24180e);
@@ -76,8 +83,9 @@
 }
 
 .secTitle {
-  font-family: "Songti SC", "STSong", serif;
-  font-weight: 900;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
   font-size: clamp(26px, 3.4vw, 36px);
   color: #fff2cf;
   letter-spacing: 0.05em;
@@ -152,8 +160,9 @@
 }
 
 .slotLabel {
-  font-family: "Songti SC", "STSong", serif;
-  font-weight: 900;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
   font-size: 15px;
   color: #fff0cb;
   text-shadow: 0 2px 2px #140c06;

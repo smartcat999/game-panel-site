@@ -202,7 +202,7 @@ export function WintersFeastGuide() {
                       decoding="async"
                       className="block h-36 w-36 object-contain drop-shadow-[0_14px_26px_rgba(56,189,248,0.3)] sm:h-44 sm:w-44"
                     />
-                    <span className="font-serif text-3xl font-black text-[#9bdcff]">→</span>
+                    <span className={`${g.displayTitle} text-3xl text-[#9bdcff]`}>→</span>
                   </>
                 )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -255,7 +255,7 @@ export function WintersFeastGuide() {
               </div>
 
               <div className={`${g.parchment} flex flex-1 flex-col justify-center gap-3 p-5`}>
-                <h3 className="font-serif text-2xl font-black text-[#3a1f0e]">{activeHat.name}</h3>
+                <h3 className={`${g.displayTitle} text-2xl text-[#3a1f0e]`}>{activeHat.name}</h3>
                 <div className="flex flex-wrap gap-2">
                   {activeHat.tags.map((tag) => (
                     <span
@@ -302,7 +302,7 @@ export function WintersFeastGuide() {
                   />
                 </div>
                 <div className="flex flex-col items-start gap-2">
-                  <h3 className="font-serif text-xl font-black text-[#ffdf99]">冬季盛宴蜡烛</h3>
+                  <h3 className={`${g.displayTitle} text-xl text-[#ffdf99]`}>冬季盛宴蜡烛</h3>
                   <span className={g.woodTag}>1 石砖 + 1 蜂蜡 + 1 节日欢愉</span>
                   <button
                     type="button"
@@ -315,7 +315,7 @@ export function WintersFeastGuide() {
                 </div>
               </div>
 
-              <span className="hidden font-serif text-3xl font-black text-[#f3c579] md:block">→</span>
+              <span className={`${g.displayTitle} hidden text-3xl text-[#f3c579] md:block`}>→</span>
 
               <div className="flex items-center justify-center gap-5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -329,7 +329,7 @@ export function WintersFeastGuide() {
                   }`}
                 />
                 <div className="flex flex-col items-start gap-2">
-                  <h3 className="font-serif text-xl font-black text-[#bde0ff]">铃铛嗡嗡虫</h3>
+                  <h3 className={`${g.displayTitle} text-xl text-[#bde0ff]`}>铃铛嗡嗡虫</h3>
                   <span className={g.woodTag}>{candleLit ? "掉响壳甲壳，做下方 4 件" : "先点亮左侧蜡烛引出"}</span>
                 </div>
               </div>
@@ -372,7 +372,7 @@ export function WintersFeastGuide() {
                   />
                 </div>
                 <div className="flex flex-col items-center gap-3 sm:items-start">
-                  <h3 className="font-serif text-3xl font-black text-[#3a1f0e]">{activeGear.name}</h3>
+                  <h3 className={`${g.displayTitle} text-3xl text-[#3a1f0e]`}>{activeGear.name}</h3>
                   <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
                     {activeGear.recipe.map((mat) => (
                       <span
@@ -424,7 +424,7 @@ export function WintersFeastGuide() {
               </div>
               <div className="flex flex-1 flex-col gap-3 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-serif text-xl font-black text-[#fff0cb]">爬行捕鸟陷阱</h3>
+                  <h3 className={`${g.displayTitle} text-xl text-[#fff0cb]`}>爬行捕鸟陷阱</h3>
                   <span className={g.woodTag}>看播 3 小时</span>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">
@@ -461,7 +461,7 @@ export function WintersFeastGuide() {
                 />
               </div>
               <div className="flex flex-1 flex-col gap-2.5 p-4">
-                <h3 className="font-serif text-xl font-black text-[#fff0cb]">5 件圣诞皮肤免费穿</h3>
+                <h3 className={`${g.displayTitle} text-xl text-[#fff0cb]`}>5 件圣诞皮肤免费穿</h3>
                 <div className="flex flex-wrap gap-2">
                   <span className={g.woodTag}>登录即穿</span>
                   <span className={g.woodTag}>大衣 / 裙装有永久版</span>
@@ -482,7 +482,7 @@ export function WintersFeastGuide() {
                 />
               </div>
               <div className="flex flex-1 flex-col gap-2.5 p-4">
-                <h3 className="font-serif text-xl font-black text-[#fff0cb]">甜点皮肤箱 &amp; 新手包</h3>
+                <h3 className={`${g.displayTitle} text-xl text-[#fff0cb]`}>甜点皮肤箱 &amp; 新手包</h3>
                 <div className="flex flex-wrap gap-2">
                   <span className={g.woodTag}>商城上新</span>
                   <span className={g.woodTag}>稀有礼物掉率提升</span>
@@ -505,7 +505,7 @@ export function WintersFeastGuide() {
                 />
               </div>
               <div className="flex flex-col items-start gap-2">
-                <h3 className="font-serif text-xl font-black text-[#bae6fd]">寒冰护符变随身冰箱</h3>
+                <h3 className={`${g.displayTitle} text-xl text-[#bae6fd]`}>寒冰护符变随身冰箱</h3>
                 <span className={g.woodTag}>食物保鲜 · 冰块不化</span>
               </div>
             </div>
@@ -522,14 +522,14 @@ export function WintersFeastGuide() {
                 />
               </div>
               <div className="flex flex-col items-start gap-2">
-                <h3 className="font-serif text-xl font-black text-[#ffd98f]">珍珠茶馆冬季上新</h3>
+                <h3 className={`${g.displayTitle} text-xl text-[#ffd98f]`}>珍珠茶馆冬季上新</h3>
                 <span className={g.woodTag}>节日欢愉茶 · 圣诞外观</span>
               </div>
             </div>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2.5 rounded-xl border border-[#8e6c3d]/45 bg-[#21160e]/90 px-4 py-3.5">
-            <span className="font-serif text-sm font-black text-[#ffdf99]">更多加强</span>
+            <span className={`${g.displayTitle} text-sm text-[#ffdf99]`}>更多加强</span>
             {QOL_CHIPS.map((label) => (
               <span key={label} className={g.woodTag}>
                 {label}
@@ -571,10 +571,10 @@ export function WintersFeastGuide() {
                         item.badge
                       )}
                     </span>
-                    <h3 className="mt-2 font-serif text-xl font-black text-[#381f0e]">{item.title}</h3>
+                    <h3 className={`${g.displayTitle} mt-2 text-xl text-[#381f0e]`}>{item.title}</h3>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="font-serif text-xl font-black text-[#84261a]">{item.amount}</span>
+                    <span className={`${g.displayTitle} text-xl text-[#84261a]`}>{item.amount}</span>
                     <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#663e1b]">
                       直领 <ArrowUpRight className="size-3.5" />
                     </span>
@@ -594,7 +594,7 @@ export function WintersFeastGuide() {
                 <span className="inline-flex items-center gap-1 rounded-md bg-[#123149] px-2.5 py-0.5 text-xs font-bold text-[#9bdcff]">
                   <Tag className="size-3" /> Steam 冬促 · 至 1/5
                 </span>
-                <h3 className="mt-2 font-serif text-lg font-black text-[#fff0cb]">本体 5 折 ¥12（买一送一）</h3>
+                <h3 className={`${g.displayTitle} mt-2 text-lg text-[#fff0cb]`}>本体 5 折 ¥12（买一送一）</h3>
               </div>
               <ArrowUpRight className="size-5 shrink-0 text-[#9bdcff]" />
             </a>
@@ -602,7 +602,7 @@ export function WintersFeastGuide() {
 
           {/* Permanent Rewards Wood Strip with Real Firepit Sprite */}
           <div className={`${g.woodBoard} mt-5 flex flex-wrap items-center gap-3 p-4`}>
-            <span className="font-serif text-sm font-black text-[#ffdf99]">常驻免费</span>
+            <span className={`${g.displayTitle} text-sm text-[#ffdf99]`}>常驻免费</span>
             {PERMANENT_LINKS.map((item) => (
               <a
                 key={item.title}
@@ -636,7 +636,7 @@ export function WintersFeastGuide() {
 
           {/* Parchment Invitation to Finder's Feast 4K Map */}
           <div className={`${g.parchment} mt-7 flex flex-wrap items-center justify-between gap-4 px-6 py-5`}>
-            <h3 className="flex items-center gap-2.5 font-serif text-xl font-black text-[#3a1f0e]">
+            <h3 className={`${g.displayTitle} flex items-center gap-2.5 text-xl text-[#3a1f0e]`}>
               <Compass className="size-5 text-[#84261a]" />
               2026 冬日寻宝 4K 标点图（已更至第 18 天）
             </h3>

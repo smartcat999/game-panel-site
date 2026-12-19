@@ -104,7 +104,7 @@ export const DAY_QUESTS: DayQuest[] = buildMonthQuests();
 export const KLEI_LINKS: KleiLink[] = [
   { id: "feast", title: "寻宝盛宴活动页", tag: "每日主线", url: "https://findersfeast.klei.com/" },
   { id: "holidays2026", title: "2026 冬季盛宴隐藏礼链（+1,000 点数）", tag: "新 · 点数", url: "https://accounts.klei.com/link/HappyHolidays2026" },
-  { id: "wintersale2026", title: "2026 Steam 冬促随机礼链（实测 +750 点数）", tag: "新 · 点数", url: "https://accounts.klei.com/link/WinterSale2026" },
+  { id: "wintersale2026", title: "2026 Steam 冬促随机礼链（+750 点数）", tag: "新 · 点数", url: "https://accounts.klei.com/link/WinterSale2026" },
   { id: "transactions", title: "科雷官方领奖记录", tag: "记录", url: "https://accounts.klei.com/account/transactions" },
   { id: "rewards", title: "科雷点数兑换皮肤", tag: "兑换中心", url: "https://accounts.klei.com/account/rewards" },
   { id: "newhome", title: "祝贺新家点数礼链（+1,000 点数）", tag: "点数", url: "https://accounts.klei.com/link/CongratsNewhome" },

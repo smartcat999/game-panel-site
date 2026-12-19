@@ -187,6 +187,16 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 5.05,
     camZ: 7.05,
   },
+  {
+    day: 19,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day19-crow.png",
+    extraSrc: "/images/tools/dst/events/finders-feast-2026/items/day19-seeds.png",
+    height: 1.15,
+    x: -1.15,
+    z: 3.1,
+    camX: -0.1,
+    camZ: 7.55,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

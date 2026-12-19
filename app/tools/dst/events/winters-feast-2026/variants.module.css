@@ -222,19 +222,19 @@
 .tree .content {position:relative}
 .heading[aria-hidden=true] {visibility:hidden}
 .note {
-  position:absolute; top:clamp(8px,2.5dvh,32px); width:min(90%,510px);
+  position:absolute; top:clamp(4px,1.5dvh,22px); width:min(92%,560px); z-index:5;
   color:#fff1cc; text-shadow:var(--shadow); pointer-events:none;
 }
 .note h2 {
   display:flex; align-items:center; justify-content:center; gap:.42em;
-  font-size:clamp(30px,min(6dvh,8vw),56px); line-height:1.2; letter-spacing:.07em;
+  font-size:clamp(26px,min(5dvh,7vw),46px); line-height:1.15; letter-spacing:.07em;
 }
 .note h2::before,.note h2::after {
   content:""; width:1.6em; height:.45em; background:#e5c485;
   clip-path:polygon(0 62%,47% 46%,29% 6%,57% 44%,73% 41%,63% 12%,81% 40%,91% 11%,100% 46%,91% 81%,80% 54%,52% 93%,66% 55%);
 }
 .note h2::after {scale:-1 1}
-.note p {max-width:24em;margin:.52em auto 0;font-size:clamp(15px,2.2dvh,20px);line-height:1.65;text-wrap:balance}
+.note p {max-width:28em;margin:.38em auto 0;font-size:clamp(14px,1.9dvh,18px);line-height:1.5;text-wrap:balance}
 .note p span {display:block}
 .back {display:inline-flex;align-items:center;gap:5px;vertical-align:top;height:40px;margin:-8px 0;text-shadow:var(--shadow)}
 .back:hover {color:#ffdb8f}

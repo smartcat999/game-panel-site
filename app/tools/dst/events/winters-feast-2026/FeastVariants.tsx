@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowUpRight, Check, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpRight, Check, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import Countdown from "./Countdown";
+import { WintersFeastGuide } from "./WintersFeastGuide";
 import s from "./variants.module.css";
 
 const base = "/images/tools/dst/";
@@ -11,32 +12,36 @@ const cast = (name: string) => base + "cast/" + name + ".png";
 interface FeastGiftItem {
   title: string;
   text: string;
+  sectionId: string;
   links?: ReadonlyArray<{ label: string; href: string }>;
 }
 
 const news: readonly FeastGiftItem[] = [
   {
     title: "海上滑冰帽",
-    text: "不用造船直接踩海面结冰滑行。找大冰鲨霜颚第 6 次重鱼交易可得全年常驻「冰霜鱼鳍帽」（60 保暖 +1.33 理智/分，冰块无限修），蜡烛活动还能拿到限定「精灵帽」。",
+    text: "不用造船直接踩海面滑冰！霜颚第 6 次重鱼换全年可用「冰霜鱼鳍帽」。",
+    sectionId: "#skating",
   },
   {
     title: "蜡烛新装备",
-    text: "1 石砖 + 1 蜂蜡 + 1 节日欢愉制作冬季盛宴蜡烛，点燃防守铃铛嗡嗡虫（热修后 250 HP）掉落响壳甲壳。可造 80% 减伤 525 耐久 60 保暖「响铃护甲」、响铃器、甲壳风铃及 4 只装圣诞袜。",
+    text: "点燃冬季盛宴蜡烛打铃铛嗡嗡虫，打造 80% 减伤「响铃护甲」与圣诞袜。",
+    sectionId: "#candle",
   },
   {
     title: "直播与新装",
-    text: "绑定 B站 / 斗鱼 / Twitch 挂播满 3 小时白领「爬行捕鸟陷阱」永久皮肤（截止 1 月 15 日）。登录免费穿 5 件圣诞装，游戏内稀有掉率大提升，商城同步上新甜点箱与 2027 新手包。",
+    text: "B站/斗鱼挂播 3h 领「爬行捕鸟陷阱」，登录免费穿 5 件圣诞装。",
+    sectionId: "#drops",
     links: [
       { label: "查看直播掉落", href: "http://klei.gg/currentdrop" },
-      { label: "绑定科雷账号", href: "https://accounts.klei.com/account/info" },
     ],
   },
   {
     title: "点数与暗改",
-    text: "双隐藏科雷点数直链实测有效，登录点开即到账无需兑换码。寒冰护符与叠加制冷电路加强为随身冰箱，珍珠茶馆上新节日欢愉茶，Steam 本体冬促 5 折 ¥12 买一送一（至 1 月 5 日）。",
+    text: "5 条 2026 点数链实测有效（共 +4,776 点），寒冰护符变随身冰箱。",
+    sectionId: "#rewards",
     links: [
-      { label: "领冬季盛宴 +1,000 点", href: "https://accounts.klei.com/link/HappyHolidays2026" },
       { label: "领冬促 +750 点", href: "https://accounts.klei.com/link/WinterSale2026" },
+      { label: "领盛宴 +1,000 点", href: "https://accounts.klei.com/link/HappyHolidays2026" },
     ],
   },
 ];
@@ -260,111 +265,133 @@ export default function FeastVariants({ view, children }: { view: Variant; child
   ));
 
   return (
-    <main className={`${s.page} ${s[view]}`} onClick={e => {
-      if (reading && e.target instanceof Element && !e.target.closest("button, a")) dismiss();
-    }}>
-      {children}
-      {view === "tree" && <div className={s.weather} aria-hidden="true"><i /><i /><i /><b /></div>}
-      <div className={s.content}>
-        <section className={s.heading} aria-hidden={reading}>
-          <h1>2026 冬季盛宴</h1>
-          <p>已于 <time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日</time> 正式开席 · 768736 热修已同步</p>
-          <Countdown />
-        </section>
+    <div className="bg-[#0d141a]">
+      <section className={`${s.page} ${s[view]}`} onClick={e => {
+        if (reading && e.target instanceof Element && !e.target.closest("button, a")) dismiss();
+      }}>
+        {children}
+        {view === "tree" && <div className={s.weather} aria-hidden="true"><i /><i /><i /><b /></div>}
+        <div className={s.content}>
+          <section className={s.heading} aria-hidden={reading}>
+            <h1>2026 冬季盛宴</h1>
+            <p>已于 <time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日</time> 正式开席 · 768736 热修已同步</p>
+            <Countdown />
+          </section>
 
-        {view === "tree" && (
-          <div className={s.note} role="status" aria-atomic="true">
-            {reading && (
-              <div key={round}>
-                <h2>{item.title}</h2>
-                <p>{item.text.split(/(?<=。)/).map(line => <span key={line}>{line}</span>)}</p>
-                {item.links && (
-                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                    {item.links.map(link => (
+          {view === "tree" && (
+            <div className={s.note} role="status" aria-atomic="true">
+              {reading && (
+                <div key={round}>
+                  <h2>{item.title}</h2>
+                  <p>{item.text}</p>
+                  <div className="pointer-events-auto mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                    <a
+                      href={item.sectionId}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#f3c579] px-3.5 py-1 text-xs font-bold text-[#1a140c] shadow-md transition hover:bg-[#ffe19c]"
+                    >
+                      查看详细图鉴
+                      <ArrowDown size={13} />
+                    </a>
+                    {item.links?.map(link => (
                       <a
                         key={link.href}
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full border border-[#ffdb95]/45 bg-[#1b2436]/90 px-3.5 py-1.5 text-xs font-semibold text-[#ffdb95] transition hover:border-[#ffdb95] hover:bg-[#243149]"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#ffdb95]/50 bg-[#141c2a]/90 px-3.5 py-1 text-xs font-semibold text-[#ffdb95] transition hover:border-[#ffdb95] hover:bg-[#1f2c42]"
                       >
                         {link.label}
                         <ArrowUpRight size={13} />
                       </a>
                     ))}
                   </div>
-                )}
+                </div>
+              )}
+            </div>
+          )}
+          {view === "tree" && <Clearing complete={opened.length === news.length}>{gifts}</Clearing>}
+          {view === "table" && (
+            <div className={s.supper}>
+              <div className={s.gifts}>{gifts}</div>
+              <div className={s.invitation}>
+                <span className={s.holly} aria-hidden="true">❄</span>
+                <h2>给幸存者的请柬</h2>
+                <p>快从寒风里进屋来吧！<br />给你留了个位子。</p>
+                <a href="https://steamcommunity.com/app/322330/announcements/?l=schinese" target="_blank" rel="noopener noreferrer">读 Klei 公告</a>
               </div>
+            </div>
+          )}
+          {view === "calendar" && (
+            <div className={s.almanac}>
+              <AdventCalendar />
+              <div className={s.inventory}>
+                <h2>盛宴礼物</h2>
+                <div className={s.gifts}>{gifts}</div>
+              </div>
+            </div>
+          )}
+          <div className={s.hint}>
+            {reading ? (
+              <button type="button" onClick={dismiss} className={s.back}>
+                <ArrowLeft size={15} />返回主视图
+              </button>
+            ) : (
+              <a
+                href="#guide"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#ffdb95]/35 bg-[#121924]/80 px-4 py-1.5 text-xs font-semibold text-[#ffdf99] transition hover:border-[#ffdb95] hover:bg-[#1a2434] sm:text-sm"
+              >
+                <ArrowDown size={14} />
+                下滑查看 2026 完整物品图鉴、配方与 +4,776 点数直链
+              </a>
             )}
           </div>
-        )}
-        {view === "tree" && <Clearing complete={opened.length === news.length}>{gifts}</Clearing>}
-        {view === "table" && (
-          <div className={s.supper}>
-            <div className={s.gifts}>{gifts}</div>
-            <div className={s.invitation}>
-              <span className={s.holly} aria-hidden="true">❄</span>
-              <h2>给幸存者的请柬</h2>
-              <p>快从寒风里进屋来吧！<br />给你留了个位子。</p>
-              <a href="https://steamcommunity.com/app/322330/announcements/?l=schinese" target="_blank" rel="noopener noreferrer">读 Klei 公告</a>
-            </div>
-          </div>
-        )}
-        {view === "calendar" && (
-          <div className={s.almanac}>
-            <AdventCalendar />
-            <div className={s.inventory}>
-              <h2>盛宴礼物</h2>
-              <div className={s.gifts}>{gifts}</div>
-            </div>
-          </div>
-        )}
-        <p className={s.hint}>
-          {reading ? (
-            <button type="button" onClick={dismiss} className={s.back}>
-              <ArrowLeft size={15} />返回主视图
-            </button>
-          ) : opened.length === news.length ? "四份礼盒都已拆完，再点可重看" : "拆开树下礼盒，查看 2026 冬季盛宴全部实装内容"}
-        </p>
-      </div>
+        </div>
 
-      <dialog className={s.dialog} ref={dialog} aria-labelledby="gift-name"
-        onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
-        <div className={s.reveal} key={round}>
-          <button type="button" aria-label="关闭" className={s.close} onClick={() => dialog.current?.close()}><X /></button>
-          <div className={s.burst} aria-hidden="true">
-            {Array.from({ length: 18 }, (_, i) => (
-              <i key={i} style={{ "--angle": i * 20 + "deg", "--distance": 78 + (i % 4) * 17 + "px" } as CSSProperties} />
-            ))}
-            <Box index={selected} />
-          </div>
-          <div className={s.message}>
-            <h2 id="gift-name">{item.title}</h2>
-            <p>{item.text}</p>
-            {item.links && (
+        <dialog className={s.dialog} ref={dialog} aria-labelledby="gift-name"
+          onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+          <div className={s.reveal} key={round}>
+            <button type="button" aria-label="关闭" className={s.close} onClick={() => dialog.current?.close()}><X /></button>
+            <div className={s.burst} aria-hidden="true">
+              {Array.from({ length: 18 }, (_, i) => (
+                <i key={i} style={{ "--angle": i * 20 + "deg", "--distance": 78 + (i % 4) * 17 + "px" } as CSSProperties} />
+              ))}
+              <Box index={selected} />
+            </div>
+            <div className={s.message}>
+              <h2 id="gift-name">{item.title}</h2>
+              <p>{item.text}</p>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                {item.links.map(link => (
+                <a
+                  href={item.sectionId}
+                  onClick={() => dialog.current?.close()}
+                  className="inline-flex items-center gap-1 rounded-full bg-[#f3c579] px-3.5 py-1.5 text-xs font-bold text-[#1a140c]"
+                >
+                  查看详细图鉴 <ArrowDown size={13} />
+                </a>
+                {item.links?.map(link => (
                   <a
                     key={link.href}
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-[#ffdb95]/45 bg-[#1b2436]/90 px-3.5 py-1.5 text-xs font-semibold text-[#ffdb95] transition hover:border-[#ffdb95] hover:bg-[#243149]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#ffdb95]/45 bg-[#1b2436]/90 px-3.5 py-1.5 text-xs font-semibold text-[#ffdb95]"
                   >
                     {link.label}
                     <ArrowUpRight size={13} />
                   </a>
                 ))}
               </div>
-            )}
-            <button type="button" className={s.replay} onClick={() => {
-              dialog.current?.style.removeProperty("--from-x");
-              dialog.current?.style.removeProperty("--from-y");
-              setRound(n => n + 1);
-            }}><RotateCcw size={16} />再拆一次</button>
+              <button type="button" className={s.replay} onClick={() => {
+                dialog.current?.style.removeProperty("--from-x");
+                dialog.current?.style.removeProperty("--from-y");
+                setRound(n => n + 1);
+              }}><RotateCcw size={16} />再拆一次</button>
+            </div>
           </div>
-        </div>
-      </dialog>
-    </main>
+        </dialog>
+      </section>
+
+      <WintersFeastGuide />
+    </div>
   );
 }

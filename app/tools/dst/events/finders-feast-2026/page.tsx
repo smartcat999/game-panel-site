@@ -428,14 +428,14 @@ export default function FindersFeastSubPage() {
               className="max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0e1420] p-6 text-[#f3f0e8] shadow-2xl"
             >
               <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-                <h2 className="font-serif text-lg font-black">
-                  {modal === "vault" && "科雷官方额外福利链接（直连 klei.com）"}
-                  {modal === "radar" && `PC 端按日精准高亮油猴脚本 v${EVENT_CONFIG.radarVersion}`}
+                <h2 className="text-lg font-bold text-[#fff3d6]">
+                  {modal === "vault" && "免费点数与福利"}
+                  {modal === "radar" && `PC 端自动同步高亮脚本 v${EVENT_CONFIG.radarVersion}`}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setModal(null)}
-                  className="rounded-full border border-white/15 p-1.5 text-[#9aa8be] hover:text-white"
+                  className="rounded-full p-1.5 text-[#9aa8be] transition hover:bg-white/8 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -449,12 +449,12 @@ export default function FindersFeastSubPage() {
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between py-3.5 text-sm text-[#e4ebf5] transition hover:text-[#f5c469]"
+                      className="group flex items-center justify-between py-3.5 text-sm text-[#e4ebf5] transition hover:text-[#ffd98f]"
                     >
                       <span>{item.title}</span>
-                      <span className="inline-flex items-center gap-2 text-xs text-[#8f9db3]">
+                      <span className="inline-flex items-center gap-2 text-xs font-semibold tabular-nums text-[#f5c469]">
                         <span>{item.tag}</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <ExternalLink className="h-3.5 w-3.5 opacity-70 transition group-hover:opacity-100" />
                       </span>
                     </a>
                   ))}

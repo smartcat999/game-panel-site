@@ -66,35 +66,35 @@ const CANDLE_GEAR = [
 const REWARD_LINKS = [
   {
     id: "wintersale",
-    title: "2026 冬促随机礼",
+    title: "2026 Steam 冬促",
     tag: "新",
     amount: "+750 点",
     url: "https://accounts.klei.com/link/WinterSale2026",
   },
   {
     id: "holidays",
-    title: "2026 冬季盛宴礼",
+    title: "2026 冬季盛宴",
     tag: "新",
     amount: "+1,000 点",
     url: "https://accounts.klei.com/link/HappyHolidays2026",
   },
   {
     id: "newhome",
-    title: "祝贺新家纪念礼",
+    title: "祝贺新家纪念",
     tag: "",
     amount: "+1,000 点",
     url: "https://accounts.klei.com/link/CongratsNewhome",
   },
   {
     id: "kleifest",
-    title: "科雷节订阅礼",
+    title: "2026 科雷节订阅",
     tag: "",
     amount: "+1,013 点",
     url: "https://accounts.klei.com/link/NewsletterKleiFest2026",
   },
   {
     id: "20years",
-    title: "20 周年感谢礼",
+    title: "科雷 20 周年感谢",
     tag: "",
     amount: "+1,013 点",
     url: "https://accounts.klei.com/link/ThankYouFor20Years",
@@ -102,9 +102,9 @@ const REWARD_LINKS = [
 ] as const;
 
 const PERMANENT_LINKS = [
-  { title: "周年隐藏礼 +1,700 点", url: "https://accounts.klei.com/link/4e19872e-5277-9ed6-6527-63901d70d90b" },
-  { title: "常驻点数礼 +850 点", url: "https://accounts.klei.com/link/gimmepointsplz" },
-  { title: "常驻线轴礼 +450 线轴", url: "https://accounts.klei.com/link/gimmesomespool" },
+  { title: "周年隐藏 +1,700 点", url: "https://accounts.klei.com/link/4e19872e-5277-9ed6-6527-63901d70d90b" },
+  { title: "常驻点数 +850 点", url: "https://accounts.klei.com/link/gimmepointsplz" },
+  { title: "常驻线轴 +450 线轴", url: "https://accounts.klei.com/link/gimmesomespool" },
 ] as const;
 
 const STORAGE_KEY = "gp_wf2026_claimed_v1";

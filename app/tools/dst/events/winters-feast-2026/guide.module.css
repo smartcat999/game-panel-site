@@ -145,15 +145,44 @@
   color: #dff4ff;
 }
 
+.chapterWatermark {
+  position: absolute;
+  left: 3%;
+  top: 6%;
+  z-index: -1;
+  font-family: "DSTFeastBrush", "Kaiti SC", "STKaiti", serif;
+  font-size: clamp(220px, 32vw, 420px);
+  line-height: 1;
+  color: rgba(147, 217, 255, 0.045);
+  transform: rotate(-10deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.chapterWatermarkWarm {
+  position: absolute;
+  left: 2%;
+  top: 4%;
+  z-index: -1;
+  font-family: "DSTFeastBrush", "Kaiti SC", "STKaiti", serif;
+  font-size: clamp(220px, 32vw, 420px);
+  line-height: 1;
+  color: rgba(255, 200, 96, 0.045);
+  transform: rotate(-8deg);
+  pointer-events: none;
+  user-select: none;
+}
+
 .tabLine[data-active="true"]::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: linear-gradient(90deg, #7dd3fc, #e0f5ff);
-  box-shadow: 0 0 14px rgba(125, 211, 252, 0.8);
+  left: -4px;
+  right: -4px;
+  bottom: -1px;
+  height: 5px;
+  background: linear-gradient(90deg, transparent, #7dd3fc 14%, #e8f8ff 72%, transparent);
+  clip-path: polygon(0 65%, 16% 18%, 48% 50%, 82% 10%, 100% 58%, 85% 95%, 42% 82%, 12% 100%);
+  filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.75));
 }
 
 /* =========================
@@ -252,11 +281,11 @@
 
 .dockItem[data-active="true"]::after {
   content: "";
-  width: 28px;
-  height: 2px;
-  border-radius: 999px;
-  background: #ffd983;
-  box-shadow: 0 0 12px rgba(255, 217, 131, 0.9);
+  width: 38px;
+  height: 5px;
+  background: linear-gradient(90deg, transparent, #ffd983 20%, #fff0c0 75%, transparent);
+  clip-path: polygon(0 60%, 24% 15%, 64% 48%, 100% 35%, 82% 90%, 35% 82%, 10% 100%);
+  filter: drop-shadow(0 0 10px rgba(255, 217, 131, 0.85));
 }
 
 /* =========================

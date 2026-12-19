@@ -18,7 +18,7 @@
 .content {width: min(1080px,100%); margin: 0 auto; text-align:center; flex:1; display:flex; flex-direction:column; align-items:center; padding: 0 14px max(18px,env(safe-area-inset-bottom))}
 .heading {text-shadow:var(--shadow); margin-top:clamp(4px,2dvh,28px)}
 .heading h1,.page h2,.dialog h2,.tag {font-family: "Songti SC","STSong",serif; font-weight:900}
-.heading h1 {font-size:clamp(36px,min(8dvh,8vw),74px); line-height:1.15; letter-spacing:.09em; padding-left:.09em}
+.heading h1 {font-size:clamp(42px,min(9dvh,9vw),86px); line-height:1.12; letter-spacing:.08em; padding-left:.08em}
 .heading p {font-size:clamp(14px,2dvh,18px); margin:8px auto 4px}
 .hint {font-size:14px; line-height:24px; color:#f7e7c8; text-shadow:var(--shadow); padding-top:12px}
 .page button {cursor:pointer}

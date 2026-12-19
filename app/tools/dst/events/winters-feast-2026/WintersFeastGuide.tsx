@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, Check, Flame, Snowflake } from "lucide-react";
 import { LATEST_FINDERS_FEAST_HREF } from "../../_lib/events";
+import { ArtTitle } from "./ArtTitle";
 import g from "./guide.module.css";
 
 const IMG = "/images/tools/dst/events/winters-feast-2026/items/";
@@ -174,6 +175,7 @@ export function WintersFeastGuide() {
          ================================================= */}
       <section ref={frostRef} id="skating" className={`${g.frostChapter} scroll-mt-4`}>
         <div className={g.frostBackdrop} aria-hidden="true" />
+        <span className={g.chapterWatermark} aria-hidden="true">冰</span>
 
         <div className="mx-auto grid w-full max-w-[1220px] items-center gap-12 lg:grid-cols-[0.95fr_1.15fr] lg:gap-16">
           {/* Editorial Copy & Minimal Underline Switcher */}
@@ -184,10 +186,13 @@ export function WintersFeastGuide() {
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-start text-left"
           >
-            <h2 className={`${g.display} text-5xl leading-[1.06] tracking-wide text-[#eef8ff] sm:text-6xl lg:text-7xl`}>
-              踏冰而行
-            </h2>
-            <p className="mt-4 text-lg text-[#a9cce2] sm:text-xl">{activeHat.tagline}</p>
+            <ArtTitle
+              as="h2"
+              text="踏冰而行"
+              tone="frost"
+              className="text-6xl leading-[1.08] tracking-wider sm:text-7xl lg:text-8xl"
+            />
+            <p className="mt-4 pl-1 text-lg text-[#a9cce2] sm:text-xl">{activeHat.tagline}</p>
 
             {/* Minimal Underline Tabs — Zero Boxed Buttons */}
             <div className="mt-9 flex items-center gap-8 border-b border-white/10">
@@ -275,15 +280,19 @@ export function WintersFeastGuide() {
          ================================================= */}
       <section id="candle" data-lit={candleLit} className={`${g.candleChapter} scroll-mt-4`}>
         <div className={g.candleAura} aria-hidden="true" />
+        <span className={g.chapterWatermarkWarm} aria-hidden="true">烛</span>
 
         <div className="mx-auto flex w-full max-w-[1220px] flex-col gap-14">
           {/* Top Atmospheric Candle Ritual Row */}
           <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
             <div className="flex flex-col items-start text-left">
-              <h2 className={`${g.display} text-5xl leading-[1.06] tracking-wide text-[#fff3d6] sm:text-6xl lg:text-7xl`}>
-                烛火守夜
-              </h2>
-              <p className="mt-4 text-base text-[#d5c1a0] sm:text-lg">
+              <ArtTitle
+                as="h2"
+                text="烛火守夜"
+                tone="ember"
+                className="text-6xl leading-[1.08] tracking-wider sm:text-7xl lg:text-8xl"
+              />
+              <p className="mt-4 pl-1 text-base text-[#d5c1a0] sm:text-lg">
                 1 石砖 + 1 蜂蜡 + 1 节日欢愉 · 点亮蜡烛引出铃铛嗡嗡虫，掉响壳甲壳
               </p>
 
@@ -348,7 +357,13 @@ export function WintersFeastGuide() {
                       decoding="async"
                       className="block h-44 w-44 object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,0.75)] sm:h-52 sm:w-52"
                     />
-                    <h3 className={`${g.display} mt-4 text-3xl text-[#fff3d6] sm:text-4xl`}>{activeGear.name}</h3>
+                    <ArtTitle
+                      as="h3"
+                      text={activeGear.name}
+                      tone="gold"
+                      subtle
+                      className="mt-4 text-4xl sm:text-5xl"
+                    />
                     <p className="mt-2 text-sm font-semibold text-[#ffd787]">{activeGear.recipe}</p>
                     <p className="mt-1 text-sm text-[#c8baa5]">{activeGear.stat}</p>
                   </motion.div>
@@ -404,9 +419,13 @@ export function WintersFeastGuide() {
             transition={{ duration: 0.6 }}
             className="relative z-10 mx-auto w-full max-w-[1220px] px-5 py-14 text-left"
           >
-            <h2 className={`${g.display} text-4xl leading-tight text-[#fff4d8] sm:text-6xl`}>
-              爬行捕鸟陷阱
-            </h2>
+            <ArtTitle
+              as="h2"
+              text="爬行捕鸟陷阱"
+              tone="gold"
+              subtle
+              className="text-5xl leading-tight sm:text-7xl"
+            />
             <p className="mt-3 text-base text-[#e3d3b6] sm:text-lg">
               B站 / 斗鱼看播满 3 小时永久免费领 · 截止 2027 年 1 月 15 日
             </p>
@@ -451,7 +470,7 @@ export function WintersFeastGuide() {
                 className="relative z-10 block max-h-60 max-w-[92%] object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,0.7)] sm:max-h-68"
               />
             </div>
-            <h3 className={`${g.display} mt-4 text-3xl text-[#fff3d6]`}>5 件圣诞装免费穿</h3>
+            <ArtTitle as="h3" text="5 件圣诞装免费穿" tone="ivory" subtle className="mt-4 text-4xl" />
             <p className="mt-2 text-sm text-[#cbbda6]">更新登录即穿 · 圣诞大衣与裙装另有永久版</p>
           </motion.div>
 
@@ -473,7 +492,7 @@ export function WintersFeastGuide() {
                 className="relative z-10 block max-h-60 max-w-[92%] object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,0.7)] sm:max-h-68"
               />
             </div>
-            <h3 className={`${g.display} mt-4 text-3xl text-[#fff3d6]`}>甜点皮肤箱 &amp; 新手包</h3>
+            <ArtTitle as="h3" text="甜点皮肤箱 & 新手包" tone="ivory" subtle className="mt-4 text-4xl" />
             <p className="mt-2 text-sm text-[#cbbda6]">商城上新 · 活动期间稀有礼物掉率大幅提升</p>
           </motion.div>
         </div>
@@ -536,10 +555,20 @@ export function WintersFeastGuide() {
             transition={{ duration: 0.65 }}
             className="text-center"
           >
-            <div className={g.monumentNum}>+4,776</div>
-            <h2 className={`${g.display} mt-3 text-2xl text-[#fff3d6] sm:text-3xl`}>
-              2026 免费科雷点数直领
-            </h2>
+            <ArtTitle
+              as="div"
+              text="+4,776"
+              tone="gold"
+              subtle
+              className="text-7xl leading-none sm:text-8xl lg:text-[128px]"
+            />
+            <ArtTitle
+              as="h2"
+              text="2026 免费科雷点数直领"
+              tone="ivory"
+              subtle
+              className="mt-4 text-3xl sm:text-4xl"
+            />
             <p className="mt-2 text-sm text-[#bfae95]">
               浏览器登录科雷账号点开即领，无需兑换码 · 已点开 {claimed.length} / {REWARD_LINKS.length}
             </p>

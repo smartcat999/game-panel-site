@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDown, Check, Volume2, VolumeX, X } from "lucide-react";
 import Countdown from "./Countdown";
+import { ArtTitle } from "./ArtTitle";
 import { WintersFeastGuide } from "./WintersFeastGuide";
 import s from "./variants.module.css";
 
@@ -265,7 +266,7 @@ export default function FeastVariants({ view, children }: { view: Variant; child
         {view === "tree" && <div className={s.weather} aria-hidden="true"><i /><i /><i /><b /></div>}
         <div className={s.content}>
           <section className={s.heading}>
-            <h1>2026 冬季盛宴</h1>
+            <ArtTitle as="h1" text="2026 冬季盛宴" tone="gold" />
             <p><time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日</time> 已正式开席 · 点下方礼盒开箱</p>
             <Countdown />
           </section>
@@ -327,7 +328,7 @@ export default function FeastVariants({ view, children }: { view: Variant; child
             </div>
 
             <div className={s.message}>
-              <h2 id="gift-name">{item.title}</h2>
+              <ArtTitle id="gift-name" as="h2" text={item.title} tone="gold" subtle className="text-4xl" />
               <p>{item.text}</p>
               <button
                 type="button"

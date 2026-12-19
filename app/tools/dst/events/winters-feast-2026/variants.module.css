@@ -4,21 +4,21 @@
   --paper: repeating-linear-gradient(7deg, #76481a08 0 1px, transparent 2px 5px), radial-gradient(ellipse, #ffebbc, #dfbe83 79%, #a07643);
   --shadow: 0 2px 4px #130f09, 0 1px 12px #1d100b;
   color: #fff1cc;
-  background: #1a120d;
+  background: #0e0b0a;
   position: relative;
   isolation: isolate;
-  min-height: 94dvh;
+  min-height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 .page::before, .page::after {content:""; position:absolute; inset:0; pointer-events:none; z-index:-1}
-.page::before {background: var(--forest) center/cover; filter: sepia(.18) saturate(1.22) contrast(1.04)}
+.page::before {background: var(--forest) center/cover}
 .page::after {
   background:
-    radial-gradient(ellipse 48% 42% at 50% 56%, rgba(255, 186, 82, 0.24), rgba(235, 118, 42, 0.08) 48%, transparent 74%),
-    radial-gradient(ellipse 30% 24% at 68% 58%, rgba(255, 206, 108, 0.28), transparent 68%),
-    linear-gradient(180deg, rgba(22, 14, 10, 0.72) 0%, rgba(28, 17, 11, 0.08) 44%, rgba(26, 16, 10, 0.14) 68%, rgba(16, 13, 14, 0.94) 100%);
+    radial-gradient(ellipse 52% 46% at 50% 56%, rgba(255, 182, 78, 0.22), rgba(226, 118, 42, 0.08) 48%, transparent 74%),
+    radial-gradient(ellipse 30% 24% at 68% 58%, rgba(255, 206, 108, 0.24), transparent 68%),
+    linear-gradient(180deg, rgba(20, 14, 10, 0.68) 0%, rgba(28, 18, 12, 0.14) 44%, rgba(22, 15, 11, 0.18) 72%, #0e0b0a 100%);
 }
 .content {width: min(1080px,100%); margin: 0 auto; text-align:center; flex:1; display:flex; flex-direction:column; align-items:center; padding: 0 14px max(18px,env(safe-area-inset-bottom))}
 .heading {text-shadow:var(--shadow); margin-top:clamp(4px,2dvh,28px)}
@@ -310,11 +310,12 @@
 .bird {aspect-ratio:1}
 .bird .body {transform-origin:56% 78%}
 .wing {position:absolute;inset:0;width:100%;height:100%;transform-origin:55% 54%;opacity:0}
+.weather {contain:strict}
 .weather,.weather i,.weather::after {position:absolute;inset:0;pointer-events:none}
-.weather i {top:-160px;background:radial-gradient(circle at 23% 40%,#fff5d6b8 1.2px,transparent 2.4px) 0 0/137px 160px,radial-gradient(circle at 60% 80%,#ffd68599 1.8px,transparent 3px) 0 0/203px 160px}
-.weather i:first-child {opacity:.58;background-size:81px 160px,113px 160px}
-.weather i:nth-child(3) {opacity:.62;background:radial-gradient(circle at 34% 68%,#fff2ccbb,transparent 4.5px) 0 0/319px 160px}
-.weather::after {content:"";top:36%;bottom:16%;background:radial-gradient(ellipse at 32% 58%,rgba(255,212,138,0.16),transparent 46%),radial-gradient(ellipse at 74% 64%,rgba(255,178,78,0.2),transparent 36%)}
+.weather i {top:-160px;will-change:transform;background:radial-gradient(circle at 23% 40%,#fff5d6a6 1.2px,transparent 2.4px) 0 0/160px 160px,radial-gradient(circle at 68% 78%,#ffd68588 1.6px,transparent 2.8px) 0 0/220px 160px}
+.weather i:first-child {display:none}
+.weather i:nth-child(3) {opacity:.45;background:radial-gradient(circle at 38% 64%,#fff2cc99,transparent 3.5px) 0 0/320px 160px}
+.weather::after {display:none}
 .weather b {position:absolute;left:18.35%;top:12%;width:1%;height:.5%;opacity:0;background:radial-gradient(closest-side,#ffd771,transparent) 0 0/50% 100%}
 .bird span {display:block;width:100%;height:100%;position:relative;transform-origin:50% 95%}
 .lamp {isolation:isolate}
@@ -353,10 +354,8 @@
   .note p {font-size:13px;line-height:1.4}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .weather i {left:-4%;right:-4%;animation:snow 6s linear infinite,wind 16s ease-in-out infinite}
-  .weather i:first-child {animation-duration:13s,16s}
-  .weather i:nth-child(3) {animation-duration:3.8s,16s}
-  .weather::after {animation:mist 19s ease-in-out infinite alternate}
+  .weather i {left:0;right:0;animation:snow 8s linear infinite}
+  .weather i:nth-child(3) {animation-duration:5.5s}
   .weather b {animation:blink 12s steps(2) infinite}
   .tree [role=timer] span span:first-child {animation:tick .16s steps(3)}
   .lamp::before,.lamp::after {animation:flicker 2.7s infinite}

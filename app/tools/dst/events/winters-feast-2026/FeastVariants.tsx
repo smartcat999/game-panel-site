@@ -260,7 +260,7 @@ export default function FeastVariants({ view, children }: { view: Variant; child
   ));
 
   return (
-    <div className="bg-[#090d11]">
+    <div className="bg-[#0e0b0a]">
       <section className={`${s.page} ${s[view]}`}>
         {children}
         {view === "tree" && <div className={s.weather} aria-hidden="true"><i /><i /><i /><b /></div>}

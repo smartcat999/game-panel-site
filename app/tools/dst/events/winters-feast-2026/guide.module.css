@@ -405,22 +405,32 @@
 }
 
 .ctaPrimary {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 26px;
-  border-radius: 999px;
-  font-size: 14px;
+  padding: 13px 30px 14px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 15px;
   font-weight: 700;
-  color: #1b1209;
-  background: linear-gradient(180deg, #ffe29c, #eab354);
-  box-shadow: 0 8px 26px rgba(243, 188, 86, 0.28);
+  letter-spacing: 0.06em;
+  color: #2b1507;
+  background:
+    repeating-linear-gradient(-8deg, rgba(118, 72, 26, 0.06) 0 1px, transparent 2px 5px),
+    linear-gradient(180deg, #ffeaad 0%, #e4b154 68%, #c68a32 100%);
+  clip-path: polygon(1% 12%, 17% 2%, 51% 6%, 86% 0%, 99% 11%, 97% 52%, 100% 89%, 83% 98%, 49% 94%, 13% 100%, 0% 88%, 2% 49%);
+  filter: drop-shadow(0 5px 0 #1b0f06) drop-shadow(0 0 22px rgba(246, 194, 92, 0.34));
+  transform: rotate(-0.8deg);
   transition: transform 0.18s ease, filter 0.18s ease;
 }
 
 .ctaPrimary:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.07);
+  transform: translateY(-2px) rotate(0deg);
+  filter: brightness(1.07) drop-shadow(0 7px 0 #1b0f06) drop-shadow(0 0 28px rgba(255, 208, 108, 0.48));
+}
+
+.ctaPrimary:active {
+  transform: translateY(1px) rotate(-0.4deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

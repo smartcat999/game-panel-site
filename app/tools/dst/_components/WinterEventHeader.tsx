@@ -5,7 +5,7 @@ import { LATEST_FINDERS_FEAST_HREF, WINTERS_FEAST_HREF } from "../_lib/events";
 
 const events = [
   { id: "finders", href: LATEST_FINDERS_FEAST_HREF, title: "冬日寻宝盛宴", short: "寻宝地图", active: "border-[#f7cb75] text-[#f7cb75]" },
-  { id: "winters", href: WINTERS_FEAST_HREF, title: "2026 冬季盛宴", short: "冬季盛宴", active: "border-[#9cd9ef] text-[#9cd9ef]" },
+  { id: "winters", href: WINTERS_FEAST_HREF, title: "2026 冬季盛宴", short: "冬季盛宴", active: "border-[#f7cb75] text-[#f7cb75]" },
 ] as const;
 
 export function WinterEventHeader({ current, children, onInvite }: {
@@ -19,7 +19,7 @@ export function WinterEventHeader({ current, children, onInvite }: {
         <Link
           href="/tools/dst"
           aria-label="返回活动时间线"
-          className="flex size-8 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 text-xs font-semibold text-[#dce4f0] hover:border-white/40 sm:w-auto sm:px-3"
+          className="flex h-9 items-center gap-1.5 px-1 text-xs font-semibold text-[#ede0c8]/80 transition hover:text-[#ffe094] sm:text-sm"
         >
           <ArrowLeft className="size-4" />
           <span className="hidden sm:inline">活动时间线</span>

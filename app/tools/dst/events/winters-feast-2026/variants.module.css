@@ -4,7 +4,7 @@
   --paper: repeating-linear-gradient(7deg, #76481a08 0 1px, transparent 2px 5px), radial-gradient(ellipse, #ffebbc, #dfbe83 79%, #a07643);
   --shadow: 0 2px 4px #130f09, 0 1px 12px #1d100b;
   color: #fff1cc;
-  background: #152023;
+  background: #1a120d;
   position: relative;
   isolation: isolate;
   min-height: 94dvh;
@@ -13,8 +13,13 @@
   flex-direction: column;
 }
 .page::before, .page::after {content:""; position:absolute; inset:0; pointer-events:none; z-index:-1}
-.page::before {background: var(--forest) center/cover}
-.page::after {background: linear-gradient(#080f14d6, transparent 48%, transparent 69%, #0f1419ed)}
+.page::before {background: var(--forest) center/cover; filter: sepia(.18) saturate(1.22) contrast(1.04)}
+.page::after {
+  background:
+    radial-gradient(ellipse 48% 42% at 50% 56%, rgba(255, 186, 82, 0.24), rgba(235, 118, 42, 0.08) 48%, transparent 74%),
+    radial-gradient(ellipse 30% 24% at 68% 58%, rgba(255, 206, 108, 0.28), transparent 68%),
+    linear-gradient(180deg, rgba(22, 14, 10, 0.72) 0%, rgba(28, 17, 11, 0.08) 44%, rgba(26, 16, 10, 0.14) 68%, rgba(16, 13, 14, 0.94) 100%);
+}
 .content {width: min(1080px,100%); margin: 0 auto; text-align:center; flex:1; display:flex; flex-direction:column; align-items:center; padding: 0 14px max(18px,env(safe-area-inset-bottom))}
 .heading {text-shadow:var(--shadow); margin-top:clamp(4px,2dvh,28px)}
 .heading h1,.page h2,.dialog h2,.tag {font-family: "Songti SC","STSong",serif; font-weight:900}
@@ -74,7 +79,7 @@
 
 /* Snow clearing */
 .clearing {flex:1; min-height:340px; position:relative; width:100%; max-width:850px}
-.clearing::before {content:"";position:absolute;inset:8% 15% 10%;background:radial-gradient(ellipse,#f3cf8338,transparent 68%)}
+.clearing::before {content:"";position:absolute;inset:4% 10% 8%;background:radial-gradient(ellipse, rgba(255, 198, 98, 0.38), rgba(238, 130, 48, 0.14) 44%, transparent 72%)}
 .fir {position:absolute; left:50%; bottom:11%; transform:translateX(-50%); width:auto; height:92%; max-height:665px; filter:drop-shadow(0 12px 6px #140e0980)}
 .bird,.lamp {position:absolute; object-fit:contain; width:clamp(46px,7vw,100px); bottom:32%; left:21%}
 .lamp {left:auto; right:21%}
@@ -134,16 +139,22 @@
 .message h2 {font-size:32px; font-weight:700; color:#ffdf95; letter-spacing:.05em}
 .message p {font-size:16px; color:#f4e6c9; line-height:1.6; margin:8px auto 0; max-width:340px; text-wrap:balance}
 .goBtn {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  margin-top:18px; padding:10px 26px; border-radius:999px;
-  font-size:14px; font-weight:800; color:#fff2d4;
-  background:linear-gradient(180deg,#a33727,#782216);
-  border:1.5px solid #e69d73;
-  box-shadow:0 4px 0 #260d08, 0 8px 20px rgba(0,0,0,0.45);
-  transition:transform .16s ease, filter .16s ease;
+  position:relative;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  margin-top:20px; padding:11px 30px 12px;
+  font-family:"Songti SC","STSong","Noto Serif SC",serif;
+  font-size:15px; font-weight:700; letter-spacing:.06em; color:#fff4d8;
+  background:linear-gradient(180deg,#a83826 0%,#792014 100%);
+  clip-path:polygon(2% 10%,18% 2%,52% 5%,85% 0%,99% 11%,97% 52%,100% 90%,82% 98%,48% 95%,14% 100%,0% 88%,2% 48%);
+  filter:drop-shadow(0 5px 0 #1f0a06) drop-shadow(0 0 18px rgba(255,168,76,0.28));
+  transform:rotate(-0.8deg);
+  transition:transform .18s ease, filter .18s ease;
 }
-.goBtn:hover {filter:brightness(1.12); transform:translateY(-1px)}
-.goBtn:active {transform:translateY(1px)}
+.goBtn:hover {
+  filter:brightness(1.12) drop-shadow(0 6px 0 #1f0a06) drop-shadow(0 0 24px rgba(255,190,92,0.42));
+  transform:translateY(-2px) rotate(0deg);
+}
+.goBtn:active {transform:translateY(1px) rotate(-0.4deg)}
 @media (prefers-reduced-motion:no-preference) {
   .gift .box {transition:transform .25s ease-out}
   .gift:is(:hover,:focus-visible) .box {transform:translateY(-6px) rotate(-6deg)}
@@ -300,10 +311,10 @@
 .bird .body {transform-origin:56% 78%}
 .wing {position:absolute;inset:0;width:100%;height:100%;transform-origin:55% 54%;opacity:0}
 .weather,.weather i,.weather::after {position:absolute;inset:0;pointer-events:none}
-.weather i {top:-160px;background:radial-gradient(circle at 23% 40%,#fff9 1px,transparent 2px) 0 0/137px 160px,radial-gradient(circle at 60% 80%,#fff7 1.6px,transparent 2.5px) 0 0/203px 160px}
-.weather i:first-child {opacity:.5;background-size:81px 160px,113px 160px}
-.weather i:nth-child(3) {opacity:.55;background:radial-gradient(circle at 34% 68%,#fff9,transparent 4px) 0 0/319px 160px}
-.weather::after {content:"";top:40%;bottom:19%;background:radial-gradient(ellipse at 29% 56%,#dbeaea20,transparent 45%),radial-gradient(ellipse at 80% 67%,#fff7d917,transparent 30%)}
+.weather i {top:-160px;background:radial-gradient(circle at 23% 40%,#fff5d6b8 1.2px,transparent 2.4px) 0 0/137px 160px,radial-gradient(circle at 60% 80%,#ffd68599 1.8px,transparent 3px) 0 0/203px 160px}
+.weather i:first-child {opacity:.58;background-size:81px 160px,113px 160px}
+.weather i:nth-child(3) {opacity:.62;background:radial-gradient(circle at 34% 68%,#fff2ccbb,transparent 4.5px) 0 0/319px 160px}
+.weather::after {content:"";top:36%;bottom:16%;background:radial-gradient(ellipse at 32% 58%,rgba(255,212,138,0.16),transparent 46%),radial-gradient(ellipse at 74% 64%,rgba(255,178,78,0.2),transparent 36%)}
 .weather b {position:absolute;left:18.35%;top:12%;width:1%;height:.5%;opacity:0;background:radial-gradient(closest-side,#ffd771,transparent) 0 0/50% 100%}
 .bird span {display:block;width:100%;height:100%;position:relative;transform-origin:50% 95%}
 .lamp {isolation:isolate}

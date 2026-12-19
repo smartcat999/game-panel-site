@@ -2,9 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Lock, Snowflake, X } from "lucide-react";
+import { ArrowRight, Lock, Snowflake, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import s from "./EventPaper.module.css";
+
+const INVITE_SPRITES = [
+  { src: "/images/tools/dst/events/winters-feast-2026/items/frosted-fin-cap.png", alt: "冰霜鱼鳍帽" },
+  { src: "/images/tools/dst/events/winters-feast-2026/items/candle.png", alt: "冬季盛宴蜡烛" },
+  { src: "/images/tools/dst/events/winters-feast-2026/items/chiming-armor.png", alt: "响铃护甲" },
+] as const;
 
 type PaperProps = {
   title: string;
@@ -43,8 +49,22 @@ export function EventInvitation({ title, children, onClose, href, action }: Pape
           <span className={s.flap} />
           <span className={s.seal}><Snowflake size={26} /></span>
         </div>
+        <div className={s.spriteStrip} aria-hidden="true">
+          {INVITE_SPRITES.map((sp) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={sp.src} src={sp.src} alt={sp.alt} className={s.spriteIcon} />
+          ))}
+        </div>
         {children}
-        <Link href={href} className={s.action}>{action}</Link>
+        <div className={s.actions}>
+          <Link href={href} className={s.action}>
+            <span>{action}</span>
+            <ArrowRight size={15} />
+          </Link>
+          <button type="button" onClick={onClose} className={s.later}>
+            先逛寻宝地图
+          </button>
+        </div>
       </div>
     </PaperDialog>
   );

@@ -190,8 +190,7 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
   {
     day: 19,
     src: "/images/tools/dst/events/finders-feast-2026/items/day19-crow.png",
-    extraSrc: "/images/tools/dst/events/finders-feast-2026/items/day19-seeds.png",
-    height: 1.15,
+    height: 1.05,
     x: -1.15,
     z: 3.1,
     camX: -0.1,

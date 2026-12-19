@@ -1,10 +1,10 @@
 .page {
-  --forest: url("/images/tools/dst/events/winters-feast-2026/forest.png");
+  --forest: url("/images/tools/dst/events/winters-feast-2026/forest-warm.webp");
   --wood: url("/images/tools/dst/events/winters-feast-2026/table.png");
   --paper: repeating-linear-gradient(7deg, #76481a08 0 1px, transparent 2px 5px), radial-gradient(ellipse, #ffebbc, #dfbe83 79%, #a07643);
   --shadow: 0 2px 4px #130f09, 0 1px 12px #1d100b;
   color: #fff1cc;
-  background: #0e0b0a;
+  background: #171512;
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
@@ -12,13 +12,20 @@
   display: flex;
   flex-direction: column;
 }
+.forestBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: -2;
+}
 .page::before, .page::after {content:""; position:absolute; inset:0; pointer-events:none; z-index:-1}
-.page::before {background: var(--forest) center/cover}
+.tree::before {display:none}
 .page::after {
-  background:
-    radial-gradient(ellipse 52% 46% at 50% 56%, rgba(255, 182, 78, 0.22), rgba(226, 118, 42, 0.08) 48%, transparent 74%),
-    radial-gradient(ellipse 30% 24% at 68% 58%, rgba(255, 206, 108, 0.24), transparent 68%),
-    linear-gradient(180deg, rgba(20, 14, 10, 0.68) 0%, rgba(28, 18, 12, 0.14) 44%, rgba(22, 15, 11, 0.18) 72%, #0e0b0a 100%);
+  background: linear-gradient(180deg, rgba(16, 13, 10, 0.58) 0%, transparent 38%, transparent 72%, #0e0b0a 100%);
 }
 .content {width: min(1080px,100%); margin: 0 auto; text-align:center; flex:1; display:flex; flex-direction:column; align-items:center; padding: 0 14px max(18px,env(safe-area-inset-bottom))}
 .heading {text-shadow:var(--shadow); margin-top:clamp(4px,2dvh,28px)}
@@ -79,7 +86,7 @@
 
 /* Snow clearing */
 .clearing {flex:1; min-height:340px; position:relative; width:100%; max-width:850px}
-.clearing::before {content:"";position:absolute;inset:4% 10% 8%;background:radial-gradient(ellipse, rgba(255, 198, 98, 0.38), rgba(238, 130, 48, 0.14) 44%, transparent 72%)}
+.clearing::before {content:"";position:absolute;inset:8% 15% 10%;background:radial-gradient(ellipse, rgba(255, 212, 132, 0.22), transparent 68%)}
 .fir {position:absolute; left:50%; bottom:11%; transform:translateX(-50%); width:auto; height:92%; max-height:665px; filter:drop-shadow(0 12px 6px #140e0980)}
 .bird,.lamp {position:absolute; object-fit:contain; width:clamp(46px,7vw,100px); bottom:32%; left:21%}
 .lamp {left:auto; right:21%}

@@ -262,6 +262,18 @@ export default function FeastVariants({ view, children }: { view: Variant; child
   return (
     <div className="bg-[#0e0b0a]">
       <section className={`${s.page} ${s[view]}`}>
+        {view === "tree" && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/images/tools/dst/events/winters-feast-2026/forest-warm.webp"
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            loading="eager"
+            decoding="sync"
+            className={s.forestBg}
+          />
+        )}
         {children}
         {view === "tree" && <div className={s.weather} aria-hidden="true"><i /><i /><i /><b /></div>}
         <div className={s.content}>

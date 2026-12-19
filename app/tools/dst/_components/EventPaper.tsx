@@ -42,6 +42,11 @@ export function EventInvitation({ title, children, onClose, href, action }: Pape
   href: string;
   action: string;
 }) {
+  useEffect(() => {
+    const img = new window.Image();
+    img.src = "/images/tools/dst/events/winters-feast-2026/forest-warm.webp";
+  }, []);
+
   return (
     <PaperDialog title={title} onClose={onClose}>
       <div className={s.letter}>

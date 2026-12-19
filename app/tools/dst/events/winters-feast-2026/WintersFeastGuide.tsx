@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Compass, Flame, Snowflake, Sparkles, Tag } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { ArrowUpRight, Check, Flame, Snowflake } from "lucide-react";
 import { LATEST_FINDERS_FEAST_HREF } from "../../_lib/events";
 import g from "./guide.module.css";
 
@@ -13,21 +14,19 @@ const SKATING_HATS = [
   {
     id: "frost",
     name: "冰霜鱼鳍帽",
-    badge: "全年可用",
+    tagline: "全年可用 · 踩海面直接滑冰",
+    specs: ["霜颚第 6 次重鱼", "60 保暖", "喂冰块无限修"],
     img: `${IMG}frosted-fin-cap.png`,
     sourceImg: `${IMG}frostjaw.png`,
-    sourceAlt: "霜颚",
-    tags: ["霜颚第 6 次重鱼", "60 保暖", "喂冰块无限修"],
     canRepair: true,
   },
   {
     id: "elf",
     name: "精灵帽",
-    badge: "盛宴限定",
+    tagline: "冬季盛宴限定 · 轻快跨海探图",
+    specs: ["蜡烛活动掉落", "60 保暖", "限时 8 天"],
     img: `${IMG}elf-cap.png`,
     sourceImg: null,
-    sourceAlt: "",
-    tags: ["蜡烛活动掉落", "60 保暖", "限时 8 天"],
     canRepair: false,
   },
 ] as const;
@@ -37,91 +36,88 @@ const CANDLE_GEAR = [
     id: "armor",
     name: "响铃护甲",
     img: `${IMG}chiming-armor.png`,
-    recipe: ["4 蛛丝", "4 响壳甲壳"],
-    stats: ["80% 减伤", "525 耐久", "60 保暖"],
+    recipe: "4 蛛丝 + 4 响壳甲壳",
+    stat: "80% 减伤 · 525 耐久 · 60 保暖",
   },
   {
     id: "humdinger",
     name: "响铃器",
     img: `${IMG}humdinger.png`,
-    recipe: ["1 金块", "2 牛毛", "3 响壳甲壳"],
-    stats: ["6 次耐久", "摇铃逗虫群"],
+    recipe: "1 金块 + 2 牛毛 + 3 响壳甲壳",
+    stat: "6 次耐久 · 摇铃逗虫群",
   },
   {
     id: "wingding",
     name: "甲壳风铃",
     img: `${IMG}wingding.png`,
-    recipe: ["1 金块", "1 蛛丝", "1 响壳甲壳"],
-    stats: ["可摆放", "节日发声风铃"],
+    recipe: "1 金块 + 1 蛛丝 + 1 响壳甲壳",
+    stat: "可摆放 · 节日发声风铃",
   },
   {
     id: "stocking",
     name: "圣诞袜",
     img: `${IMG}stocking.png`,
-    recipe: ["1 针线包", "4 牛毛"],
-    stats: ["一次 4 只", "自带 4 款皮肤"],
+    recipe: "1 针线包 + 4 牛毛",
+    stat: "一次 4 只 · 自带 4 款免费皮肤",
   },
-] as const;
-
-const QOL_CHIPS = [
-  "节食 / 糖果可堆叠",
-  "克劳斯袋掉 5 根鹅毛",
-  "香蕉料理换猴女王",
-  "新增巨型漩涡地图",
 ] as const;
 
 const REWARD_LINKS = [
   {
     id: "wintersale",
-    title: "冬促随机礼",
+    title: "2026 冬促随机礼",
+    tag: "新",
     amount: "实测 +750 点",
-    badge: "新 · 冬促",
     url: "https://accounts.klei.com/link/WinterSale2026",
   },
   {
     id: "holidays",
-    title: "冬季盛宴礼",
+    title: "2026 冬季盛宴礼",
+    tag: "新",
     amount: "+1,000 点",
-    badge: "新 · 盛宴",
     url: "https://accounts.klei.com/link/HappyHolidays2026",
   },
   {
     id: "newhome",
-    title: "祝贺新家礼",
+    title: "祝贺新家纪念礼",
+    tag: "",
     amount: "+1,000 点",
-    badge: "有效",
     url: "https://accounts.klei.com/link/CongratsNewhome",
   },
   {
     id: "kleifest",
     title: "科雷节订阅礼",
+    tag: "",
     amount: "+1,013 点",
-    badge: "有效",
     url: "https://accounts.klei.com/link/NewsletterKleiFest2026",
   },
   {
     id: "20years",
     title: "20 周年感谢礼",
+    tag: "",
     amount: "+1,013 点",
-    badge: "有效",
     url: "https://accounts.klei.com/link/ThankYouFor20Years",
   },
 ] as const;
 
 const PERMANENT_LINKS = [
-  { title: "周年隐藏礼", amount: "+1,700 点", url: "https://accounts.klei.com/link/4e19872e-5277-9ed6-6527-63901d70d90b" },
-  { title: "常驻点数礼", amount: "+850 点", url: "https://accounts.klei.com/link/gimmepointsplz" },
-  { title: "常驻线轴礼", amount: "+450 线轴", url: "https://accounts.klei.com/link/gimmesomespool" },
+  { title: "周年隐藏礼 +1,700 点", url: "https://accounts.klei.com/link/4e19872e-5277-9ed6-6527-63901d70d90b" },
+  { title: "常驻点数礼 +850 点", url: "https://accounts.klei.com/link/gimmepointsplz" },
+  { title: "常驻线轴礼 +450 线轴", url: "https://accounts.klei.com/link/gimmesomespool" },
 ] as const;
 
 const STORAGE_KEY = "gp_wf2026_claimed_v1";
 
-const deferredStyle = {
-  contentVisibility: "auto" as const,
-  containIntrinsicSize: "auto none auto 540px",
-};
-
 export function WintersFeastGuide() {
+  const reduce = useReducedMotion();
+  const frostRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: frostProgress } = useScroll({
+    target: frostRef,
+    offset: ["start end", "end start"],
+  });
+  const frostArtY = useTransform(frostProgress, [0, 1], reduce ? [0, 0] : [36, -36]);
+  const frostSharkY = useTransform(frostProgress, [0, 1], reduce ? [0, 0] : [56, -20]);
+
   const [hatIdx, setHatIdx] = useState(0);
   const [repairCount, setRepairCount] = useState(0);
   const [candleLit, setCandleLit] = useState(true);
@@ -157,194 +153,217 @@ export function WintersFeastGuide() {
   const activeGear = CANDLE_GEAR[gearIdx];
 
   return (
-    <div id="guide" className={g.banquet}>
-      <div className={g.inner}>
-        {/* Carved Wood Anchor Nav */}
-        <nav aria-label="盛宴长桌目录" className={g.ribbonNav}>
-          {[
-            { href: "#skating", label: "海上滑冰台" },
-            { href: "#candle", label: "蜡烛制作台" },
-            { href: "#drops", label: "盛宴珍藏墙" },
-            { href: "#rewards", label: "科雷点数袋" },
-          ].map((tab) => (
-            <a key={tab.href} href={tab.href} className={g.ribbonTab}>
-              {tab.label}
-            </a>
-          ))}
-        </nav>
+    <div id="guide" className={g.editorialRoot}>
+      {/* Subtle Right-Edge Chapter Navigation Dots */}
+      <nav aria-label="章节导航" className={g.chapterRail}>
+        {[
+          { href: "#skating", label: "踏冰而行" },
+          { href: "#candle", label: "烛火守夜" },
+          { href: "#drops", label: "冬夜珍藏" },
+          { href: "#rewards", label: "免费点数" },
+        ].map((c) => (
+          <a key={c.href} href={c.href} className={g.railDot} aria-label={c.label}>
+            <span>{c.label}</span>
+            <i />
+          </a>
+        ))}
+      </nav>
 
-        {/* Module 1: Interactive Skating Hat Rink */}
-        <section id="skating" className="scroll-mt-8" style={deferredStyle}>
-          <div className={g.secHead}>
-            <h2 className={g.secTitle}>海上滑冰台</h2>
-            <span className={g.secBadge}>
-              <Snowflake className="size-3.5 text-[#9bdcff]" />
-              踩海面直接滑冰
-            </span>
-          </div>
+      {/* =================================================
+          CHAPTER 1: FROZEN HORIZON — UNBOXED HERO SPLIT
+         ================================================= */}
+      <section ref={frostRef} id="skating" className={`${g.frostChapter} scroll-mt-4`}>
+        <div className={g.frostBackdrop} aria-hidden="true" />
 
-          <div className={`${g.woodBoard} grid gap-5 p-5 md:grid-cols-[1.45fr_1fr] md:p-6`}>
-            {/* Interactive Ice Rink Showcase */}
-            <div className={`${g.iceStage} flex min-h-[290px] flex-col items-center justify-center p-6 sm:min-h-[330px]`}>
-              <div className={g.iceGlint} aria-hidden="true" />
-              <span className="absolute top-4 left-4 rounded-md border border-[#9bdcff]/45 bg-[#0b2336]/90 px-3 py-1 text-xs font-bold text-[#bae6fd]">
-                {activeHat.badge}
-              </span>
+        <div className="mx-auto grid w-full max-w-[1220px] items-center gap-12 lg:grid-cols-[0.95fr_1.15fr] lg:gap-16">
+          {/* Editorial Copy & Minimal Underline Switcher */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col items-start text-left"
+          >
+            <h2 className={`${g.display} text-5xl leading-[1.06] tracking-wide text-[#eef8ff] sm:text-6xl lg:text-7xl`}>
+              踏冰而行
+            </h2>
+            <p className="mt-4 text-lg text-[#a9cce2] sm:text-xl">{activeHat.tagline}</p>
 
-              <div className="relative z-10 flex items-center justify-center gap-5 sm:gap-8">
+            {/* Minimal Underline Tabs — Zero Boxed Buttons */}
+            <div className="mt-9 flex items-center gap-8 border-b border-white/10">
+              {SKATING_HATS.map((hat, idx) => (
+                <button
+                  key={hat.id}
+                  type="button"
+                  data-active={hatIdx === idx}
+                  onClick={() => setHatIdx(idx)}
+                  className={`${g.display} ${g.tabLine}`}
+                >
+                  {hat.name}
+                </button>
+              ))}
+            </div>
+
+            {/* Clean Hairline Spec Row — Zero Pill Clutter */}
+            <div className="mt-7 flex flex-wrap items-center gap-y-2 text-sm font-medium text-[#d5eaf8] sm:text-base">
+              {activeHat.specs.map((spec, i) => (
+                <span key={spec} className="inline-flex items-center">
+                  {i > 0 && <span className="mx-3.5 text-[#7dd3fc]/40">|</span>}
+                  {spec}
+                </span>
+              ))}
+            </div>
+
+            {activeHat.canRepair && (
+              <button
+                type="button"
+                onClick={() => setRepairCount((n) => n + 1)}
+                className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#9bdcff]/55 bg-[#0f2c42]/75 px-5 py-2.5 text-sm font-semibold text-[#e2f5ff] backdrop-blur-sm transition hover:border-[#e2f5ff] hover:bg-[#174160] active:scale-[0.98]"
+              >
+                <Snowflake className="size-4 text-[#7dd3fc]" />
+                {repairCount === 0 ? "喂一块冰试试" : `冰块修满 ×${repairCount}`}
+              </button>
+            )}
+          </motion.div>
+
+          {/* Unboxed Monumental Floating Art Stage with Parallax */}
+          <div className="relative flex min-h-[340px] items-center justify-center sm:min-h-[430px]">
+            <div className={g.iceFloor} aria-hidden="true" />
+            {repairCount > 0 && activeHat.canRepair && (
+              <span key={`ripple-${repairCount}`} className={g.iceRipple} aria-hidden="true" />
+            )}
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeHat.id}
+                initial={reduce ? false : { opacity: 0, scale: 0.9, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={reduce ? undefined : { opacity: 0, scale: 0.92, y: -16 }}
+                transition={{ type: "spring", stiffness: 160, damping: 22 }}
+                className="relative flex items-center justify-center"
+              >
                 {activeHat.sourceImg && (
-                  <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={activeHat.sourceImg}
-                      alt={activeHat.sourceAlt}
-                      loading="lazy"
-                      decoding="async"
-                      className="block h-36 w-36 object-contain drop-shadow-[0_14px_26px_rgba(56,189,248,0.3)] sm:h-44 sm:w-44"
-                    />
-                    <span className={`${g.displayTitle} text-3xl text-[#9bdcff]`}>→</span>
-                  </>
+                  <motion.img
+                    src={activeHat.sourceImg}
+                    alt="霜颚"
+                    style={{ y: frostSharkY }}
+                    loading="lazy"
+                    decoding="async"
+                    className="-mr-12 block h-56 w-56 object-contain opacity-90 drop-shadow-[0_24px_38px_rgba(6,24,42,0.85)] sm:-mr-14 sm:h-72 sm:w-72 lg:h-80 lg:w-80"
+                  />
                 )}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <motion.img
                   key={`${activeHat.id}-${repairCount}`}
                   src={activeHat.img}
                   alt={activeHat.name}
+                  style={{ y: frostArtY }}
+                  initial={repairCount > 0 && activeHat.canRepair ? { scale: 0.82, rotate: -10 } : false}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 16 }}
                   loading="lazy"
                   decoding="async"
-                  className={`block h-36 w-36 object-contain drop-shadow-[0_14px_26px_rgba(125,211,252,0.4)] sm:h-44 sm:w-44 ${
-                    repairCount > 0 && activeHat.canRepair ? g.repairBurst : g.skateFloat
-                  }`}
+                  className="relative z-10 block h-56 w-56 object-contain drop-shadow-[0_28px_42px_rgba(56,189,248,0.34)] sm:h-72 sm:w-72 lg:h-80 lg:w-80"
                 />
-              </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
 
-              {activeHat.canRepair && (
+      {/* =================================================
+          CHAPTER 2: CANDLELIT ALTAR — INTERACTIVE THEATER
+         ================================================= */}
+      <section id="candle" data-lit={candleLit} className={`${g.candleChapter} scroll-mt-4`}>
+        <div className={g.candleAura} aria-hidden="true" />
+
+        <div className="mx-auto flex w-full max-w-[1220px] flex-col gap-14">
+          {/* Top Atmospheric Candle Ritual Row */}
+          <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
+            <div className="flex flex-col items-start text-left">
+              <h2 className={`${g.display} text-5xl leading-[1.06] tracking-wide text-[#fff3d6] sm:text-6xl lg:text-7xl`}>
+                烛火守夜
+              </h2>
+              <p className="mt-4 text-base text-[#d5c1a0] sm:text-lg">
+                1 石砖 + 1 蜂蜡 + 1 节日欢愉 · 点亮蜡烛引出铃铛嗡嗡虫，掉响壳甲壳
+              </p>
+
+              {/* Clickable Unboxed Candle + Summoned Bug Stage */}
+              <div className="mt-8 flex items-center gap-8 sm:gap-12">
                 <button
                   type="button"
-                  onClick={() => setRepairCount((n) => n + 1)}
-                  className="relative z-10 mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#9bdcff]/60 bg-[#0d334c]/90 px-4 py-1.5 text-xs font-bold text-[#dcf4ff] shadow-lg transition hover:border-[#dcf4ff] hover:bg-[#134668]"
+                  onClick={() => setCandleLit((v) => !v)}
+                  aria-label={candleLit ? "吹灭冬季蜡烛" : "点燃冬季蜡烛"}
+                  className="group relative flex flex-col items-center cursor-pointer"
                 >
-                  <Snowflake className="size-3.5 text-[#7dd3fc]" />
-                  {repairCount === 0 ? "试喂一块冰" : `冰块修满 ×${repairCount}`}
-                </button>
-              )}
-            </div>
-
-            {/* Right: DST Inventory Switcher + Parchment Spec Card */}
-            <div className="flex flex-col justify-between gap-4">
-              <div className="grid grid-cols-2 gap-3">
-                {SKATING_HATS.map((hat, idx) => (
-                  <button
-                    key={hat.id}
-                    type="button"
-                    data-active={hatIdx === idx}
-                    onClick={() => setHatIdx(idx)}
-                    className={g.slot}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={hat.img}
-                      alt={hat.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="block h-16 w-16 object-contain"
-                    />
-                    <span className={g.slotLabel}>{hat.name}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className={`${g.parchment} flex flex-1 flex-col justify-center gap-3 p-5`}>
-                <h3 className={`${g.displayTitle} text-2xl text-[#3a1f0e]`}>{activeHat.name}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {activeHat.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md border border-[#7c5024]/50 bg-[#fff5d8]/75 px-3 py-1 text-xs font-extrabold text-[#4b2a13]"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Module 2: Interactive Candle Crafting Bench */}
-        <section id="candle" className="scroll-mt-8" style={deferredStyle}>
-          <div className={g.secHead}>
-            <h2 className={g.secTitle}>冬季蜡烛制作台</h2>
-            <span className={g.secBadge}>
-              <Flame className="size-3.5 text-[#ffcf6e]" />
-              点蜡烛打虫 · 做 4 件新装
-            </span>
-          </div>
-
-          <div className={`${g.woodBoard} flex flex-col gap-5 p-5 md:p-6`}>
-            {/* Interactive Candle Lighting Stage */}
-            <div
-              data-lit={candleLit}
-              className={`${g.candleStage} grid items-center gap-5 p-5 md:grid-cols-[1fr_auto_1fr]`}
-            >
-              <div className="flex items-center justify-center gap-5">
-                <div className="relative flex h-28 w-24 shrink-0 items-center justify-center">
-                  {candleLit && <span className={`${g.flameGlow} -top-1 left-2`} aria-hidden="true" />}
+                  {candleLit && <span className={g.flameHalo} aria-hidden="true" />}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={`${IMG}candle.png`}
                     alt="冬季盛宴蜡烛"
                     loading="lazy"
                     decoding="async"
-                    className={`relative z-10 block h-28 w-24 object-contain transition duration-300 ${
-                      candleLit ? "brightness-110" : "brightness-75 saturate-75"
+                    className={`relative z-10 block h-40 w-36 object-contain transition duration-500 group-hover:scale-105 sm:h-48 sm:w-40 ${
+                      candleLit ? "brightness-110 drop-shadow-[0_18px_28px_rgba(255,176,56,0.4)]" : "brightness-60 saturate-50"
                     }`}
                   />
-                </div>
-                <div className="flex flex-col items-start gap-2">
-                  <h3 className={`${g.displayTitle} text-xl text-[#ffdf99]`}>冬季盛宴蜡烛</h3>
-                  <span className={g.woodTag}>1 石砖 + 1 蜂蜡 + 1 节日欢愉</span>
-                  <button
-                    type="button"
-                    onClick={() => setCandleLit((v) => !v)}
-                    className={g.actionBtn}
-                  >
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ffd98f] opacity-85 group-hover:opacity-100">
                     <Flame className="size-3.5" />
-                    {candleLit ? "已点燃 · 吹灭看看" : "点燃冬季蜡烛"}
-                  </button>
-                </div>
-              </div>
+                    {candleLit ? "点蜡烛吹灭" : "点蜡烛点亮"}
+                  </span>
+                </button>
 
-              <span className={`${g.displayTitle} hidden text-3xl text-[#f3c579] md:block`}>→</span>
-
-              <div className="flex items-center justify-center gap-5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`${IMG}bell-hum-bug.png`}
                   alt="铃铛嗡嗡虫"
                   loading="lazy"
                   decoding="async"
-                  className={`block h-28 w-28 shrink-0 object-contain drop-shadow-[0_10px_20px_rgba(147,197,253,0.3)] transition duration-300 ${
-                    candleLit ? `${g.bugHover} opacity-100` : "opacity-35 grayscale"
+                  className={`block h-36 w-36 object-contain transition duration-500 sm:h-44 sm:w-44 ${
+                    candleLit
+                      ? `${g.bugFloat} opacity-100 drop-shadow-[0_16px_28px_rgba(147,197,253,0.3)]`
+                      : "opacity-20 grayscale"
                   }`}
                 />
-                <div className="flex flex-col items-start gap-2">
-                  <h3 className={`${g.displayTitle} text-xl text-[#bde0ff]`}>铃铛嗡嗡虫</h3>
-                  <span className={g.woodTag}>{candleLit ? "掉响壳甲壳，做下方 4 件" : "先点亮左侧蜡烛引出"}</span>
-                </div>
               </div>
             </div>
 
-            {/* Interactive 4-Slot DST Crafting Rack + Parchment Blueprint */}
-            <div className="grid gap-5 md:grid-cols-[1.05fr_1.2fr]">
-              <div className="grid grid-cols-2 gap-3">
+            {/* Right: Unboxed Floating Spotlight Craftable + Frameless Dock */}
+            <div className="flex flex-col items-center">
+              <div className="relative flex min-h-[260px] w-full flex-col items-center justify-center sm:min-h-[300px]">
+                <div className={g.spotlightFloor} aria-hidden="true" />
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeGear.id}
+                    initial={reduce ? false : { opacity: 0, y: 18, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reduce ? undefined : { opacity: 0, y: -12, scale: 0.92 }}
+                    transition={{ type: "spring", stiffness: 200, damping: 22 }}
+                    className="relative z-10 flex flex-col items-center text-center"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={activeGear.img}
+                      alt={activeGear.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="block h-44 w-44 object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,0.75)] sm:h-52 sm:w-52"
+                    />
+                    <h3 className={`${g.display} mt-4 text-3xl text-[#fff3d6] sm:text-4xl`}>{activeGear.name}</h3>
+                    <p className="mt-2 text-sm font-semibold text-[#ffd787]">{activeGear.recipe}</p>
+                    <p className="mt-1 text-sm text-[#c8baa5]">{activeGear.stat}</p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Frameless 4-Sprite Gallery Dock */}
+              <div className="mt-6 flex flex-wrap items-end justify-center gap-4 border-t border-white/10 pt-5 sm:gap-8">
                 {CANDLE_GEAR.map((gear, idx) => (
                   <button
                     key={gear.id}
                     type="button"
                     data-active={gearIdx === idx}
                     onClick={() => setGearIdx(idx)}
-                    className={`${g.slot} min-h-[126px]`}
+                    className={g.dockItem}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -352,203 +371,182 @@ export function WintersFeastGuide() {
                       alt={gear.name}
                       loading="lazy"
                       decoding="async"
-                      className="block h-20 w-20 object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.55)]"
+                      className="block h-14 w-14 object-contain sm:h-16 sm:w-16"
                     />
-                    <span className={g.slotLabel}>{gear.name}</span>
+                    <span className={`${g.display} text-sm text-[#f7e7c8]`}>{gear.name}</span>
                   </button>
                 ))}
               </div>
-
-              <div className={`${g.parchment} flex flex-col items-center justify-center gap-4 p-6 text-center sm:flex-row sm:text-left`}>
-                <div className="flex h-40 w-40 shrink-0 items-center justify-center rounded-xl border-2 border-[#7b5227]/40 bg-[#4b311a]/15 p-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    key={activeGear.id}
-                    src={activeGear.img}
-                    alt={activeGear.name}
-                    loading="lazy"
-                    decoding="async"
-                    className={`block h-32 w-32 object-contain drop-shadow-[0_10px_14px_rgba(40,20,8,0.45)] ${g.repairBurst}`}
-                  />
-                </div>
-                <div className="flex flex-col items-center gap-3 sm:items-start">
-                  <h3 className={`${g.displayTitle} text-3xl text-[#3a1f0e]`}>{activeGear.name}</h3>
-                  <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-                    {activeGear.recipe.map((mat) => (
-                      <span
-                        key={mat}
-                        className="rounded-md bg-[#842d21] px-3 py-1 text-xs font-extrabold text-[#fff2d4] shadow-sm"
-                      >
-                        {mat}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-                    {activeGear.stats.map((st) => (
-                      <span
-                        key={st}
-                        className="rounded-md border border-[#7c5024]/50 bg-[#fff5d8]/75 px-2.5 py-1 text-xs font-bold text-[#4b2a13]"
-                      >
-                        {st}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Module 3: Feast Scrapbook Wall (Visual-dominant framed art + Trinkets) */}
-        <section id="drops" className="scroll-mt-8" style={deferredStyle}>
-          <div className={g.secHead}>
-            <h2 className={g.secTitle}>盛宴珍藏墙</h2>
-            <span className={g.secBadge}>
-              <Sparkles className="size-3.5 text-[#ffd98f]" />
-              皮肤掉落 · 实用加强
-            </span>
-          </div>
+      {/* =================================================
+          CHAPTER 3: ASYMMETRIC MAGAZINE EDITORIAL SPREAD
+         ================================================= */}
+      <section id="drops" className={`${g.galleryChapter} scroll-mt-4`}>
+        {/* Part A: Full-Bleed Cinema Still for Live Drop */}
+        <div className={g.cinemaBleed}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`${IMG}twitch-drop.png`}
+            alt="爬行捕鸟陷阱"
+            loading="lazy"
+            decoding="async"
+            className={g.cinemaImg}
+          />
+          <div className={g.cinemaScrim} aria-hidden="true" />
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.6 }}
+            className="relative z-10 mx-auto w-full max-w-[1220px] px-5 py-14 text-left"
+          >
+            <h2 className={`${g.display} text-4xl leading-tight text-[#fff4d8] sm:text-6xl`}>
+              爬行捕鸟陷阱
+            </h2>
+            <p className="mt-3 text-base text-[#e3d3b6] sm:text-lg">
+              B站 / 斗鱼看播满 3 小时永久免费领 · 截止 2027 年 1 月 15 日
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-6 text-sm font-semibold">
+              <a
+                href="http://klei.gg/currentdrop"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 border-b border-[#ffd98f] pb-1 text-[#ffd98f] transition hover:text-white"
+              >
+                官方掉落说明 <ArrowUpRight className="size-4" />
+              </a>
+              <a
+                href="https://accounts.klei.com/account/info"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 border-b border-white/35 pb-1 text-[#f3e6cf] transition hover:border-white hover:text-white"
+              >
+                绑定直播账号 <ArrowUpRight className="size-4" />
+              </a>
+            </div>
+          </motion.div>
+        </div>
 
-          <div className="grid gap-5 lg:grid-cols-3">
-            {/* Streaming Drop */}
-            <article className={g.scrapCard}>
-              <div className="aspect-[16/10] w-full bg-[#1a130c]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`${IMG}twitch-drop.png`}
-                  alt="爬行捕鸟陷阱"
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-full w-full object-cover"
-                />
-              </div>
-              <div className="flex flex-1 flex-col gap-3 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className={`${g.displayTitle} text-xl text-[#fff0cb]`}>爬行捕鸟陷阱</h3>
-                  <span className={g.woodTag}>看播 3 小时</span>
-                </div>
-                <div className="mt-auto flex flex-wrap gap-2">
-                  <a
-                    href="http://klei.gg/currentdrop"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={g.actionBtn}
-                  >
-                    掉落规则 <ArrowUpRight className="size-3.5" />
-                  </a>
-                  <a
-                    href="https://accounts.klei.com/account/info"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-[#a58451]/70 bg-[#2b1e13] px-3.5 py-1.5 text-xs font-bold text-[#ffebbd] hover:border-[#ffd98f]"
-                  >
-                    绑 B站/斗鱼 <ArrowUpRight className="size-3.5" />
-                  </a>
-                </div>
-              </div>
-            </article>
+        {/* Part B: Unboxed Floating Art Duo (Zero Borders!) */}
+        <div className="mx-auto mt-16 grid w-full max-w-[1220px] items-center gap-16 px-5 md:grid-cols-2 lg:mt-24">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.65 }}
+            className="flex flex-col items-center text-center"
+          >
+            <div className="relative flex h-64 w-full items-center justify-center sm:h-72">
+              <div className={g.artHaloWarm} aria-hidden="true" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${IMG}free-attire.png`}
+                alt="5 件免费圣诞皮肤"
+                loading="lazy"
+                decoding="async"
+                className="relative z-10 block max-h-60 max-w-[92%] object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,0.7)] sm:max-h-68"
+              />
+            </div>
+            <h3 className={`${g.display} mt-4 text-3xl text-[#fff3d6]`}>5 件圣诞装免费穿</h3>
+            <p className="mt-2 text-sm text-[#cbbda6]">更新登录即穿 · 圣诞大衣与裙装另有永久版</p>
+          </motion.div>
 
-            {/* 5 Free Festive Skins */}
-            <article className={g.scrapCard}>
-              <div className="flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-b from-[#251d16] to-[#19130e] p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`${IMG}free-attire.png`}
-                  alt="5 件免费圣诞皮肤"
-                  loading="lazy"
-                  decoding="async"
-                  className="block max-h-full max-w-full object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
-                />
-              </div>
-              <div className="flex flex-1 flex-col gap-2.5 p-4">
-                <h3 className={`${g.displayTitle} text-xl text-[#fff0cb]`}>5 件圣诞皮肤免费穿</h3>
-                <div className="flex flex-wrap gap-2">
-                  <span className={g.woodTag}>登录即穿</span>
-                  <span className={g.woodTag}>大衣 / 裙装有永久版</span>
-                </div>
-              </div>
-            </article>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 36 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.65, delay: 0.08 }}
+            className="flex flex-col items-center text-center md:mt-14"
+          >
+            <div className="relative flex h-64 w-full items-center justify-center sm:h-72">
+              <div className={g.artHaloPlum} aria-hidden="true" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${IMG}dessert-chests.png`}
+                alt="甜点皮肤箱"
+                loading="lazy"
+                decoding="async"
+                className="relative z-10 block max-h-60 max-w-[92%] object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,0.7)] sm:max-h-68"
+              />
+            </div>
+            <h3 className={`${g.display} mt-4 text-3xl text-[#fff3d6]`}>甜点皮肤箱 &amp; 新手包</h3>
+            <p className="mt-2 text-sm text-[#cbbda6]">商城上新 · 活动期间稀有礼物掉率大幅提升</p>
+          </motion.div>
+        </div>
 
-            {/* Dessert Chests */}
-            <article className={g.scrapCard}>
-              <div className="flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-b from-[#261c22] to-[#181216] p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`${IMG}dessert-chests.png`}
-                  alt="甜点皮肤箱"
-                  loading="lazy"
-                  decoding="async"
-                  className="block max-h-full max-w-full object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
-                />
-              </div>
-              <div className="flex flex-1 flex-col gap-2.5 p-4">
-                <h3 className={`${g.displayTitle} text-xl text-[#fff0cb]`}>甜点皮肤箱 &amp; 新手包</h3>
-                <div className="flex flex-wrap gap-2">
-                  <span className={g.woodTag}>商城上新</span>
-                  <span className={g.woodTag}>稀有礼物掉率提升</span>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          {/* 2 Tactile Pocket Trinkets + Carved Wood Buff Strip */}
-          <div className="mt-5 grid gap-5 md:grid-cols-2">
-            <div className={`${g.woodBoard} flex items-center gap-5 p-4 sm:p-5`}>
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-[#9bdcff]/35 bg-[#122638] p-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`${IMG}chilled-amulet.png`}
-                  alt="寒冰护符"
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-20 w-20 object-contain"
-                />
-              </div>
-              <div className="flex flex-col items-start gap-2">
-                <h3 className={`${g.displayTitle} text-xl text-[#bae6fd]`}>寒冰护符变随身冰箱</h3>
-                <span className={g.woodTag}>食物保鲜 · 冰块不化</span>
+        {/* Part C: Unboxed Floating Trinket Pair + Single Whisper Line */}
+        <div className="mx-auto mt-20 w-full max-w-[1040px] px-5">
+          <div className="grid gap-12 border-t border-white/10 pt-14 sm:grid-cols-2">
+            <div className="flex items-center justify-center gap-6 sm:justify-start">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${IMG}chilled-amulet.png`}
+                alt="寒冰护符"
+                loading="lazy"
+                decoding="async"
+                className="block h-28 w-28 shrink-0 object-contain drop-shadow-[0_14px_26px_rgba(125,211,252,0.3)]"
+              />
+              <div className="text-left">
+                <h3 className={`${g.display} text-2xl text-[#d6f0ff]`}>寒冰护符变随身冰箱</h3>
+                <p className="mt-1.5 text-sm text-[#a6c1d4]">随身保鲜食物 · 背包冰块不化</p>
               </div>
             </div>
 
-            <div className={`${g.woodBoard} flex items-center gap-5 p-4 sm:p-5`}>
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-[#f3c579]/35 bg-[#2a1d13] p-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`${IMG}pearl-tea-shop.png`}
-                  alt="珍珠茶馆"
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-20 w-20 object-contain"
-                />
-              </div>
-              <div className="flex flex-col items-start gap-2">
-                <h3 className={`${g.displayTitle} text-xl text-[#ffd98f]`}>珍珠茶馆冬季上新</h3>
-                <span className={g.woodTag}>节日欢愉茶 · 圣诞外观</span>
+            <div className="flex items-center justify-center gap-6 sm:justify-start">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${IMG}pearl-tea-shop.png`}
+                alt="珍珠茶馆"
+                loading="lazy"
+                decoding="async"
+                className="block h-28 w-28 shrink-0 object-contain drop-shadow-[0_14px_26px_rgba(255,204,112,0.28)]"
+              />
+              <div className="text-left">
+                <h3 className={`${g.display} text-2xl text-[#ffe3a3]`}>珍珠茶馆冬季上新</h3>
+                <p className="mt-1.5 text-sm text-[#cfbda1]">季节限定节日欢愉茶 · 圣诞建筑外观</p>
               </div>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2.5 rounded-xl border border-[#8e6c3d]/45 bg-[#21160e]/90 px-4 py-3.5">
-            <span className={`${g.displayTitle} text-sm text-[#ffdf99]`}>更多加强</span>
-            {QOL_CHIPS.map((label) => (
-              <span key={label} className={g.woodTag}>
-                {label}
-              </span>
-            ))}
-          </div>
-        </section>
+          <p className="mt-12 text-center text-sm tracking-wide text-[#a79c8c]">
+            节食与糖果可堆叠<span className="mx-3 text-[#f3c579]/50">✦</span>
+            克劳斯袋掉 5 根鹅毛<span className="mx-3 text-[#f3c579]/50">✦</span>
+            香蕉料理换猴女王<span className="mx-3 text-[#f3c579]/50">✦</span>
+            出海拾取巨型漩涡地图
+          </p>
+        </div>
+      </section>
 
-        {/* Module 4: Wax-Sealed Klei Point Vouchers with Claimed Stamp */}
-        <section id="rewards" className="scroll-mt-8" style={deferredStyle}>
-          <div className={g.secHead}>
-            <h2 className={g.secTitle}>免费科雷点数袋</h2>
-            <span className={g.secBadge}>共 +4,776 点 · 无需兑换码</span>
-            <span className={g.secBadge}>
-              已点开 {claimed.length} / {REWARD_LINKS.length} 张
-            </span>
-          </div>
+      {/* =================================================
+          CHAPTER 4: MONUMENTAL FINALE & LUMINOUS LEDGER
+         ================================================= */}
+      <section id="rewards" className={`${g.finaleChapter} scroll-mt-4`}>
+        <div className={g.finaleBackdrop} aria-hidden="true" />
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto w-full max-w-[920px]">
+          {/* Monumental Typographic Centerpiece */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.65 }}
+            className="text-center"
+          >
+            <div className={g.monumentNum}>+4,776</div>
+            <h2 className={`${g.display} mt-3 text-2xl text-[#fff3d6] sm:text-3xl`}>
+              2026 免费科雷点数直领
+            </h2>
+            <p className="mt-2 text-sm text-[#bfae95]">
+              浏览器登录科雷账号点开即领，无需兑换码 · 已点开 {claimed.length} / {REWARD_LINKS.length}
+            </p>
+          </motion.div>
+
+          {/* Frameless Hairline Interactive Ledger */}
+          <div className="mt-12">
             {REWARD_LINKS.map((item) => {
               const isClaimed = claimed.includes(item.id);
               return (
@@ -559,93 +557,83 @@ export function WintersFeastGuide() {
                   rel="noopener noreferrer"
                   data-claimed={isClaimed}
                   onClick={() => markClaimed(item.id)}
-                  className={g.voucher}
+                  className={g.ledgerRow}
                 >
-                  <div>
-                    <span className={`${g.waxSeal} ${isClaimed ? g.waxStampDone : ""}`}>
-                      {isClaimed ? (
-                        <span className="inline-flex items-center gap-1">
-                          <Check className="size-3" /> 已点开
-                        </span>
-                      ) : (
-                        item.badge
-                      )}
-                    </span>
-                    <h3 className={`${g.displayTitle} mt-2 text-xl text-[#381f0e]`}>{item.title}</h3>
+                  <div className="flex items-center gap-3">
+                    <span className={`${g.display} text-xl text-[#fff3d6] sm:text-2xl`}>{item.title}</span>
+                    {isClaimed ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#86efac]">
+                        <Check className="size-3.5" /> 已点开
+                      </span>
+                    ) : (
+                      item.tag && (
+                        <span className="text-xs font-bold tracking-wider text-[#ffd27d]">{item.tag}</span>
+                      )
+                    )}
                   </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className={`${g.displayTitle} text-xl text-[#84261a]`}>{item.amount}</span>
-                    <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#663e1b]">
-                      直领 <ArrowUpRight className="size-3.5" />
-                    </span>
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    <span className={`${g.display} text-xl text-[#ffd580] sm:text-2xl`}>{item.amount}</span>
+                    <ArrowUpRight className="size-4 text-[#f3c579]/70" />
                   </div>
                 </a>
               );
             })}
+          </div>
 
-            {/* Steam Winter Sale Card */}
+          {/* Clean Editorial Footer Strip: Steam Sale + Permanent Links + Finder's Feast CTA */}
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-8 text-sm">
             <a
               href="https://store.steampowered.com/app/322330/"
               target="_blank"
               rel="noopener noreferrer"
-              className={`${g.woodBoard} flex items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:border-[#9bdcff]`}
+              className="inline-flex items-center gap-1.5 font-semibold text-[#bae6fd] transition hover:text-white"
             >
-              <div>
-                <span className="inline-flex items-center gap-1 rounded-md bg-[#123149] px-2.5 py-0.5 text-xs font-bold text-[#9bdcff]">
-                  <Tag className="size-3" /> Steam 冬促 · 至 1/5
-                </span>
-                <h3 className={`${g.displayTitle} mt-2 text-lg text-[#fff0cb]`}>本体 5 折 ¥12（买一送一）</h3>
-              </div>
-              <ArrowUpRight className="size-5 shrink-0 text-[#9bdcff]" />
+              Steam 冬促本体 5 折 ¥12（买一送一，至 1/5） <ArrowUpRight className="size-4" />
             </a>
-          </div>
 
-          {/* Permanent Rewards Wood Strip with Real Firepit Sprite */}
-          <div className={`${g.woodBoard} mt-5 flex flex-wrap items-center gap-3 p-4`}>
-            <span className={`${g.displayTitle} text-sm text-[#ffdf99]`}>常驻免费</span>
-            {PERMANENT_LINKS.map((item) => (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#cbbda6]">
+              {PERMANENT_LINKS.map((p) => (
+                <a
+                  key={p.title}
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition hover:text-[#ffd98f]"
+                >
+                  {p.title} ↗
+                </a>
+              ))}
               <a
-                key={item.title}
-                href={item.url}
+                href="https://accounts.klei.com/account/rewards"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#967343]/70 bg-[#2a1d13] px-3 py-1.5 text-xs font-bold text-[#f6e4be] transition hover:border-[#ffd98f] hover:text-white"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#ffdf99] transition hover:text-white"
               >
-                {item.title}
-                <span className="text-[#ffd98f]">{item.amount}</span>
-                <ArrowUpRight className="size-3" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`${CAST}firepit-bowl-homestyle.png`}
+                  alt="0 点数火坑皮肤"
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-5 w-5 object-contain"
+                />
+                0 点数火坑皮肤 ↗
               </a>
-            ))}
-            <a
-              href="https://accounts.klei.com/account/rewards"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-[#c69853]/80 bg-[#352315] px-3 py-1 text-xs font-bold text-[#ffebbd] transition hover:border-[#ffd98f]"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${CAST}firepit-bowl-homestyle.png`}
-                alt="0 点数火坑皮肤"
-                loading="lazy"
-                decoding="async"
-                className="block h-6 w-6 object-contain"
-              />
-              0 点数火坑皮肤 <ArrowUpRight className="size-3" />
-            </a>
+            </div>
           </div>
 
-          {/* Parchment Invitation to Finder's Feast 4K Map */}
-          <div className={`${g.parchment} mt-7 flex flex-wrap items-center justify-between gap-4 px-6 py-5`}>
-            <h3 className={`${g.displayTitle} flex items-center gap-2.5 text-xl text-[#3a1f0e]`}>
-              <Compass className="size-5 text-[#84261a]" />
-              2026 冬日寻宝 4K 标点图（已更至第 18 天）
-            </h3>
-            <Link href={LATEST_FINDERS_FEAST_HREF} className={g.actionBtn}>
+          {/* Grand Closing Cross-link */}
+          <div className="mt-12 flex flex-col items-center justify-between gap-5 sm:flex-row">
+            <div className="text-center sm:text-left">
+              <h3 className={`${g.display} text-2xl text-[#fff3d6]`}>2026 冬日寻宝 4K 标点图</h3>
+              <p className="mt-1 text-sm text-[#b9a890]">已实测更新至第 18 天 · 补领至 2027 年 2 月底</p>
+            </div>
+            <Link href={LATEST_FINDERS_FEAST_HREF} className={g.ctaPrimary}>
               前往寻宝地图 <ArrowUpRight className="size-4" />
             </Link>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,372 +1,403 @@
-.banquet {
+.editorialRoot {
   position: relative;
   isolation: isolate;
-  color: #f6e7c8;
-  background-color: #16100b;
-  background-image:
-    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 198, 102, 0.14), transparent 65%),
-    radial-gradient(ellipse 65% 40% at 15% 45%, rgba(125, 211, 252, 0.08), transparent 60%),
-    radial-gradient(ellipse 65% 40% at 85% 75%, rgba(245, 174, 72, 0.1), transparent 60%),
-    linear-gradient(180deg, #0d1418 0%, rgba(24, 15, 10, 0.94) 8%, rgba(22, 14, 9, 0.96) 100%),
-    url("/images/tools/dst/events/winters-feast-2026/table.png");
-  background-size: auto, auto, auto, auto, 900px auto;
-  background-blend-mode: screen, screen, screen, normal, normal;
-  border-top: 2px solid rgba(214, 169, 98, 0.35);
+  color: #f4ebd8;
+  background: #090d11;
+  overflow-x: clip;
 }
 
-.inner {
-  width: min(1120px, 100%);
-  margin: 0 auto;
-  padding: 44px 16px 76px;
-  display: flex;
-  flex-direction: column;
-  gap: 64px;
-}
-
-@media (min-width: 768px) {
-  .inner {
-    padding: 56px 28px 96px;
-    gap: 80px;
-  }
-}
-
-/* Hand-cut wood ribbon navigation */
-.ribbonNav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-.displayTitle {
+.display {
   font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif;
   font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.ribbonTab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 18px;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  font-weight: 700;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-size: 15px;
-  color: #ffebbd;
-  background: linear-gradient(180deg, #3c2918, #24180e);
-  border: 2px solid #9c7946;
-  outline: 2px solid #120b06;
-  border-radius: 8px;
-  box-shadow: 0 4px 0 #120b06, inset 0 1px 0 rgba(255, 224, 160, 0.25);
-  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-}
-
-.ribbonTab:hover {
-  transform: translateY(-2px);
-  border-color: #f3c875;
-  color: #fff6dc;
-}
-
-.ribbonTab:active {
-  transform: translateY(1px);
-}
-
-/* Section header with DST ornamental dividers */
-.secHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 22px;
-}
-
-.secTitle {
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  font-weight: 700;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-size: clamp(26px, 3.4vw, 36px);
-  color: #fff2cf;
-  letter-spacing: 0.05em;
-  text-shadow: 0 3px 0 #140c06, 0 0 22px rgba(255, 198, 102, 0.22);
-}
-
-.secBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 13px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #ffe8b5;
-  background: rgba(58, 37, 19, 0.9);
-  border: 1.5px solid rgba(212, 166, 94, 0.6);
-  box-shadow: 0 2px 0 #120b06;
-}
-
-/* DST Wood Panel & Parchment Surfaces */
-.woodBoard {
-  position: relative;
-  border-radius: 14px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 206, 120, 0.09), transparent 65%),
-    linear-gradient(180deg, #2d1f14 0%, #1d140d 100%);
-  border: 3px double #9e7b47;
-  outline: 3px solid #130b06;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(0, 0, 0, 0.45);
-}
-
-.parchment {
-  position: relative;
-  color: #3b2210;
-  background:
-    repeating-linear-gradient(6deg, rgba(118, 72, 26, 0.04) 0 1px, transparent 2px 6px),
-    radial-gradient(ellipse at 50% 35%, #fbedc8, #e0c084 78%, #b78d53 100%);
-  border: 3px double #734b21;
-  outline: 3px solid #1d1107;
-  border-radius: 10px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 0 24px rgba(133, 76, 26, 0.28);
-}
-
-/* DST Inventory Slot Button */
-.slot {
-  position: relative;
-  display: flex;
+/* Sticky minimal chapter progress dots on right edge (desktop only) */
+.chapterRail {
+  position: fixed;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: none;
   flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 1200px) {
+  .chapterRail {
+    display: flex;
+  }
+}
+
+.railDot {
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 8px;
-  padding: 14px 10px;
-  border-radius: 10px;
-  cursor: pointer;
-  background: radial-gradient(circle at 50% 35%, #4a3521, #221810 85%);
-  border: 3px double #977647;
-  outline: 2px solid #120b06;
-  box-shadow: 0 5px 0 #120b06, inset 0 0 16px rgba(0, 0, 0, 0.45);
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(244, 235, 216, 0.45);
+  transition: color 0.2s ease;
 }
 
-.slot:hover {
-  transform: translateY(-3px);
-  border-color: #f3c875;
+.railDot span {
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.slot[data-active="true"] {
-  border-color: #ffd97d;
-  background: radial-gradient(circle at 50% 35%, #654524, #2b1d12 85%);
-  box-shadow: 0 5px 0 #120b06, 0 0 20px rgba(255, 207, 102, 0.35), inset 0 0 18px rgba(255, 211, 118, 0.2);
+.railDot i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(244, 235, 216, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
-.slotLabel {
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  font-weight: 700;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-size: 15px;
-  color: #fff0cb;
-  text-shadow: 0 2px 2px #140c06;
+.railDot:hover {
+  color: #ffe2a0;
 }
 
-/* Module 1: Frost Ice Rink Stage */
-.iceStage {
+.railDot:hover span {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.railDot:hover i {
+  background: #ffd983;
+  transform: scale(1.45);
+  box-shadow: 0 0 12px rgba(255, 217, 131, 0.7);
+}
+
+/* =========================
+   CHAPTER 1: FROZEN HORIZON
+   ========================= */
+.frostChapter {
   position: relative;
-  overflow: clip;
-  border-radius: 12px;
+  min-height: min(92dvh, 840px);
+  display: flex;
+  align-items: center;
+  padding: 96px 20px 108px;
+  isolation: isolate;
   background:
-    radial-gradient(ellipse 75% 60% at 50% 55%, rgba(125, 211, 252, 0.24), transparent 70%),
-    radial-gradient(ellipse 55% 35% at 50% 82%, rgba(186, 230, 253, 0.2), transparent 68%),
-    linear-gradient(180deg, #0f2233 0%, #163046 58%, #102436 100%);
-  border: 2px solid rgba(147, 217, 255, 0.38);
-  box-shadow: inset 0 0 36px rgba(4, 14, 24, 0.7);
+    radial-gradient(ellipse 70% 55% at 72% 48%, rgba(125, 211, 252, 0.2), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 20% 25%, rgba(56, 189, 248, 0.08), transparent 65%),
+    linear-gradient(180deg, #0c1419 0%, #0b1b29 48%, #0e161d 100%);
 }
 
-.iceGlint {
+.frostBackdrop {
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 22% 32%, rgba(255, 255, 255, 0.35) 0 2px, transparent 3px),
-    radial-gradient(circle at 78% 24%, rgba(186, 230, 253, 0.4) 0 2.5px, transparent 3.5px),
-    radial-gradient(circle at 64% 72%, rgba(255, 255, 255, 0.3) 0 2px, transparent 3px);
+  background: url("/images/tools/dst/events/winters-feast-2026/items/menu-2026.png") center/cover no-repeat;
+  opacity: 0.16;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 76%, transparent 100%);
 }
 
-.skateFloat {
-  animation: skateBob 3.2s ease-in-out infinite;
-}
-
-.repairBurst {
-  animation: repairPop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes skateBob {
-  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-  50% { transform: translateY(-9px) rotate(1.5deg); }
-}
-
-@keyframes repairPop {
-  0% { transform: scale(0.84) rotate(-8deg); filter: brightness(1.8) drop-shadow(0 0 28px #7dd3fc); }
-  55% { transform: scale(1.12) rotate(4deg); filter: brightness(1.35) drop-shadow(0 0 22px #bae6fd); }
-  100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
-}
-
-/* Module 2: Candle Flame & Buzzing Bug */
-.candleStage {
-  position: relative;
-  overflow: clip;
-  border-radius: 12px;
-  background:
-    radial-gradient(circle at 30% 42%, rgba(255, 190, 74, 0.2), transparent 55%),
-    linear-gradient(180deg, #1b1718 0%, #120f10 100%);
-  border: 2px solid rgba(212, 166, 94, 0.35);
-}
-
-.candleStage[data-lit="true"] {
-  background:
-    radial-gradient(circle at 30% 38%, rgba(255, 206, 96, 0.38), rgba(255, 148, 42, 0.14) 42%, transparent 68%),
-    radial-gradient(circle at 74% 48%, rgba(147, 197, 253, 0.18), transparent 52%),
-    linear-gradient(180deg, #271b13 0%, #16100c 100%);
-  border-color: rgba(255, 211, 118, 0.72);
-}
-
-.flameGlow {
+.iceFloor {
   position: absolute;
-  width: 64px;
-  height: 64px;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  width: min(92%, 520px);
+  height: 76px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 248, 196, 0.92), rgba(255, 180, 56, 0.5) 45%, transparent 72%);
+  background: radial-gradient(ellipse, rgba(165, 232, 255, 0.34), rgba(56, 189, 248, 0.08) 55%, transparent 74%);
+  filter: blur(8px);
   pointer-events: none;
-  animation: candleFlicker 1.9s ease-in-out infinite;
 }
 
-.bugHover {
-  animation: bugBuzz 2.1s ease-in-out infinite;
+.iceRipple {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 240px;
+  height: 240px;
+  margin: -120px 0 0 -120px;
+  border-radius: 50%;
+  border: 2px solid rgba(186, 230, 253, 0.85);
+  box-shadow: 0 0 36px rgba(125, 211, 252, 0.55);
+  pointer-events: none;
+  animation: frostRing 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes candleFlicker {
-  0%, 100% { transform: scale(1); opacity: 0.92; }
-  35% { transform: scale(1.14); opacity: 1; }
-  68% { transform: scale(0.92); opacity: 0.8; }
+@keyframes frostRing {
+  0% { transform: scale(0.35); opacity: 0.95; }
+  100% { transform: scale(1.65); opacity: 0; }
 }
 
-@keyframes bugBuzz {
+.tabLine {
+  position: relative;
+  padding: 8px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: rgba(210, 228, 242, 0.45);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tabLine:hover {
+  color: rgba(235, 246, 255, 0.85);
+}
+
+.tabLine[data-active="true"] {
+  color: #dff4ff;
+}
+
+.tabLine[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #7dd3fc, #e0f5ff);
+  box-shadow: 0 0 14px rgba(125, 211, 252, 0.8);
+}
+
+/* =========================
+   CHAPTER 2: CANDLELIT ALTAR
+   ========================= */
+.candleChapter {
+  position: relative;
+  min-height: min(96dvh, 920px);
+  display: flex;
+  align-items: center;
+  padding: 108px 20px 116px;
+  isolation: isolate;
+  background: linear-gradient(180deg, #0e161d 0%, #110d0b 24%, #100c09 78%, #0c0a0b 100%);
+  transition: background 0.55s ease;
+}
+
+.candleAura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 48% at 28% 42%, rgba(255, 186, 72, 0.26), rgba(234, 130, 38, 0.08) 46%, transparent 72%),
+    radial-gradient(ellipse 46% 42% at 74% 54%, rgba(255, 206, 122, 0.14), transparent 68%);
+  opacity: 0.15;
+  transition: opacity 0.65s ease;
+}
+
+.candleChapter[data-lit="true"] .candleAura {
+  opacity: 1;
+}
+
+.flameHalo {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 205, 0.92), rgba(255, 174, 52, 0.42) 45%, transparent 72%);
+  pointer-events: none;
+  animation: flickerGlow 2.1s ease-in-out infinite;
+}
+
+@keyframes flickerGlow {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.92; }
+  40% { transform: translateX(-50%) scale(1.14); opacity: 1; }
+  72% { transform: translateX(-50%) scale(0.92); opacity: 0.8; }
+}
+
+.bugFloat {
+  animation: bugOrbit 2.6s ease-in-out infinite;
+}
+
+@keyframes bugOrbit {
   0%, 100% { transform: translate(0, 0) rotate(-3deg); }
-  25% { transform: translate(5px, -8px) rotate(3deg); }
-  50% { transform: translate(-4px, -3px) rotate(-2deg); }
-  75% { transform: translate(4px, -10px) rotate(4deg); }
+  35% { transform: translate(8px, -12px) rotate(4deg); }
+  70% { transform: translate(-6px, -4px) rotate(-2deg); }
 }
 
-/* Module 3: Pinned Scrapbook Photo Frames */
-.scrapCard {
+.spotlightFloor {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 260px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 206, 118, 0.3), transparent 72%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.dockItem {
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #2b1e14, #1b130d);
-  border: 3px double #987747;
-  outline: 2px solid #120b06;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
-  overflow: clip;
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
-.scrapCard:hover {
+.dockItem:hover {
+  opacity: 0.85;
   transform: translateY(-4px);
-  border-color: #f3c875;
 }
 
-/* Module 4: Wax-Sealed Parchment Vouchers */
-.voucher {
+.dockItem[data-active="true"] {
+  opacity: 1;
+  transform: translateY(-6px) scale(1.06);
+}
+
+.dockItem[data-active="true"]::after {
+  content: "";
+  width: 28px;
+  height: 2px;
+  border-radius: 999px;
+  background: #ffd983;
+  box-shadow: 0 0 12px rgba(255, 217, 131, 0.9);
+}
+
+/* =========================
+   CHAPTER 3: EDITORIAL SPREAD
+   ========================= */
+.galleryChapter {
+  position: relative;
+  padding: 96px 0 116px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 65% 42% at 25% 58%, rgba(168, 52, 38, 0.14), transparent 68%),
+    radial-gradient(ellipse 60% 42% at 78% 64%, rgba(140, 88, 168, 0.14), transparent 68%),
+    linear-gradient(180deg, #0c0a0b 0%, #110c0e 52%, #0d0c10 100%);
+}
+
+.cinemaBleed {
+  position: relative;
+  width: 100%;
+  min-height: clamp(360px, 52dvh, 520px);
+  display: flex;
+  align-items: center;
+  overflow: clip;
+}
+
+.cinemaImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% center;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.cinemaScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0d0a0b 10%, rgba(13, 10, 11, 0.86) 38%, rgba(13, 10, 11, 0.25) 70%, rgba(13, 10, 11, 0.55) 100%);
+}
+
+.artHaloWarm {
+  position: absolute;
+  inset: 10% 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 192, 92, 0.2), transparent 68%);
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.artHaloPlum {
+  position: absolute;
+  inset: 10% 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(196, 132, 232, 0.22), transparent 68%);
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+/* =========================
+   CHAPTER 4: REWARDS FINALE
+   ========================= */
+.finaleChapter {
+  position: relative;
+  padding: 108px 20px 104px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 75% 50% at 50% 14%, rgba(255, 198, 96, 0.16), transparent 65%),
+    linear-gradient(180deg, #0d0c10 0%, #140f0b 45%, #0c0907 100%);
+}
+
+.finaleBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/images/tools/dst/events/winters-feast-2026/items/menu-2026.png") center/cover no-repeat;
+  opacity: 0.1;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 28%, #000 85%, transparent 100%);
+}
+
+.monumentNum {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(64px, 11vw, 124px);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #fff8de 10%, #f6c96b 68%, #c98636 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 32px rgba(255, 186, 68, 0.28));
+}
+
+.ledgerRow {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 18px;
-  border-radius: 10px;
-  color: #361f0e;
-  background:
-    repeating-linear-gradient(-8deg, rgba(118, 72, 26, 0.04) 0 1px, transparent 2px 6px),
-    radial-gradient(ellipse at 30% 35%, #fcedc9, #e1c082 82%, #bd9356 100%);
-  border: 2.5px solid #7b4f24;
-  outline: 2px solid #190e06;
-  box-shadow: 0 6px 0 #140c06, inset 0 0 18px rgba(133, 76, 26, 0.25);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  gap: 16px;
+  padding: 20px 14px;
+  border-bottom: 1px solid rgba(243, 197, 121, 0.16);
+  transition: background 0.22s ease, padding-inline 0.22s ease;
 }
 
-.voucher:hover {
-  transform: translateY(-3px) rotate(-0.5deg);
-  box-shadow: 0 9px 0 #140c06, 0 0 20px rgba(255, 206, 112, 0.25), inset 0 0 18px rgba(133, 76, 26, 0.2);
+.ledgerRow:first-child {
+  border-top: 1px solid rgba(243, 197, 121, 0.16);
 }
 
-.voucher[data-claimed="true"] {
-  filter: saturate(0.75) brightness(0.92);
+.ledgerRow:hover {
+  background: linear-gradient(90deg, rgba(255, 206, 114, 0.11), rgba(255, 206, 114, 0.03) 75%, transparent);
+  padding-inline: 22px;
 }
 
-.waxSeal {
+.ledgerRow[data-claimed="true"] {
+  opacity: 0.68;
+}
+
+.ctaPrimary {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 4px 10px;
+  gap: 8px;
+  padding: 12px 26px;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #fff2d4;
-  background: radial-gradient(circle at 35% 30%, #b83d2c, #7e2217);
-  border: 1.5px solid #e78a6a;
-  box-shadow: 0 2px 4px rgba(24, 6, 4, 0.55);
-}
-
-.waxStampDone {
-  background: radial-gradient(circle at 35% 30%, #3d6d47, #23432a);
-  border-color: #88c996;
-}
-
-.actionBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 13px;
-  color: #fff2d4;
-  background: linear-gradient(180deg, #9d3627, #762318);
-  border: 1.5px solid #e2956c;
-  box-shadow: 0 3px 0 #2c100a;
-  cursor: pointer;
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-
-.actionBtn:hover {
-  filter: brightness(1.12);
-  transform: translateY(-1px);
-}
-
-.actionBtn:active {
-  transform: translateY(1px);
-}
-
-.woodTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
-  border-radius: 6px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
-  color: #f9e4b7;
-  background: #2b1d12;
-  border: 1px solid #8c6a3b;
-  box-shadow: 0 2px 0 #120b06;
+  color: #1b1209;
+  background: linear-gradient(180deg, #ffe29c, #eab354);
+  box-shadow: 0 8px 26px rgba(243, 188, 86, 0.28);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.ctaPrimary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skateFloat,
-  .repairBurst,
-  .flameGlow,
-  .bugHover {
+  .iceRipple,
+  .flameHalo,
+  .bugFloat {
     animation: none;
   }
 }

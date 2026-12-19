@@ -259,7 +259,7 @@ export default function FeastVariants({ view, children }: { view: Variant; child
   ));
 
   return (
-    <div className="bg-[#16100b]">
+    <div className="bg-[#090d11]">
       <section className={`${s.page} ${s[view]}`}>
         {children}
         {view === "tree" && <div className={s.weather} aria-hidden="true"><i /><i /><i /><b /></div>}
@@ -294,10 +294,10 @@ export default function FeastVariants({ view, children }: { view: Variant; child
           <div className={s.hint}>
             <a
               href="#guide"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d6a962]/65 bg-[#23170e]/90 px-4 py-1.5 text-xs font-bold text-[#ffebbd] shadow-lg transition hover:border-[#ffd98f] hover:bg-[#342214] sm:text-sm"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#f4e4c2]/85 transition hover:text-[#ffe39c] sm:text-sm"
             >
               <ArrowDown size={14} />
-              下滑进盛宴长桌（图鉴 &amp; 免费点数）
+              向下探索冬季盛宴
             </a>
           </div>
         </div>

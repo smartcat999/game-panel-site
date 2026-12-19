@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, Check, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowDown, Check, Volume2, VolumeX, X } from "lucide-react";
 import Countdown from "./Countdown";
 import { WintersFeastGuide } from "./WintersFeastGuide";
 import s from "./variants.module.css";
@@ -14,15 +14,16 @@ const itemImg = (name: string) => base + "events/winters-feast-2026/items/" + na
 interface FeastGiftItem {
   title: string;
   text: string;
+  cta: string;
   sectionId: string;
   loot: ReadonlyArray<{ src: string; alt: string }>;
-  links?: ReadonlyArray<{ label: string; href: string }>;
 }
 
 const news: readonly FeastGiftItem[] = [
   {
     title: "海上滑冰帽",
     text: "踩海面直接滑冰，喂冰块无限修。",
+    cta: "去看滑冰台",
     sectionId: "#skating",
     loot: [
       { src: itemImg("frosted-fin-cap.png"), alt: "冰霜鱼鳍帽" },
@@ -32,6 +33,7 @@ const news: readonly FeastGiftItem[] = [
   {
     title: "蜡烛新装备",
     text: "点蜡烛打虫，做 80% 减伤新护甲。",
+    cta: "去看制作台",
     sectionId: "#candle",
     loot: [
       { src: itemImg("candle.png"), alt: "冬季盛宴蜡烛" },
@@ -42,26 +44,21 @@ const news: readonly FeastGiftItem[] = [
   {
     title: "皮肤与加强",
     text: "看播领陷阱皮肤，登录穿 5 件圣诞装。",
+    cta: "去看珍藏墙",
     sectionId: "#drops",
     loot: [
       { src: itemImg("free-attire.png"), alt: "5 件圣诞皮肤" },
       { src: itemImg("chilled-amulet.png"), alt: "寒冰护符" },
     ],
-    links: [
-      { label: "查看直播掉落", href: "http://klei.gg/currentdrop" },
-    ],
   },
   {
     title: "免费科雷点数",
     text: "5 条直领链共 +4,776 点，无需兑换码。",
+    cta: "去领免费点数",
     sectionId: "#rewards",
     loot: [
       { src: cast("firepit-bowl-homestyle"), alt: "0 点数火坑皮肤" },
       { src: itemImg("pearl-tea-shop.png"), alt: "冬季盛宴福利" },
-    ],
-    links: [
-      { label: "领冬促 +750 点", href: "https://accounts.klei.com/link/WinterSale2026" },
-      { label: "领盛宴 +1,000 点", href: "https://accounts.klei.com/link/HappyHolidays2026" },
     ],
   },
 ];
@@ -332,32 +329,13 @@ export default function FeastVariants({ view, children }: { view: Variant; child
             <div className={s.message}>
               <h2 id="gift-name">{item.title}</h2>
               <p>{item.text}</p>
-              <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => jumpToSection(item.sectionId)}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#8c2d21] px-4 py-2 text-xs font-bold text-[#fff1d0] shadow-md transition hover:bg-[#a63729]"
-                >
-                  直达互动台 <ArrowDown size={13} />
-                </button>
-                {item.links?.map(link => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-[#7c5024] bg-[#fff5d8]/80 px-3.5 py-2 text-xs font-extrabold text-[#472711] transition hover:bg-[#fff8e6]"
-                  >
-                    {link.label}
-                    <ArrowUpRight size={13} />
-                  </a>
-                ))}
-              </div>
-              <button type="button" className={s.replay} onClick={() => {
-                dialog.current?.style.removeProperty("--from-x");
-                dialog.current?.style.removeProperty("--from-y");
-                setRound(n => n + 1);
-              }}><RotateCcw size={15} />再拆一次</button>
+              <button
+                type="button"
+                onClick={() => jumpToSection(item.sectionId)}
+                className={s.goBtn}
+              >
+                {item.cta} <ArrowDown size={15} />
+              </button>
             </div>
           </div>
         </dialog>

@@ -17,7 +17,7 @@ export default function Countdown() {
     return () => clearInterval(timer);
   }, []);
 
-  if (seconds === 0) return <p className="text-2xl font-bold text-[#ffd48a]">活动已开启</p>;
+  if (seconds === 0) return null;
   const t = seconds ?? 0;
   const values = [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60];
   return (

@@ -19,25 +19,25 @@ interface FeastGiftItem {
 const news: readonly FeastGiftItem[] = [
   {
     title: "海上滑冰帽",
-    text: "不用造船直接踩海面滑冰！霜颚第 6 次重鱼换全年可用「冰霜鱼鳍帽」。",
+    text: "踩海面直接滑冰，喂冰块无限修。",
     sectionId: "#skating",
   },
   {
     title: "蜡烛新装备",
-    text: "点燃冬季盛宴蜡烛打铃铛嗡嗡虫，打造 80% 减伤「响铃护甲」与圣诞袜。",
+    text: "点蜡烛打虫，做 80% 减伤新护甲。",
     sectionId: "#candle",
   },
   {
-    title: "直播与新装",
-    text: "B站/斗鱼挂播 3h 领「爬行捕鸟陷阱」，登录免费穿 5 件圣诞装。",
+    title: "皮肤与加强",
+    text: "看播领陷阱皮肤，登录穿 5 件圣诞装。",
     sectionId: "#drops",
     links: [
       { label: "查看直播掉落", href: "http://klei.gg/currentdrop" },
     ],
   },
   {
-    title: "点数与暗改",
-    text: "5 条 2026 点数链实测有效（共 +4,776 点），寒冰护符变随身冰箱。",
+    title: "免费科雷点数",
+    text: "5 条直领链 +4,776 点，无需兑换码。",
     sectionId: "#rewards",
     links: [
       { label: "领冬促 +750 点", href: "https://accounts.klei.com/link/WinterSale2026" },
@@ -274,7 +274,7 @@ export default function FeastVariants({ view, children }: { view: Variant; child
         <div className={s.content}>
           <section className={s.heading} aria-hidden={reading}>
             <h1>2026 冬季盛宴</h1>
-            <p>已于 <time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日</time> 正式开席 · 768736 热修已同步</p>
+            <p><time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日</time> 已正式开席</p>
             <Countdown />
           </section>
 
@@ -341,7 +341,7 @@ export default function FeastVariants({ view, children }: { view: Variant; child
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#ffdb95]/35 bg-[#121924]/80 px-4 py-1.5 text-xs font-semibold text-[#ffdf99] transition hover:border-[#ffdb95] hover:bg-[#1a2434] sm:text-sm"
               >
                 <ArrowDown size={14} />
-                下滑查看 2026 完整物品图鉴、配方与 +4,776 点数直链
+                下滑看图鉴与免费点数
               </a>
             )}
           </div>

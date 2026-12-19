@@ -15,7 +15,7 @@ export default async function WintersFeast({ searchParams }: {
     <WinterEventHeader current="winters">
       {view !== "table" && (
         <a href="https://steamcommunity.com/app/322330/announcements/?l=schinese" target="_blank" rel="noopener noreferrer" className="flex min-h-10 items-center gap-1 text-xs font-medium text-[#f5ecd9] hover:text-[#ffdb95] sm:text-sm">
-          Klei 官方公告 <ArrowUpRight size={16} />
+          官方公告 <ArrowUpRight size={16} />
         </a>
       )}
     </WinterEventHeader>

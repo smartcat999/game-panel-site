@@ -140,21 +140,27 @@
 .message p {font-size:16px; color:#f4e6c9; line-height:1.6; margin:8px auto 0; max-width:340px; text-wrap:balance}
 .goBtn {
   position:relative;
-  display:inline-flex; align-items:center; justify-content:center; gap:7px;
-  margin-top:20px; padding:11px 30px 12px;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  margin-top:20px; padding:11px 28px;
+  border-radius:5px;
   font-family:"Songti SC","STSong","Noto Serif SC",serif;
-  font-size:15px; font-weight:700; letter-spacing:.06em; color:#fff4d8;
-  background:linear-gradient(180deg,#a83826 0%,#792014 100%);
-  clip-path:polygon(2% 10%,18% 2%,52% 5%,85% 0%,99% 11%,97% 52%,100% 90%,82% 98%,48% 95%,14% 100%,0% 88%,2% 48%);
-  filter:drop-shadow(0 5px 0 #1f0a06) drop-shadow(0 0 18px rgba(255,168,76,0.28));
-  transform:rotate(-0.8deg);
-  transition:transform .18s ease, filter .18s ease;
+  font-size:15px; font-weight:700; letter-spacing:.08em; color:#fff5db;
+  background:linear-gradient(180deg,#a83423 0%,#781f14 100%);
+  border:1.5px solid rgba(255,222,148,0.62);
+  outline:2.5px solid #1b0a05;
+  box-shadow:0 4px 0 #1b0a05, 0 10px 24px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,235,186,0.42);
+  transition:transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+.goBtn::before {
+  content:""; width:5px; height:5px; transform:rotate(45deg);
+  background:#f7cf78; opacity:.85;
 }
 .goBtn:hover {
-  filter:brightness(1.12) drop-shadow(0 6px 0 #1f0a06) drop-shadow(0 0 24px rgba(255,190,92,0.42));
-  transform:translateY(-2px) rotate(0deg);
+  filter:brightness(1.1);
+  transform:translateY(-1.5px);
+  box-shadow:0 5.5px 0 #1b0a05, 0 14px 28px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,235,186,0.55);
 }
-.goBtn:active {transform:translateY(1px) rotate(-0.4deg)}
+.goBtn:active {transform:translateY(2px); box-shadow:0 2px 0 #1b0a05}
 @media (prefers-reduced-motion:no-preference) {
   .gift .box {transition:transform .25s ease-out}
   .gift:is(:hover,:focus-visible) .box {transform:translateY(-6px) rotate(-6deg)}

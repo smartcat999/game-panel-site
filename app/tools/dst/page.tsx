@@ -707,7 +707,7 @@ function SeasonActions({ event }: { event: DstEventNode }) {
       <div className="grid grid-cols-2 divide-x divide-[#e6be78]/30 md:w-[340px]">
         {[
           { href: event.href, title: event.title, label: "网页 · 12.01 起", color: "#f3c579" },
-          { href: WINTERS_FEAST_HREF, title: "冬季盛宴预告", label: "游戏内 · 12.18 开启", color: "#9cd9ef" },
+          { href: WINTERS_FEAST_HREF, title: "2026 冬季盛宴", label: "游戏内 · 进行中", color: "#9cd9ef" },
         ].map(({ href, title, label, color }) => (
           <Link
             key={href}

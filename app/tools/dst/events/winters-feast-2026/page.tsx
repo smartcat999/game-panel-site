@@ -3,8 +3,8 @@ import { WinterEventHeader } from "../../_components/WinterEventHeader";
 import FeastVariants from "./FeastVariants";
 
 export const metadata = {
-  title: "冬季盛宴 2026 · 饥荒联机版 | GamePanel",
-  description: "查看饥荒联机版冬季盛宴开启倒计时、今年的活动亮点与往年玩法。",
+  title: "2026 冬季盛宴 · 饥荒联机版 | GamePanel",
+  description: "2026 饥荒联机版冬季盛宴已正式开席！查看海上滑冰帽、冬季盛宴蜡烛新护甲、直播掉落与双隐藏科雷点数直领链。",
 };
 
 export default async function WintersFeast({ searchParams }: {

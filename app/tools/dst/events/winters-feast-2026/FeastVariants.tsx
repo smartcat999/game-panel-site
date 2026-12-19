@@ -2,18 +2,44 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, Check, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import Countdown from "./Countdown";
 import s from "./variants.module.css";
 
 const base = "/images/tools/dst/";
 const cast = (name: string) => base + "cast/" + name + ".png";
-const news = [
-  { title: "神秘宝物", text: "今年要一路“溜”进冬季盛宴。Klei 暗示新宝物和速度有关，具体用途还未揭晓。" },
-  { title: "节日新装", text: "新皮肤将随冬季盛宴登场，往年的节日服饰也会回归。" },
-  { title: "直播掉落", text: "冬季盛宴期间还有直播奖励。观看时长和领取方式请留意 Klei 的后续公告。" },
-  { title: "掉落加成", text: "盛宴期间，游戏内物品掉落率提高。具体倍率尚未公布。" },
-] as const;
+interface FeastGiftItem {
+  title: string;
+  text: string;
+  links?: ReadonlyArray<{ label: string; href: string }>;
+}
+
+const news: readonly FeastGiftItem[] = [
+  {
+    title: "海上滑冰帽",
+    text: "不用造船直接踩海面结冰滑行。找大冰鲨霜颚第 6 次重鱼交易可得全年常驻「冰霜鱼鳍帽」（60 保暖 +1.33 理智/分，冰块无限修），蜡烛活动还能拿到限定「精灵帽」。",
+  },
+  {
+    title: "蜡烛新装备",
+    text: "1 石砖 + 1 蜂蜡 + 1 节日欢愉制作冬季盛宴蜡烛，点燃防守铃铛嗡嗡虫（热修后 250 HP）掉落响壳甲壳。可造 80% 减伤 525 耐久 60 保暖「响铃护甲」、响铃器、甲壳风铃及 4 只装圣诞袜。",
+  },
+  {
+    title: "直播与新装",
+    text: "绑定 B站 / 斗鱼 / Twitch 挂播满 3 小时白领「爬行捕鸟陷阱」永久皮肤（截止 1 月 15 日）。登录免费穿 5 件圣诞装，游戏内稀有掉率大提升，商城同步上新甜点箱与 2027 新手包。",
+    links: [
+      { label: "查看直播掉落", href: "http://klei.gg/currentdrop" },
+      { label: "绑定科雷账号", href: "https://accounts.klei.com/account/info" },
+    ],
+  },
+  {
+    title: "点数与暗改",
+    text: "双隐藏科雷点数直链实测有效，登录点开即到账无需兑换码。寒冰护符与叠加制冷电路加强为随身冰箱，珍珠茶馆上新节日欢愉茶，Steam 本体冬促 5 折 ¥12 买一送一（至 1 月 5 日）。",
+    links: [
+      { label: "领冬季盛宴 +1,000 点", href: "https://accounts.klei.com/link/HappyHolidays2026" },
+      { label: "领冬促 +750 点", href: "https://accounts.klei.com/link/WinterSale2026" },
+    ],
+  },
+];
 
 function Sprite({ src, className }: { src: string; className?: string }) {
   return <Image src={src} alt="" width={180} height={180} draggable={false} className={className} unoptimized loading="eager" />;
@@ -241,8 +267,8 @@ export default function FeastVariants({ view, children }: { view: Variant; child
       {view === "tree" && <div className={s.weather} aria-hidden="true"><i /><i /><i /><b /></div>}
       <div className={s.content}>
         <section className={s.heading} aria-hidden={reading}>
-          <h1>冬季盛宴</h1>
-          <p>北京时间 <time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日凌晨 2 点</time> 开启</p>
+          <h1>2026 冬季盛宴</h1>
+          <p>已于 <time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日</time> 正式开席 · 768736 热修已同步</p>
           <Countdown />
         </section>
 
@@ -252,6 +278,22 @@ export default function FeastVariants({ view, children }: { view: Variant; child
               <div key={round}>
                 <h2>{item.title}</h2>
                 <p>{item.text.split(/(?<=。)/).map(line => <span key={line}>{line}</span>)}</p>
+                {item.links && (
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                    {item.links.map(link => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#ffdb95]/45 bg-[#1b2436]/90 px-3.5 py-1.5 text-xs font-semibold text-[#ffdb95] transition hover:border-[#ffdb95] hover:bg-[#243149]"
+                      >
+                        {link.label}
+                        <ArrowUpRight size={13} />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -280,9 +322,9 @@ export default function FeastVariants({ view, children }: { view: Variant; child
         <p className={s.hint}>
           {reading ? (
             <button type="button" onClick={dismiss} className={s.back}>
-              <ArrowLeft size={15} />返回倒计时
+              <ArrowLeft size={15} />返回主视图
             </button>
-          ) : opened.length === news.length ? "四份消息都已读过，再点礼物可以重看" : "拆开礼物，看看今年有什么新消息"}
+          ) : opened.length === news.length ? "四份礼盒都已拆完，再点可重看" : "拆开树下礼盒，查看 2026 冬季盛宴全部实装内容"}
         </p>
       </div>
 
@@ -299,6 +341,22 @@ export default function FeastVariants({ view, children }: { view: Variant; child
           <div className={s.message}>
             <h2 id="gift-name">{item.title}</h2>
             <p>{item.text}</p>
+            {item.links && (
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                {item.links.map(link => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#ffdb95]/45 bg-[#1b2436]/90 px-3.5 py-1.5 text-xs font-semibold text-[#ffdb95] transition hover:border-[#ffdb95] hover:bg-[#243149]"
+                  >
+                    {link.label}
+                    <ArrowUpRight size={13} />
+                  </a>
+                ))}
+              </div>
+            )}
             <button type="button" className={s.replay} onClick={() => {
               dialog.current?.style.removeProperty("--from-x");
               dialog.current?.style.removeProperty("--from-y");

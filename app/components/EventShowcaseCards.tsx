@@ -70,7 +70,7 @@ export function WinterEventPosters() {
         <p className="text-[13px] font-semibold text-[#d4e9ff]">饥荒联机版 · 游戏内活动</p>
         <h3 className={heading}>冬季盛宴</h3>
         <p className="mt-2 text-sm leading-6 text-white/95">
-          <time dateTime="2026-12-18T02:00:00+08:00">北京时间 12 月 18 日凌晨 2 点</time>开启
+          已正式开席 · 海上滑冰帽、蜡烛新护甲与 +1,750 点数礼链
         </p>
         <div aria-hidden="true" className="pointer-events-none absolute -right-3 bottom-1 -z-10 flex h-[220px] w-[400px] origin-bottom-right scale-[.6] items-end justify-center @[270px]:scale-[.68] @[380px]:right-0 @[380px]:scale-[.8] @[460px]:scale-100">
           {/* Looming giant Deerclops shadow silhouette */}
@@ -117,7 +117,7 @@ export function WinterEventPosters() {
             />
           </div>
         </div>
-        <span className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#ffdf99] underline-offset-4 group-hover:underline @[380px]:mt-auto">查看预告 <ArrowRight size={16} /></span>
+        <span className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#ffdf99] underline-offset-4 group-hover:underline @[380px]:mt-auto">进入冬季盛宴 <ArrowRight size={16} /></span>
       </Link>
     </div>
   );

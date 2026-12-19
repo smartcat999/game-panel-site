@@ -5,7 +5,7 @@ import { LATEST_FINDERS_FEAST_HREF, WINTERS_FEAST_HREF } from "../_lib/events";
 
 const events = [
   { id: "finders", href: LATEST_FINDERS_FEAST_HREF, title: "冬日寻宝盛宴", short: "寻宝地图", active: "border-[#f7cb75] text-[#f7cb75]" },
-  { id: "winters", href: WINTERS_FEAST_HREF, title: "冬季盛宴预告", short: "冬季预告", active: "border-[#9cd9ef] text-[#9cd9ef]" },
+  { id: "winters", href: WINTERS_FEAST_HREF, title: "2026 冬季盛宴", short: "冬季盛宴", active: "border-[#9cd9ef] text-[#9cd9ef]" },
 ] as const;
 
 export function WinterEventHeader({ current, children, onInvite }: {

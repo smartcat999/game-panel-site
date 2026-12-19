@@ -79,19 +79,33 @@
 .inventory .gift:hover {border-color:#ffdc8a}
 
 /* Gift reveal */
-.dialog {margin:auto; background:none; border:none; color:#ffefcb; overflow:visible; width:min(92vw,420px); text-align:center}
-.dialog::backdrop {background:#100d0bd9;backdrop-filter:blur(4px)}
-.reveal {position:relative; padding:18px 12px; text-shadow:var(--shadow)}
-.close {position:absolute; top:0; right:4px; width:44px;height:44px;display:grid;place-items:center;z-index:1}
-.burst {position:relative; display:grid;place-items:center;height:min(39dvh,290px);background:radial-gradient(closest-side,#fdba4745,transparent)}
-.burst .box {width:126px; position:absolute; bottom:3%}
+.dialog {margin:auto; background:none; border:none; color:#ffefcb; overflow:visible; width:min(94vw,460px); text-align:center}
+.dialog::backdrop {background:#0b0806e3;backdrop-filter:blur(6px)}
+.reveal {position:relative; padding:12px 10px}
+.close {position:absolute; top:4px; right:4px; width:40px;height:40px;display:grid;place-items:center;z-index:5;border-radius:50%;background:#261910dd;border:1.5px solid #c69853;color:#ffebbd}
+.close:hover {background:#3c2718;color:#fff}
+.burst {position:relative; display:grid;place-items:center;height:min(38dvh,280px);background:radial-gradient(closest-side,#fdba4755,#fdba4718 55%,transparent)}
+.burst .box {width:120px; position:absolute; bottom:2%; z-index:2}
 .burst .bottom {transform:translateY(10%)}
 .burst .lid {opacity:0}
-.burst i {position:absolute; width:4px;height:9px; background:#ffcf70;opacity:0}
-.message h2 {font-size:32px; color:#ffdb8f}
-.message p {font-size:16px;line-height:1.7;margin:10px auto;max-width:340px;text-wrap:balance}
-.replay {display:inline-flex;align-items:center;gap:8px;margin-top:22px;min-height:42px;padding:0 22px;border:1px solid #c2995d;border-radius:32px;font-weight:600}
-.replay:hover {background:#fae5ae;color:#322311}
+.burst i {position:absolute; width:5px;height:10px; background:#ffcf70;opacity:0;z-index:1}
+.lootRow {position:relative; z-index:3; display:flex; align-items:center; justify-content:center; gap:14px; transform:translateY(-36px)}
+.lootItem {width:clamp(76px,18vw,108px); height:clamp(76px,18vw,108px); object-fit:contain; filter:drop-shadow(0 12px 16px rgba(0,0,0,0.65)) drop-shadow(0 0 18px rgba(255,212,118,0.45))}
+.message {
+  position:relative; z-index:4;
+  margin-top:-6px;
+  padding:22px 20px 18px;
+  color:#3b2210;
+  background:var(--paper);
+  border:3px double #734b21;
+  outline:3px solid #1b1007;
+  border-radius:12px;
+  box-shadow:0 16px 34px rgba(0,0,0,0.65), inset 0 0 24px rgba(133,76,26,0.28);
+}
+.message h2 {font-size:28px; color:#381e0c; text-shadow:none}
+.message p {font-size:15px;font-weight:700;color:#5a3519;line-height:1.55;margin:6px auto 0;max-width:340px;text-wrap:balance;text-shadow:none}
+.replay {display:inline-flex;align-items:center;gap:6px;margin-top:14px;min-height:34px;padding:0 16px;border:1.5px solid #8a5e2d;border-radius:32px;font-size:12px;font-weight:700;color:#523117;background:rgba(255,248,225,0.45)}
+.replay:hover {background:#6e431e;color:#fff2d4}
 @media (prefers-reduced-motion:no-preference) {
   .gift .box {transition:transform .25s ease-out}
   .gift:is(:hover,:focus-visible) .box {transform:translateY(-6px) rotate(-6deg)}
@@ -99,7 +113,13 @@
   .burst .lid {animation:pop .64s .5s both}
   .burst .bottom {animation:land .48s .5s both}
   .burst i {animation:spark .69s .54s both}
-  .message {animation:read .38s .87s both}
+  .lootItem {animation:lootPop .62s var(--loot-delay,.56s) cubic-bezier(.18,1.28,.45,1) both}
+  .message {animation:read .4s .76s both}
+}
+@keyframes lootPop {
+  0% {opacity:0; transform:translateY(82px) scale(.22) rotate(-14deg)}
+  65% {opacity:1; transform:translateY(-10px) scale(1.08) rotate(3deg)}
+  100% {opacity:1; transform:translateY(0) scale(1) rotate(0deg)}
 }
 @keyframes snow {to{transform:translateY(160px)}}
 @keyframes shake {0%{transform:translate(var(--from-x,0px),var(--from-y,0px)) scale(.45)} 35%{transform:scale(1.15)} 42%,70%{transform:rotate(-9deg)} 56%,85%{transform:rotate(9deg)} 94%{transform:scale(1.15,.8)}}

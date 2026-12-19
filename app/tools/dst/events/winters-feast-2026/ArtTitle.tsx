@@ -54,6 +54,7 @@ export function ArtTitle({
       style={{
         fontFamily: '"DSTFeastBrush", "Kaiti SC", "STKaiti", "Songti SC", serif',
         fontWeight: 400,
+        textShadow: "none",
         filter: TONE_SHADOWS[tone],
       }}
     >
@@ -76,6 +77,7 @@ export function ArtTitle({
           WebkitBackgroundClip: "text",
           backgroundClip: "text",
           color: "transparent",
+          textShadow: "none",
           paddingInline: "0.02em",
         };
         return (

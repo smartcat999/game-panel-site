@@ -267,7 +267,7 @@ export default function FeastVariants({ view, children }: { view: Variant; child
         <div className={s.content}>
           <section className={s.heading}>
             <ArtTitle as="h1" text="2026 冬季盛宴" tone="gold" />
-            <p><time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日</time> 已正式开席 · 点下方礼盒开箱</p>
+            <p><time dateTime="2026-12-18T02:00:00+08:00">12 月 18 日</time> 已正式开席</p>
             <Countdown />
           </section>
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowUpRight, Check, Flame, Snowflake } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { LATEST_FINDERS_FEAST_HREF } from "../../_lib/events";
 import { ArtTitle } from "./ArtTitle";
 import g from "./guide.module.css";
@@ -209,8 +209,8 @@ export function WintersFeastGuide() {
               ))}
             </div>
 
-            {/* Clean Hairline Spec Row — Zero Pill Clutter */}
-            <div className="mt-7 flex flex-wrap items-center gap-y-2 text-sm font-medium text-[#d5eaf8] sm:text-base">
+            {/* Clean Hairline Spec Row — Zero Pill Clutter, Zero Tab Shift */}
+            <div className="mt-7 flex min-h-[28px] flex-wrap items-center gap-y-2 text-sm font-medium text-[#d5eaf8] sm:text-base">
               {activeHat.specs.map((spec, i) => (
                 <span key={spec} className="inline-flex items-center">
                   {i > 0 && <span className="mx-3.5 text-[#7dd3fc]/40">|</span>}
@@ -218,21 +218,10 @@ export function WintersFeastGuide() {
                 </span>
               ))}
             </div>
-
-            {activeHat.canRepair && (
-              <button
-                type="button"
-                onClick={() => setRepairCount((n) => n + 1)}
-                className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#9bdcff]/55 bg-[#0f2c42]/75 px-5 py-2.5 text-sm font-semibold text-[#e2f5ff] backdrop-blur-sm transition hover:border-[#e2f5ff] hover:bg-[#174160] active:scale-[0.98]"
-              >
-                <Snowflake className="size-4 text-[#7dd3fc]" />
-                {repairCount === 0 ? "喂一块冰试试" : `冰块修满 ×${repairCount}`}
-              </button>
-            )}
           </motion.div>
 
           {/* Unboxed Monumental Floating Art Stage with Parallax */}
-          <div className="relative flex min-h-[340px] items-center justify-center sm:min-h-[430px]">
+          <div className="relative flex h-[340px] items-center justify-center sm:h-[430px]">
             <div className={g.iceFloor} aria-hidden="true" />
             {repairCount > 0 && activeHat.canRepair && (
               <span key={`ripple-${repairCount}`} className={g.iceRipple} aria-hidden="true" />
@@ -241,10 +230,10 @@ export function WintersFeastGuide() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeHat.id}
-                initial={reduce ? false : { opacity: 0, scale: 0.9, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={reduce ? undefined : { opacity: 0, scale: 0.92, y: -16 }}
-                transition={{ type: "spring", stiffness: 160, damping: 22 }}
+                initial={reduce ? false : { opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reduce ? undefined : { opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.24, ease: "easeOut" }}
                 className="relative flex items-center justify-center"
               >
                 {activeHat.sourceImg && (
@@ -262,12 +251,15 @@ export function WintersFeastGuide() {
                   src={activeHat.img}
                   alt={activeHat.name}
                   style={{ y: frostArtY }}
-                  initial={repairCount > 0 && activeHat.canRepair ? { scale: 0.82, rotate: -10 } : false}
+                  onClick={activeHat.canRepair ? () => setRepairCount((n) => n + 1) : undefined}
+                  initial={repairCount > 0 && activeHat.canRepair ? { scale: 0.84, rotate: -9 } : false}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ type: "spring", stiffness: 260, damping: 16 }}
                   loading="lazy"
                   decoding="async"
-                  className="relative z-10 block h-56 w-56 object-contain drop-shadow-[0_28px_42px_rgba(56,189,248,0.34)] sm:h-72 sm:w-72 lg:h-80 lg:w-80"
+                  className={`relative z-10 block h-56 w-56 object-contain drop-shadow-[0_28px_42px_rgba(56,189,248,0.34)] sm:h-72 sm:w-72 lg:h-80 lg:w-80 ${
+                    activeHat.canRepair ? "cursor-pointer" : ""
+                  }`}
                 />
               </motion.div>
             </AnimatePresence>
@@ -315,10 +307,6 @@ export function WintersFeastGuide() {
                       candleLit ? "brightness-110 drop-shadow-[0_18px_28px_rgba(255,176,56,0.4)]" : "brightness-60 saturate-50"
                     }`}
                   />
-                  <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ffd98f] opacity-85 group-hover:opacity-100">
-                    <Flame className="size-3.5" />
-                    {candleLit ? "点蜡烛吹灭" : "点蜡烛点亮"}
-                  </span>
                 </button>
 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -338,7 +326,7 @@ export function WintersFeastGuide() {
 
             {/* Right: Unboxed Floating Spotlight Craftable + Frameless Dock */}
             <div className="flex flex-col items-center">
-              <div className="relative flex min-h-[260px] w-full flex-col items-center justify-center sm:min-h-[300px]">
+              <div className="relative flex h-[320px] w-full flex-col items-center justify-center sm:h-[360px]">
                 <div className={g.spotlightFloor} aria-hidden="true" />
                 <AnimatePresence mode="wait">
                   <motion.div

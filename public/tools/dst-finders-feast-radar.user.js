@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         饥荒联机版 Finder's Feast 寻宝高亮雷达（GamePanel Cloud）
 // @namespace    https://dev.gamepanel.site/tools/dst-finders-feast
-// @version      2.3.0
+// @version      2.3.1
 // @description  零权限按日精准高亮辅助：装一次自动热拉最新每日坐标 JSON（同步至第 31 天，免每日重装），独立浮层点击不消失，不读取科雷账号信息。
 // @author       GamePanel Cloud
 // @homepageURL  https://gamepanel.site/tools/dst/events/finders-feast-2026
@@ -14,7 +14,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "2.3.0";
+  const VERSION = "2.3.1";
   const RULES_URL = "https://gamepanel.site/tools/dst-finders-feast-rules.json";
   const CACHE_KEY = "gp_ff_rules_cache_v1";
   const STYLE_ID = "gp-ff-radar-style";
@@ -575,7 +575,7 @@
         border-radius: 8px;
         background: #0d1016;
         border: 1px solid #222936;
-        max-height: 84px;
+        max-height: 142px;
         overflow-y: auto;
         scrollbar-width: thin;
         scrollbar-color: #2c3545 transparent;
@@ -859,7 +859,7 @@
     const coords = rule.coords || [];
     for (const [tx, ty] of coords) {
       const alreadyCovered = matched.some(
-        (m) => m.kind !== "tool" && Math.hypot(m.rect.cx - tx, m.rect.cy - ty) <= 2.6
+        (m) => m.kind !== "tool" && Math.hypot(m.rect.cx - tx, m.rect.cy - ty) <= 1.0
       );
       if (alreadyCovered) continue;
 

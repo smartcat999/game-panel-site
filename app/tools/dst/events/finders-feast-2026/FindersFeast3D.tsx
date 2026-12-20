@@ -196,6 +196,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: -0.1,
     camZ: 7.55,
   },
+  {
+    day: 20,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day20-sandcastle.png",
+    height: 1.15,
+    x: 1.85,
+    z: 3.15,
+    camX: 2.75,
+    camZ: 7.6,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

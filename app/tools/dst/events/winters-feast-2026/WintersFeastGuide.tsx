@@ -643,7 +643,7 @@ export function WintersFeastGuide() {
           <div className="mt-12 flex flex-col items-center justify-between gap-5 sm:flex-row">
             <div className="text-center sm:text-left">
               <h3 className={`${g.display} text-2xl text-[#fff3d6]`}>2026 冬日寻宝 4K 标点图</h3>
-              <p className="mt-1 text-sm text-[#b9a890]">已更新至第 20 天 · 补领至 2027 年 2 月底</p>
+              <p className="mt-1 text-sm text-[#b9a890]">已更新至第 21 天 · 补领至 2027 年 2 月底</p>
             </div>
             <Link href={LATEST_FINDERS_FEAST_HREF} className={g.ctaPrimary}>
               前往寻宝地图 <ArrowUpRight className="size-4" />

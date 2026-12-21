@@ -205,6 +205,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 2.75,
     camZ: 7.6,
   },
+  {
+    day: 21,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day21-deerclops.png",
+    height: 2.15,
+    x: -3.25,
+    z: 3.35,
+    camX: -2.15,
+    camZ: 7.95,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

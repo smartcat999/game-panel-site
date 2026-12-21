@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T02:07:00+08:00",
+  "updatedAt": "2026-12-22T02:10:00+08:00",
   "totalDays": 31,
   "radarVersion": "2.3.1",
   "days": [
@@ -624,6 +624,27 @@
           "A3A8BEEF7BC3E12C7E501117CC93D05A2DA73F86500F5ECE850BC68B",
           "5AF756776AF4BD5A162C8DBDE007DBDDE4D052D536F574BC44389BB7",
           "C55B98EC6177B7836AACFF67ADF7F2F35444EE5E24DB9E867D2CCE0D"
+        ]
+      }
+    },
+    {
+      "day": 21,
+      "dateLabel": "12月21日",
+      "reward": "节庆小木牌",
+      "target": "滑到地图最右侧边缘，单击藏在大红桦树后的独眼巨鹿",
+      "note": "全图只有 1 处目标，无需工具、点 1 下秒过！把地图拖到最右侧边缘的红桦树旁（96.6%, 57.0%），就能看到独眼巨鹿正躲在树后探出半个脑袋；点 1 下把它揪出来，回中央木桌点击绿丝带巨鹿眼球礼盒，直接领取小木牌限定皮肤「节庆小木牌」。",
+      "rewardImage": "/images/tools/dst/events/finders-feast-2026/skins/day21-skin.png",
+      "targets": [
+        { "x": 96.6, "y": 57.0, "label": "最右侧边缘 · 大桦树后探头的巨鹿" }
+      ],
+      "radar": {
+        "title": "藏在最右侧树后的独眼巨鹿（点 1 下）",
+        "tip": "把地图拖到最右侧边缘（96.6%, 57.0%），点 1 下躲在树后探头的独眼巨鹿，回木桌点巨鹿眼球礼盒领节庆小木牌。",
+        "keywords": ["all antlers", "one eye", "hidden most finely", "满身鹿角", "一只眼", "藏得可真是妙", "瞧一瞧"],
+        "ids": ["3617482095"],
+        "hashes": [
+          "445EB89FAC5ACD0DDB75417BCED89C52013C5971420DECDDC09EFAD5",
+          "8723B19E2A62B3DB9CBE061CD730BBF2F210AA2E18EF33F01AE9AA33"
         ]
       }
     }

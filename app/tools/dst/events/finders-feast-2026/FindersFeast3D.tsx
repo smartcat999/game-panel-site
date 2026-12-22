@@ -214,6 +214,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: -2.15,
     camZ: 7.95,
   },
+  {
+    day: 22,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day22-wolfgang.png",
+    height: 1.45,
+    x: 3.35,
+    z: 3.35,
+    camX: 4.15,
+    camZ: 7.85,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

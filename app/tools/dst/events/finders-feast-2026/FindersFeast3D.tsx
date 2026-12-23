@@ -223,6 +223,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 4.15,
     camZ: 7.85,
   },
+  {
+    day: 23,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day23-willow.png",
+    height: 1.5,
+    x: -2.15,
+    z: 3.55,
+    camX: -1.15,
+    camZ: 8.05,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

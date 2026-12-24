@@ -1,6 +1,6 @@
 ---
-title: 版本与架构选型
-description: 对比 GamePanel Desktop（桌面端）与 GamePanel Lite（网页端服务器面板）的适用场景、部署方式与配置界面差异。
+title: 桌面版与服务器版怎么选
+description: 对比 GamePanel 桌面版（电脑直接开服）与 GamePanel Lite（云服务器 / NAS 面板）的适用场景与界面差异。
 ---
 
 GamePanel 提供面向不同使用场景的两种产品形态。两者的游戏配置模板、Mod 生态与世界存档格式保持互通，但**界面组织与管理方式有明显区分**，建议先按设备形态选定入口。

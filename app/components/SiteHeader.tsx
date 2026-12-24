@@ -48,7 +48,7 @@ export default function SiteHeader() {
             target="_blank"
             rel="noopener noreferrer"
             data-umami-event="click-demo"
-            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full bg-[#14161F] px-3.5 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#2B3AE8] ${focusRing}`}
+            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full bg-[#14161F] px-3.5 text-[13px] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#2B3AE8] active:scale-[0.97] ${focusRing}`}
           >
             在线演示
           </a>

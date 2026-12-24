@@ -19,7 +19,7 @@ description: 利用运营商分配的公网 IPv6 或路由器 IPv4 端口转发�
 3. **复制地址发给朋友**：点击地址复制 `[xxxx]:端口` 发给朋友即可直连。
 
 > [!WARNING]
-> 少数老旧游戏客户端原生不支持直接输入 IPv6 地址（Minecraft Java 版、泰拉瑞亚等已支持）。如果目标游戏不支持 IPv6，请改用 [虚拟局域网组网](/docs/networking/mesh-vpn) 或 [云端公网中继](/docs/networking/cloud-relay)。
+> 少数老旧游戏客户端原生不支持直接输入 IPv6 地址（Minecraft Java 版、泰拉瑞亚等已支持）。如果目标游戏不支持 IPv6，请改用 [虚拟局域网组网](/docs/networking/mesh-vpn) 或公网 IPv4 端口转发。
 
 ## 使用路由器公网 IPv4 端口映射
 

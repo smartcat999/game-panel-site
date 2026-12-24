@@ -15,7 +15,7 @@ description: 说明 GamePanel 各环节的国内镜像直连策略，以及网�
 | **33+ 游戏运行环境** | `registry.cn-hangzhou.aliyuncs.com/gamepanel-lite/runtime*` | 支持 | 预构建 Linux / Wine 运行镜像，无需拉取 Docker Hub |
 | **游戏核心与 Mod 上游** | GitHub Releases / Modrinth / PaperMC / Steam 创意工坊 | 视网络而定 | 国内服务器如遇 DNS 污染或下载超时，按下方配置代理即可 |
 
-## 二、网页端（Lite / Cloud）配置上游代理
+## 二、网页端（Lite）配置上游代理
 
 网页端控制台通过独立的 **镜像站** 统一拉取并缓存游戏服务端与模组包，代理只需在平台管理中配置一次，全部服务器共享加速：
 

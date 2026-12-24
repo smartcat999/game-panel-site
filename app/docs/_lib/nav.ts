@@ -30,7 +30,6 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
       { slug: ["networking", "lan-firewall"], title: "局域网与防火墙" },
       { slug: ["networking", "mesh-vpn"], title: "虚拟局域网组网" },
       { slug: ["networking", "ipv6-port-forward"], title: "IPv6 与端口转发" },
-      { slug: ["networking", "cloud-relay"], title: "云端公网中继" },
     ],
   },
   {

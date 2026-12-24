@@ -3,7 +3,7 @@ title: 虚拟局域网组网
 description: 使用 EasyTier、蒲公英、Radmin VPN、Tailscale 或 ZeroTier 实现免登录异地直连，桌面端自动识别组网网卡 IP。
 ---
 
-无需购买云服务器或登录云端账号，房主与好友安装同一款免费异地组网工具即可建立虚拟局域网。GamePanel 桌面端会自动识别主流组网虚拟网卡并过滤 Clash、Docker、VMware 等干扰网卡，开箱即用。
+无需购买云服务器，房主与好友安装同一款免费异地组网工具即可建立虚拟局域网。GamePanel 桌面端会自动识别主流组网虚拟网卡并过滤 Clash、Docker、VMware 等干扰网卡，开箱即用。
 
 ## 一、常见组网工具选型与官方下载
 
@@ -41,4 +41,4 @@ tailscale status
 
 1. **检查代理软件 TUN 模式**：Clash / Mihomo 开启 TUN 模式时，务必将 `100.64.0.0/10`（Tailscale / EasyTier）、`26.0.0.0/8`（Radmin）加入绕过规则，否则虚拟网卡流量会被代理劫持导致超时。
 2. **验证底层连通性**：让朋友在命令行执行 `ping <你的组网IP>`；能 ping 通但进不了游戏，99% 是 Windows 防火墙或 Linux 安全组拦截。
-3. **跨运营商中转延迟偏高**：若 Tailscale 走海外 DERP 导致延迟高，优先改用国内节点丰富的 **EasyTier** / **蒲公英**，或启用 [云端公网中继](/docs/networking/cloud-relay)。
+3. **跨运营商中转延迟偏高**：若 Tailscale 走海外 DERP 导致延迟高，优先改用国内节点丰富的 **EasyTier** / **蒲公英**，或在云服务器部署 [GamePanel Lite](/docs/quick-start/lite-deploy) 走公网直连。

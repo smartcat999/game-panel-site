@@ -21,7 +21,7 @@ GamePanel Desktop 专为普通玩家设计：不需要安装 Docker、不需要�
 
 ## 二、首次启动与本地模式
 
-1. **双击启动软件**：无需注册或登录账号，默认直接进入「我的房间」本地管理视图。左下角「登录云端」仅在使用官方公网中继或跨设备云存档时需要。
+1. **双击启动软件**：无需注册或登录账号，默认直接进入「我的房间」本地管理视图。
 2. **自动扫描本机游戏**：在「游戏库」中可自动识别本机已安装的 Steam 游戏目录，也支持直接拉取官方专用服务端核心。
 
 ![GamePanel Desktop 我的房间主界面，支持多款游戏房间一键启停与状态概览](/docs/screenshots/desktop-rooms.png)
@@ -50,4 +50,4 @@ GamePanel Desktop 专为普通玩家设计：不需要安装 Docker、不需要�
 ![房间概览中的联机地址切换菜单，支持一键刷新组网网卡与直达联机指引](/docs/screenshots/desktop-network-menu.png)
 
 > [!NOTE]
-> 需要与外地朋友免费联机且不登录云端，请前往 [虚拟局域网组网](/docs/networking/mesh-vpn) 获取国内可直连的 EasyTier / 蒲公英 / Radmin VPN 下载与配置步骤。
+> 需要与外地朋友免费联机，请前往 [虚拟局域网组网](/docs/networking/mesh-vpn) 获取国内可直连的 EasyTier / 蒲公英 / Radmin VPN 下载与配置步骤。

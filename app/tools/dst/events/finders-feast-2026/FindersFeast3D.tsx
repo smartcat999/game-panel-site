@@ -232,6 +232,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: -1.15,
     camZ: 8.05,
   },
+  {
+    day: 24,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day24-woodie.png",
+    height: 1.35,
+    x: 0.75,
+    z: 3.65,
+    camX: 1.65,
+    camZ: 8.15,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

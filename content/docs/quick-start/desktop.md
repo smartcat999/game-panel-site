@@ -1,5 +1,5 @@
 ---
-title: 桌面端 3 分钟开房（免登录）
+title: 桌面端安装与开服
 description: 在 Windows 或 macOS 电脑上免登录、免 Docker 快速创建并运行多人联机游戏房间。
 ---
 

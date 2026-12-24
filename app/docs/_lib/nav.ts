@@ -15,41 +15,41 @@ export const DEFAULT_DOC_SLUG = ["quick-start", "choose-edition"];
 export const DOC_NAV_GROUPS: DocNavGroup[] = [
   {
     id: "quick-start",
-    title: "快速开始",
+    title: "入门",
     items: [
-      { slug: ["quick-start", "choose-edition"], title: "30 秒选型" },
-      { slug: ["quick-start", "desktop"], title: "桌面端 3 分钟开房" },
-      { slug: ["quick-start", "lite-deploy"], title: "Lite 服务器一键部署" },
+      { slug: ["quick-start", "choose-edition"], title: "版本与架构" },
+      { slug: ["quick-start", "desktop"], title: "桌面端安装" },
+      { slug: ["quick-start", "lite-deploy"], title: "服务器部署" },
     ],
   },
   {
     id: "networking",
-    title: "联机指南",
+    title: "联机网络",
     items: [
-      { slug: ["networking", "overview"], title: "4 种联机方式对比" },
+      { slug: ["networking", "overview"], title: "联机方式概览" },
       { slug: ["networking", "lan-firewall"], title: "局域网与防火墙" },
-      { slug: ["networking", "mesh-vpn"], title: "免费异地组网 (Tailscale)" },
-      { slug: ["networking", "ipv6-port-forward"], title: "公网 IPv6 与端口映射" },
-      { slug: ["networking", "cloud-relay"], title: "官方公网中继" },
+      { slug: ["networking", "mesh-vpn"], title: "虚拟局域网组网" },
+      { slug: ["networking", "ipv6-port-forward"], title: "IPv6 与端口转发" },
+      { slug: ["networking", "cloud-relay"], title: "云端公网中继" },
     ],
   },
   {
     id: "games",
-    title: "热门游戏",
+    title: "游戏配置",
     items: [
       { slug: ["games", "dst"], title: "饥荒联机版" },
       { slug: ["games", "minecraft"], title: "Minecraft" },
-      { slug: ["games", "terraria-tmodloader"], title: "泰拉瑞亚 / tModLoader" },
+      { slug: ["games", "terraria-tmodloader"], title: "泰拉瑞亚与 tModLoader" },
       { slug: ["games", "palworld"], title: "幻兽帕鲁" },
     ],
   },
   {
     id: "operations",
-    title: "进阶运维",
+    title: "运维管理",
     items: [
-      { slug: ["operations", "proxy"], title: "国内代理配置与测试" },
-      { slug: ["operations", "saves-backup"], title: "存档备份与迁移" },
-      { slug: ["operations", "faq"], title: "常见问题 FAQ" },
+      { slug: ["operations", "proxy"], title: "网络代理配置" },
+      { slug: ["operations", "saves-backup"], title: "存档与备份" },
+      { slug: ["operations", "faq"], title: "故障排查" },
     ],
   },
 ];

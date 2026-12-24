@@ -1,6 +1,6 @@
 ---
-title: 30 秒选型：桌面端 vs 服务器面板
-description: 根据你的硬件环境和联机需求，快速选出最省心的 GamePanel 版本。
+title: 版本与架构选型
+description: 对比 GamePanel Desktop（桌面端）与 GamePanel Lite（服务器面板）的适用场景与部署差异。
 ---
 
 GamePanel 提供面向不同场景的两种主要形态，核心游戏模板、Mod 生态与存档格式保持互通，你可以按实际设备直接选择，无需提前折腾复杂环境。

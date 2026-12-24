@@ -1,6 +1,6 @@
 ---
-title: 国内代理配置与连通性测试
-description: 解决镜像站或桌面端拉取 GitHub Releases、Steam 创意工坊与 Modrinth 资源失败或 DNS 污染问题。
+title: 网络代理配置
+description: 配置镜像站与桌面端代理并使用连通性测试，解决 GitHub Releases、Steam 创意工坊与 Modrinth 拉取失败或 DNS 污染问题。
 ---
 
 当你的服务器或电脑位于国内网络环境时，拉取 GitHub Releases（如 tModLoader）、Steam 创意工坊或海外 Mod 源可能会遇到下载超时或 DNS 污染（日志出现 `blocked loopback resolution`）。

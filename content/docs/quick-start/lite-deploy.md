@@ -1,6 +1,6 @@
 ---
-title: Linux / NAS 一键部署 GamePanel Lite
-description: 一行命令在 Ubuntu、Debian、群晖、飞牛或任意 Docker 主机上部署开源自托管面板。
+title: Linux 与 NAS 服务器部署
+description: 在 Ubuntu、Debian、群晖、飞牛或任意 Docker 主机上部署 GamePanel Lite 自托管面板。
 ---
 
 GamePanel Lite 是面向自托管用户的开源游戏服务器面板，内置 33 款热门联机游戏模板、创意工坊直装、全生命周期可取消后台任务与自动存档备份。

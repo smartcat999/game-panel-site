@@ -1,6 +1,6 @@
 ---
-title: 免费异地组网联机（Tailscale / Radmin / 蒲公英）
-description: 无需云服务器或登录云端账号，通过免费虚拟局域网工具与外地朋友直连开黑，GamePanel 桌面端自动识别网卡 IP。
+title: 虚拟局域网组网
+description: 使用 Tailscale、ZeroTier、Radmin VPN、EasyTier 或蒲公英实现免登录异地直连，桌面端自动识别组网网卡 IP。
 ---
 
 无需购买云服务器或登录 Cloud 账号，房主与好友安装同一款免费异地组网工具即可建立虚拟局域网。GamePanel 桌面端会自动识别常见组网虚拟网卡并屏蔽 Clash、Docker 等干扰网卡，开箱即用。

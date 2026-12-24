@@ -1,6 +1,6 @@
 ---
-title: 官方公网中继联机（朋友免装软件）
-description: 登录 GamePanel Cloud 后一键开启公网联机端口，朋友无需安装任何组网软件即可直接进服。
+title: 云端公网中继
+description: 登录 GamePanel Cloud 后一键开启公网转发端口，朋友无需安装任何组网工具即可加入房间。
 ---
 
 如果你和外地朋友联机，但朋友不方便安装 Tailscale / Radmin，或者处于严格限制端口的校园网 / 公司网环境，可以使用 GamePanel Cloud 提供的官方公网中继能力。

@@ -26,6 +26,12 @@ export default function SiteHeader() {
         </Link>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <Link
+            href={SITE_LINKS.docs}
+            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-medium text-[#374151] transition-colors duration-150 hover:bg-[#14161F]/[0.06] hover:text-[#14161F] ${focusRing}`}
+          >
+            文档
+          </Link>
           <a
             href={SITE_LINKS.github}
             target="_blank"

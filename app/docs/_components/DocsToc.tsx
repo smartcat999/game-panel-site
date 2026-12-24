@@ -1,0 +1,86 @@
+"use client";
+
+import { ExternalLink } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { TocEntry } from "../_lib/markdown";
+
+export function DocsToc({
+  items,
+  editUrl,
+}: {
+  items: TocEntry[];
+  editUrl: string;
+}) {
+  const [activeId, setActiveId] = useState<string>(items[0]?.id || "");
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    setActiveId(items[0].id);
+
+    const headings = items
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (headings.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length > 0) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-76px 0px -68% 0px", threshold: 0 },
+    );
+
+    for (const el of headings) observer.observe(el);
+    return () => observer.disconnect();
+  }, [items]);
+
+  return (
+    <aside className="hidden w-[216px] shrink-0 xl:block">
+      <div className="sticky top-[80px] max-h-[calc(100dvh-100px)] overflow-y-auto pr-2">
+        {items.length > 0 && (
+          <div>
+            <div className="mb-3 text-[12px] font-semibold text-[#14161F]">本页目录</div>
+            <nav aria-label="本页目录" className="border-l border-[#EEF0F7]">
+              <ul className="space-y-1.5">
+                {items.map((item) => {
+                  const active = activeId === item.id;
+                  return (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        onClick={() => setActiveId(item.id)}
+                        className={`-ml-px block border-l-2 py-0.5 text-[13px] leading-[1.45] transition-colors ${
+                          item.level === 3 ? "pl-5" : "pl-3.5"
+                        } ${
+                          active
+                            ? "border-[#2B3AE8] font-medium text-[#2B3AE8]"
+                            : "border-transparent text-[#5B6075] hover:border-[#CBD2E6] hover:text-[#14161F]"
+                        }`}
+                      >
+                        {item.text}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </div>
+        )}
+
+        <div className="mt-7 border-t border-[#EEF0F7] pt-4">
+          <a
+            href={editUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[12.5px] text-[#5B6075] transition-colors hover:text-[#2B3AE8]"
+          >
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            <span>在 GitHub 编辑此页</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+  );
+}

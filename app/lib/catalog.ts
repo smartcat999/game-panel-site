@@ -127,13 +127,14 @@ export interface FeaturedGamePoster {
   name: string;
   tag: string;
   cover: string;
+  docHref?: string;
 }
 
 export const FEATURED_GAMES: FeaturedGamePoster[] = [
-  { id: "palworld", name: "幻兽帕鲁", tag: "生存合作", cover: "/landing/games/palworld-dedicated.jpg" },
-  { id: "minecraft", name: "Minecraft", tag: "插件与模组", cover: "/landing/games/minecraft-paper.jpg" },
-  { id: "dst", name: "饥荒联机版", tag: "主洞双分片", cover: "/landing/games/dont-starve-together.jpg" },
-  { id: "terraria", name: "泰拉瑞亚", tag: "tModLoader", cover: "/landing/games/terraria-tmodloader.jpg" },
+  { id: "palworld", name: "幻兽帕鲁", tag: "生存合作", cover: "/landing/games/palworld-dedicated.jpg", docHref: "/docs/games/palworld" },
+  { id: "minecraft", name: "Minecraft", tag: "插件与模组", cover: "/landing/games/minecraft-paper.jpg", docHref: "/docs/games/minecraft" },
+  { id: "dst", name: "饥荒联机版", tag: "主洞双分片", cover: "/landing/games/dont-starve-together.jpg", docHref: "/docs/games/dst" },
+  { id: "terraria", name: "泰拉瑞亚", tag: "tModLoader", cover: "/landing/games/terraria-tmodloader.jpg", docHref: "/docs/games/terraria-tmodloader" },
   { id: "cs2", name: "反恐精英 2", tag: "竞技专服", cover: "/landing/games/counter-strike-2.jpg" },
   { id: "zomboid", name: "僵尸毁灭工程", tag: "创意工坊", cover: "/landing/games/project-zomboid.jpg" },
   { id: "valheim", name: "英灵神殿", tag: "BepInEx", cover: "/landing/games/valheim-dedicated.jpg" },

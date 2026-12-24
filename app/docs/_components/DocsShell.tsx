@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import LogoMark from "@/app/components/LogoMark";
@@ -11,6 +12,7 @@ import { DOC_NAV_GROUPS, docHref } from "../_lib/nav";
 import { DocsSearchModal } from "./DocsSearchModal";
 
 const THEME_STORAGE_KEY = "gp-docs-theme";
+const SPRING = { type: "spring" as const, stiffness: 540, damping: 38 };
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--docs-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--docs-ring-offset)]";
@@ -25,9 +27,13 @@ function GitHubIcon({ className = "h-[17px] w-[17px]" }: { className?: string })
 
 function SidebarNav({
   pathname,
+  layoutPrefix,
+  reduce,
   onNavigate,
 }: {
   pathname: string;
+  layoutPrefix: string;
+  reduce: boolean | null;
   onNavigate?: () => void;
 }) {
   return (
@@ -47,19 +53,27 @@ function SidebarNav({
                     href={href}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13.5px] leading-[1.45] transition-colors duration-150 ${focusRing} ${
+                    className={`relative flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13.5px] leading-[1.45] transition-colors duration-150 ${focusRing} ${
                       active
-                        ? "bg-[var(--docs-bg-active)] font-semibold text-[var(--docs-accent)]"
+                        ? "font-semibold text-[var(--docs-accent)]"
                         : "font-medium text-[var(--docs-ink-body)] hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
                     }`}
                   >
                     {active && (
-                      <span
+                      <motion.span
+                        layoutId={`${layoutPrefix}-active`}
+                        transition={reduce ? { duration: 0 } : SPRING}
                         aria-hidden
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--docs-accent)]"
+                        className="absolute inset-0 rounded-lg bg-[var(--docs-bg-active)]"
                       />
                     )}
-                    <span className="truncate">{item.title}</span>
+                    {active && (
+                      <span
+                        aria-hidden
+                        className="relative z-10 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--docs-accent)]"
+                      />
+                    )}
+                    <span className="relative z-10 truncate">{item.title}</span>
                   </Link>
                 </li>
               );
@@ -79,8 +93,15 @@ export function DocsShell({
   children: ReactNode;
 }) {
   const pathname = usePathname() || "/docs";
+  const reduce = useReducedMotion();
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const readingScaleX = useSpring(scrollYProgress, {
+    stiffness: 320,
+    damping: 36,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const applyInitialTheme = () => {
@@ -135,7 +156,7 @@ export function DocsShell({
               type="button"
               onClick={() => setDrawerOpen((v) => !v)}
               aria-label="打开文档目录"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-body)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] lg:hidden ${focusRing}`}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-body)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] active:scale-[0.95] lg:hidden ${focusRing}`}
             >
               {drawerOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
             </button>
@@ -168,7 +189,7 @@ export function DocsShell({
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className={`hidden h-9 w-full max-w-[380px] items-center justify-between gap-2 rounded-lg border border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] px-3 text-[13px] text-[var(--docs-ink-muted)] transition-colors duration-150 hover:border-[var(--docs-border-strong)] hover:text-[var(--docs-ink)] sm:flex ${focusRing}`}
+            className={`hidden h-9 w-full max-w-[380px] items-center justify-between gap-2 rounded-lg border border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] px-3 text-[13px] text-[var(--docs-ink-muted)] transition-colors duration-150 hover:border-[var(--docs-border-strong)] hover:text-[var(--docs-ink)] active:scale-[0.99] sm:flex ${focusRing}`}
           >
             <span className="inline-flex min-w-0 items-center gap-2 truncate">
               <Search className="h-3.5 w-3.5 shrink-0 text-[var(--docs-ink-subtle)]" aria-hidden />
@@ -184,7 +205,7 @@ export function DocsShell({
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="搜索文档"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] sm:hidden ${focusRing}`}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.95] sm:hidden ${focusRing}`}
             >
               <Search className="h-4 w-4" />
             </button>
@@ -194,7 +215,7 @@ export function DocsShell({
               onClick={toggleTheme}
               aria-label="切换浅色或深色主题"
               title="切换浅色 / 深色主题"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.92] ${focusRing}`}
             >
               <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
               <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
@@ -206,7 +227,7 @@ export function DocsShell({
               rel="noopener noreferrer"
               aria-label="GitHub 开源仓库"
               title="GitHub 开源仓库"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.94] ${focusRing}`}
             >
               <GitHubIcon />
             </a>
@@ -220,54 +241,80 @@ export function DocsShell({
               href={SITE_LINKS.demo}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex h-8 items-center rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`}
+              className={`inline-flex h-8 items-center rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-[transform,background-color,border-color,color] duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white active:scale-[0.97] ${focusRing}`}
             >
               在线演示
             </a>
           </div>
         </div>
+
+        {/* 2px Top Reading Progress Bar */}
+        {!reduce && (
+          <motion.div
+            aria-hidden
+            style={{ scaleX: readingScaleX, transformOrigin: "0% 50%" }}
+            className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-[2px] bg-[var(--docs-accent)]"
+          />
+        )}
       </header>
 
       {/* Mobile Drawer */}
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 top-14 z-30 bg-[var(--docs-backdrop)] lg:hidden"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setDrawerOpen(false);
-          }}
-        >
-          <div className="h-full w-[272px] overflow-y-auto border-r border-[var(--docs-border-subtle)] bg-[var(--docs-bg)] px-4 py-6">
-            <SidebarNav pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
-            <div className="mt-8 space-y-1 border-t border-[var(--docs-border-subtle)] pt-4 text-[13px]">
-              <Link
-                href="/changelog"
-                className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
-              >
-                版本与更新日志
-              </Link>
-              <Link
-                href="/"
-                className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
-              >
-                返回官网首页
-              </Link>
-              <a
-                href={SITE_LINKS.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
-              >
-                GitHub 开源仓库
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.div
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduce ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 top-14 z-30 bg-[var(--docs-backdrop)] lg:hidden"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setDrawerOpen(false);
+            }}
+          >
+            <motion.div
+              initial={reduce ? false : { x: -24, opacity: 0.9 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={reduce ? undefined : { x: -24, opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full w-[272px] overflow-y-auto border-r border-[var(--docs-border-subtle)] bg-[var(--docs-bg)] px-4 py-6"
+            >
+              <SidebarNav
+                pathname={pathname}
+                layoutPrefix="docs-mobile"
+                reduce={reduce}
+                onNavigate={() => setDrawerOpen(false)}
+              />
+              <div className="mt-8 space-y-1 border-t border-[var(--docs-border-subtle)] pt-4 text-[13px]">
+                <Link
+                  href="/changelog"
+                  className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+                >
+                  版本与更新日志
+                </Link>
+                <Link
+                  href="/"
+                  className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+                >
+                  返回官网首页
+                </Link>
+                <a
+                  href={SITE_LINKS.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+                >
+                  GitHub 开源仓库
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Three-column body */}
       <div className="mx-auto flex max-w-[1440px] items-start">
         <aside className="sticky top-14 hidden h-[calc(100dvh-56px)] w-[248px] shrink-0 overflow-y-auto border-r border-[var(--docs-border-subtle)] px-4 py-7 lg:block">
-          <SidebarNav pathname={pathname} />
+          <SidebarNav pathname={pathname} layoutPrefix="docs-desktop" reduce={reduce} />
         </aside>
 
         <div className="min-w-0 flex-1">{children}</div>

@@ -1,8 +1,11 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { TocEntry } from "../_lib/markdown";
+
+const SPRING = { type: "spring" as const, stiffness: 520, damping: 38 };
 
 export function DocsToc({
   items,
@@ -11,6 +14,7 @@ export function DocsToc({
   items: TocEntry[];
   editUrl: string;
 }) {
+  const reduce = useReducedMotion();
   const [activeId, setActiveId] = useState<string>(items[0]?.id || "");
 
   useEffect(() => {
@@ -42,21 +46,29 @@ export function DocsToc({
         {items.length > 0 && (
           <div>
             <div className="mb-3 text-[12px] font-semibold text-[var(--docs-ink)]">本页目录</div>
-            <nav aria-label="本页目录" className="border-l border-[var(--docs-border-subtle)]">
+            <nav aria-label="本页目录" className="relative border-l border-[var(--docs-border-subtle)]">
               <ul className="space-y-1.5">
                 {items.map((item) => {
                   const active = activeId === item.id;
                   return (
-                    <li key={item.id}>
+                    <li key={item.id} className="relative">
+                      {active && (
+                        <motion.span
+                          layoutId="docs-toc-active"
+                          transition={reduce ? { duration: 0 } : SPRING}
+                          aria-hidden
+                          className="absolute -left-px bottom-0 top-0 w-[2px] rounded-full bg-[var(--docs-accent)]"
+                        />
+                      )}
                       <a
                         href={`#${item.id}`}
                         onClick={() => setActiveId(item.id)}
-                        className={`-ml-px block border-l-2 py-0.5 text-[13px] leading-[1.45] transition-colors duration-150 ${
+                        className={`block py-0.5 text-[13px] leading-[1.45] transition-colors duration-150 ${
                           item.level === 3 ? "pl-5" : "pl-3.5"
                         } ${
                           active
-                            ? "border-[var(--docs-accent)] font-medium text-[var(--docs-accent)]"
-                            : "border-transparent text-[var(--docs-ink-muted)] hover:border-[var(--docs-border-strong)] hover:text-[var(--docs-ink)]"
+                            ? "font-medium text-[var(--docs-accent)]"
+                            : "text-[var(--docs-ink-muted)] hover:text-[var(--docs-ink)]"
                         }`}
                       >
                         {item.text}

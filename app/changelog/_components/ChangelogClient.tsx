@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Check,
   ChevronDown,
@@ -180,6 +181,7 @@ export function ChangelogClient({
   latestLite: ReleaseEntry | null;
   liteArchive: ArchivedRelease[];
 }) {
+  const reduce = useReducedMotion();
   const [filter, setFilter] = useState<ProductFilter>("all");
   const [archiveOpen, setArchiveOpen] = useState(false);
 
@@ -446,30 +448,46 @@ export function ChangelogClient({
           ).map((tab) => {
             const active = filter === tab.id;
             return (
-              <button
+                <button
                 key={tab.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
                 onClick={() => updateFilter(tab.id)}
-                className={`-mb-px inline-flex items-center gap-1.5 border-b-2 pb-3 text-[14px] transition-colors duration-150 ${focusRing} ${
+                className={`relative -mb-px inline-flex items-center gap-1.5 pb-3 text-[14px] transition-colors duration-150 ${focusRing} ${
                   active
-                    ? "border-[var(--docs-accent)] font-semibold text-[var(--docs-ink)]"
-                    : "border-transparent font-medium text-[var(--docs-ink-muted)] hover:text-[var(--docs-ink)]"
+                    ? "font-semibold text-[var(--docs-ink)]"
+                    : "font-medium text-[var(--docs-ink-muted)] hover:text-[var(--docs-ink)]"
                 }`}
               >
                 <span>{tab.label}</span>
                 <span className="font-mono text-[12px] tabular-nums text-[var(--docs-ink-subtle)]">
                   {tab.count}
                 </span>
+                {active && (
+                  <motion.span
+                    layoutId="changelog-tab-line"
+                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 540, damping: 38 }}
+                    aria-hidden
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--docs-accent)]"
+                  />
+                )}
               </button>
             );
           })}
         </div>
 
         {/* Direction 1 Linear-style Two-Column Sticky Date Timeline */}
-        <div className="mt-8 divide-y divide-[var(--docs-border-subtle)]">
-          {visibleReleases.map((release) => (
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={filter}
+            initial={reduce ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-8 divide-y divide-[var(--docs-border-subtle)]"
+          >
+            {visibleReleases.map((release) => (
             <article
               key={release.id}
               id={release.id}
@@ -567,7 +585,8 @@ export function ChangelogClient({
               </div>
             </article>
           ))}
-        </div>
+          </motion.div>
+        </AnimatePresence>
 
         {/* Collapsible Early Archive (v0.2.0 - v0.2.19) */}
         {showArchive && (
@@ -576,7 +595,7 @@ export function ChangelogClient({
               type="button"
               onClick={() => setArchiveOpen((v) => !v)}
               aria-expanded={archiveOpen}
-              className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+              className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.995] ${focusRing}`}
             >
               <span>
                 查看早期历史版本（Lite v0.2.0 – v0.2.19，共 {liteArchive.length} 个归档版本）
@@ -589,48 +608,58 @@ export function ChangelogClient({
               />
             </button>
 
-            {archiveOpen && (
-              <div className="mt-3 overflow-x-auto px-1">
-                <table className="w-full min-w-[520px] border-collapse text-left text-[13.5px]">
-                  <thead>
-                    <tr className="border-b border-[var(--docs-border)] text-[var(--docs-ink-subtle)]">
-                      <th scope="col" className="py-2 pr-4 font-semibold">
-                        版本
-                      </th>
-                      <th scope="col" className="py-2 pr-4 font-semibold">
-                        发布日期
-                      </th>
-                      <th scope="col" className="py-2 pr-4 font-semibold">
-                        核心变更
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--docs-border-subtle)]">
-                    {liteArchive.map((item) => (
-                      <tr
-                        key={item.version}
-                        className="transition-colors duration-150 hover:bg-[var(--docs-bg-table-hover)]"
-                      >
-                        <td className="py-2.5 pr-4 font-mono font-medium text-[var(--docs-ink)]">
-                          <a
-                            href={item.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="transition-colors duration-150 hover:text-[var(--docs-accent)]"
+            <AnimatePresence initial={false}>
+              {archiveOpen && (
+                <motion.div
+                  initial={reduce ? false : { height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={reduce ? undefined : { height: 0, opacity: 0 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-3 overflow-x-auto px-1">
+                    <table className="w-full min-w-[520px] border-collapse text-left text-[13.5px]">
+                      <thead>
+                        <tr className="border-b border-[var(--docs-border)] text-[var(--docs-ink-subtle)]">
+                          <th scope="col" className="py-2 pr-4 font-semibold">
+                            版本
+                          </th>
+                          <th scope="col" className="py-2 pr-4 font-semibold">
+                            发布日期
+                          </th>
+                          <th scope="col" className="py-2 pr-4 font-semibold">
+                            核心变更
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--docs-border-subtle)]">
+                        {liteArchive.map((item) => (
+                          <tr
+                            key={item.version}
+                            className="transition-colors duration-150 hover:bg-[var(--docs-bg-table-hover)]"
                           >
-                            {item.version}
-                          </a>
-                        </td>
-                        <td className="py-2.5 pr-4 font-mono text-[13px] tabular-nums text-[var(--docs-ink-subtle)]">
-                          {item.date}
-                        </td>
-                        <td className="py-2.5 text-[var(--docs-ink-body)]">{item.summary}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                            <td className="py-2.5 pr-4 font-mono font-medium text-[var(--docs-ink)]">
+                              <a
+                                href={item.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="transition-colors duration-150 hover:text-[var(--docs-accent)]"
+                              >
+                                {item.version}
+                              </a>
+                            </td>
+                            <td className="py-2.5 pr-4 font-mono text-[13px] tabular-nums text-[var(--docs-ink-subtle)]">
+                              {item.date}
+                            </td>
+                            <td className="py-2.5 text-[var(--docs-ink-body)]">{item.summary}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </section>
         )}
       </main>

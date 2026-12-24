@@ -147,24 +147,22 @@ export function DocsShell({
               <LogoMark />
               <span>GamePanel</span>
             </Link>
-            <span className="text-[var(--docs-border-strong)]" aria-hidden>
-              /
-            </span>
-            <Link
-              href="/docs"
-              className={`rounded px-0.5 text-[14px] font-medium text-[var(--docs-ink)] ${focusRing}`}
-            >
-              文档
-            </Link>
-            <span className="hidden text-[var(--docs-border)] md:inline" aria-hidden>
-              ·
-            </span>
-            <Link
-              href="/changelog"
-              className={`hidden rounded px-0.5 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:text-[var(--docs-ink)] md:inline ${focusRing}`}
-            >
-              更新日志
-            </Link>
+            <span className="hidden h-4 w-px bg-[var(--docs-border)] sm:block" aria-hidden />
+            <nav aria-label="站内导航" className="flex items-center gap-1">
+              <Link
+                href="/docs"
+                aria-current="page"
+                className={`rounded-md bg-[var(--docs-bg-active)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
+              >
+                文档
+              </Link>
+              <Link
+                href="/changelog"
+                className={`hidden rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] sm:inline-flex ${focusRing}`}
+              >
+                更新日志
+              </Link>
+            </nav>
           </div>
 
           <button

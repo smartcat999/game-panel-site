@@ -91,7 +91,7 @@ function CommandStrip({ command }: { command: string }) {
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 overflow-hidden rounded-lg border border-[var(--docs-border-code)] bg-[var(--docs-bg-code-block)] px-3.5 py-2.5">
+    <div className="flex min-h-10 items-center justify-between gap-2 overflow-hidden rounded-lg border border-[var(--docs-border-code)] bg-[var(--docs-bg-code-block)] px-3.5 py-2">
       <code className="dark-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px] text-[#EEF1FA]">
         {command}
       </code>
@@ -259,24 +259,22 @@ export function ChangelogClient({
               <LogoMark />
               <span>GamePanel</span>
             </Link>
-            <span className="text-[var(--docs-border-strong)]" aria-hidden>
-              /
-            </span>
-            <Link
-              href="/changelog"
-              className={`rounded px-0.5 text-[14px] font-medium text-[var(--docs-ink)] ${focusRing}`}
-            >
-              更新日志
-            </Link>
-            <span className="hidden text-[var(--docs-border)] sm:inline" aria-hidden>
-              ·
-            </span>
-            <Link
-              href="/docs"
-              className={`hidden rounded px-0.5 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:text-[var(--docs-ink)] sm:inline ${focusRing}`}
-            >
-              文档
-            </Link>
+            <span className="hidden h-4 w-px bg-[var(--docs-border)] sm:block" aria-hidden />
+            <nav aria-label="站内导航" className="flex items-center gap-1">
+              <Link
+                href="/docs"
+                className={`rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+              >
+                文档
+              </Link>
+              <Link
+                href="/changelog"
+                aria-current="page"
+                className={`rounded-md bg-[var(--docs-bg-active)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
+              >
+                更新日志
+              </Link>
+            </nav>
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
@@ -348,42 +346,44 @@ export function ChangelogClient({
                 </p>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                {latestDesktop.windowsUrl && (
-                  <a
-                    href={latestDesktop.windowsUrl}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2B3AE8] px-4 text-[13.5px] font-medium text-white transition-colors duration-150 hover:bg-[#2330C8] ${focusRing}`}
-                  >
-                    <Download className="h-4 w-4" aria-hidden />
-                    <span>下载 Windows 版</span>
-                  </a>
-                )}
-                <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-[var(--docs-ink-muted)]">
+              <div className="mt-4 space-y-2.5">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {latestDesktop.windowsUrl && (
+                    <a
+                      href={latestDesktop.windowsUrl}
+                      className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#2B3AE8] px-3.5 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#2330C8] ${focusRing}`}
+                    >
+                      <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span>Windows (.exe)</span>
+                    </a>
+                  )}
                   {latestDesktop.macosUrl && (
                     <a
                       href={latestDesktop.macosUrl}
-                      className="transition-colors duration-150 hover:text-[var(--docs-accent)]"
+                      className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`}
                     >
-                      macOS (.dmg)
+                      <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span>macOS (.dmg)</span>
                     </a>
                   )}
+                </div>
+                <div className="flex items-center justify-end gap-3 text-[12.5px] text-[var(--docs-ink-muted)]">
                   {latestDesktop.sha256Url && (
                     <>
-                      <span aria-hidden>·</span>
                       <a
                         href={latestDesktop.sha256Url}
                         className="transition-colors duration-150 hover:text-[var(--docs-accent)]"
                       >
-                        SHA256
+                        SHA256 校验
                       </a>
+                      <span aria-hidden>·</span>
                     </>
                   )}
-                  <span aria-hidden>·</span>
                   <Link
                     href="/docs/quick-start/desktop"
                     className="transition-colors duration-150 hover:text-[var(--docs-accent)]"
                   >
-                    安装教程
+                    桌面端安装教程
                   </Link>
                 </div>
               </div>
@@ -406,7 +406,7 @@ export function ChangelogClient({
                 </p>
               </div>
 
-              <div className="mt-4 space-y-2">
+              <div className="mt-4 space-y-2.5">
                 <CommandStrip command={INSTALL_COMMAND} />
                 <div className="flex items-center justify-end gap-3 text-[12.5px] text-[var(--docs-ink-muted)]">
                   <Link

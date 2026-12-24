@@ -47,7 +47,7 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
     id: "operations",
     title: "运维管理",
     items: [
-      { slug: ["operations", "proxy"], title: "网络代理配置" },
+      { slug: ["operations", "proxy"], title: "国内网络与代理" },
       { slug: ["operations", "saves-backup"], title: "存档与备份" },
       { slug: ["operations", "faq"], title: "故障排查" },
     ],

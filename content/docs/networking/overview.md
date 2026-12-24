@@ -17,7 +17,7 @@ description: 对比局域网直连、虚拟局域网组网、IPv6 端口转发�
 ## 怎么最快做决定？
 
 1. **和朋友在同一个 Wi-Fi 或宿舍网**：直接用 [局域网直连](/docs/networking/lan-firewall)，开房后复制局域网地址即可。
-2. **和外地朋友联机，想完全免费不登录**：优先选 [免费异地组网](/docs/networking/mesh-vpn)。纯小白推荐 **Radmin VPN** 或 **蒲公英**；追求跨平台稳定与低延迟推荐 **Tailscale** 或 **EasyTier**。GamePanel 桌面端会自动识别它们的虚拟网卡 IP，免查命令。
+2. **和外地朋友联机，想完全免费不登录**：优先选 [虚拟局域网组网](/docs/networking/mesh-vpn)。国内玩家推荐可直连下载的 **EasyTier**、**蒲公英** 或 **Radmin VPN**；跨平台环境也支持 **Tailscale** 与 **ZeroTier**。GamePanel 桌面端会自动识别它们的虚拟网卡 IP，免查命令。
 3. **不想让朋友折腾任何组网软件**：优先检查双方是否有 [公网 IPv6](/docs/networking/ipv6-port-forward)；若没有，开启 [官方公网中继](/docs/networking/cloud-relay) 一键生成公网地址。
 
 > [!TIP]

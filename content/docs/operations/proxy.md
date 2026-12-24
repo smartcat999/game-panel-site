@@ -12,7 +12,7 @@ description: 说明 GamePanel 各环节的国内镜像直连策略，以及网�
 | **一键安装脚本与编排** | `gamepanel.site/install.sh` 与 `/releases/` | 支持 | 优先从官网同域拉取，不依赖 GitHub |
 | **桌面端安装包** | `gamepanel.site/downloads/desktop/` | 支持 | 官网同域直链主线，GitHub Releases 仅作海外备用 |
 | **Lite 核心容器镜像** | `registry.cn-hangzhou.aliyuncs.com/gamepanel-lite` | 支持 | 含面板组件及 Postgres / Redis / NATS / SeaweedFS / Prometheus |
-| **33+ 游戏运行环境** | `registry.cn-hangzhou.aliyuncs.com/gamepanel-lite/runtime*` | 支持 | 预构建 Linux / Wine 运行镜像，无需拉取 Docker Hub |
+| **41 款游戏运行环境** | `registry.cn-hangzhou.aliyuncs.com/gamepanel-lite/runtime*` | 支持 | 预构建 Linux / Wine 运行镜像，无需拉取 Docker Hub |
 | **游戏核心与 Mod 上游** | GitHub Releases / Modrinth / PaperMC / Steam 创意工坊 | 视网络而定 | 国内服务器如遇 DNS 污染或下载超时，按下方配置代理即可 |
 
 ## 二、网页端（Lite）配置上游代理

@@ -152,9 +152,18 @@ export function DocsShell({
             </span>
             <Link
               href="/docs"
-              className={`rounded px-0.5 text-[14px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:text-[var(--docs-ink)] ${focusRing}`}
+              className={`rounded px-0.5 text-[14px] font-medium text-[var(--docs-ink)] ${focusRing}`}
             >
               文档
+            </Link>
+            <span className="hidden text-[var(--docs-border)] md:inline" aria-hidden>
+              ·
+            </span>
+            <Link
+              href="/changelog"
+              className={`hidden rounded px-0.5 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:text-[var(--docs-ink)] md:inline ${focusRing}`}
+            >
+              更新日志
             </Link>
           </div>
 
@@ -232,6 +241,12 @@ export function DocsShell({
           <div className="h-full w-[272px] overflow-y-auto border-r border-[var(--docs-border-subtle)] bg-[var(--docs-bg)] px-4 py-6">
             <SidebarNav pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
             <div className="mt-8 space-y-1 border-t border-[var(--docs-border-subtle)] pt-4 text-[13px]">
+              <Link
+                href="/changelog"
+                className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+              >
+                版本与更新日志
+              </Link>
               <Link
                 href="/"
                 className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"

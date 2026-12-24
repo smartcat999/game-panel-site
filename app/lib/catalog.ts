@@ -2,6 +2,7 @@ import { EVENT_CONFIG } from "@/app/tools/dst/events/finders-feast-2026/data";
 
 export const SITE_LINKS = {
   docs: "/docs",
+  changelog: "/changelog",
   github: "https://github.com/smartcat999/game-panel-lite",
   gameGuides: "https://github.com/smartcat999/game-panel-lite#支持的游戏",
   deployDocs: "https://github.com/smartcat999/game-panel-lite/blob/main/docs/deployment-and-https.md",

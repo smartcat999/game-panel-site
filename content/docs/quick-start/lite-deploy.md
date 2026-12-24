@@ -10,7 +10,7 @@ GamePanel Lite 是面向云服务器、NAS 与独立 Linux 主机的开源自托
 GamePanel Lite 部署链路已默认针对国内网络优化，**全程无需访问 GitHub 或配置 Docker Hub 镜像加速**：
 
 - **脚本与编排**：优先从 `https://gamepanel.site/releases/` 官网同域拉取。
-- **全部容器镜像**：核心面板组件、基础中间件（Postgres / Redis / NATS / SeaweedFS / Prometheus）及 33+ 游戏运行环境镜像默认托管于**阿里云杭州容器镜像服务**（`registry.cn-hangzhou.aliyuncs.com/gamepanel-lite`）。
+- **全部容器镜像**：核心面板组件、基础中间件（Postgres / Redis / NATS / SeaweedFS / Prometheus）及 41 款游戏运行环境镜像默认托管于**阿里云杭州容器镜像服务**（`registry.cn-hangzhou.aliyuncs.com/gamepanel-lite`）。
 
 | 资源 | 入口 | 说明 |
 |---|---|---|

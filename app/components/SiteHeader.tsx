@@ -32,6 +32,12 @@ export default function SiteHeader() {
           >
             文档
           </Link>
+          <Link
+            href={SITE_LINKS.changelog}
+            className={`hidden h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-medium text-[#374151] transition-colors duration-150 hover:bg-[#14161F]/[0.06] hover:text-[#14161F] sm:inline-flex ${focusRing}`}
+          >
+            更新日志
+          </Link>
           <a
             href={SITE_LINKS.github}
             target="_blank"

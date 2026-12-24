@@ -182,6 +182,27 @@ export function MarkdownRenderer({ blocks }: { blocks: MarkdownBlock[] }) {
               </ul>
             );
 
+          case "image":
+            return (
+              <figure
+                key={idx}
+                className="my-6 overflow-hidden rounded-xl border border-[#E3E6F2] bg-[#FAFBFD]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={block.src}
+                  alt={block.alt}
+                  loading="lazy"
+                  className="block h-auto w-full"
+                />
+                {block.caption && (
+                  <figcaption className="border-t border-[#EEF0F7] px-4 py-2 text-center text-[12.5px] text-[#6B7280]">
+                    {block.caption}
+                  </figcaption>
+                )}
+              </figure>
+            );
+
           case "callout": {
             const isWarn = block.tone === "warning";
             const Icon = isWarn ? AlertTriangle : block.tone === "tip" ? Lightbulb : Info;

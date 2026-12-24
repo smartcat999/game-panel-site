@@ -10,6 +10,7 @@ export type MarkdownBlock =
   | { type: "code"; lang: string; code: string }
   | { type: "list"; ordered: boolean; items: Array<{ title?: string; body: string }> }
   | { type: "table"; headers: string[]; rows: string[][] }
+  | { type: "image"; alt: string; src: string; caption?: string }
   | { type: "callout"; tone: "tip" | "note" | "warning"; title: string; body: string }
   | { type: "hr" };
 
@@ -134,6 +135,19 @@ export function parseMarkdown(source: string): ParsedMarkdown {
       continue;
     }
 
+    // Standalone image: ![alt](/path) or ![alt](/path "caption")
+    const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]+)")?\)$/);
+    if (imageMatch) {
+      blocks.push({
+        type: "image",
+        alt: imageMatch[1].trim(),
+        src: imageMatch[2].trim(),
+        caption: imageMatch[3]?.trim() || imageMatch[1].trim() || undefined,
+      });
+      i++;
+      continue;
+    }
+
     // Callout / blockquote
     if (trimmed.startsWith(">")) {
       const quoteLines: string[] = [];
@@ -215,6 +229,7 @@ export function parseMarkdown(source: string): ParsedMarkdown {
       !lines[i].trim().startsWith("#") &&
       !lines[i].trim().startsWith("```") &&
       !lines[i].trim().startsWith(">") &&
+      !lines[i].trim().startsWith("![") &&
       !/^\d+\.\s+/.test(lines[i].trim()) &&
       !/^[-*]\s+/.test(lines[i].trim()) &&
       !(lines[i].trim().includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))

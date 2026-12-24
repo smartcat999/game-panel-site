@@ -5,11 +5,17 @@ description: Klei 服务器令牌获取、地上地下双世界（Master / Caves
 
 GamePanel 内置饥荒联机版（DST）完整双世界管理，支持一键同步 Steam 创意工坊模组、可视化修改四季与资源刷新规则，并自动处理地上与洞穴端口映射。
 
+## 常用官方入口
+
+- **获取服务器令牌**：[Klei 官方服务器管理页面](https://accounts.klei.com/account/game/servers?game=DontStarveTogether)
+- **浏览模组编号**：[Steam 饥荒联机版创意工坊](https://steamcommunity.com/app/322330/workshop/)
+- **玩家社区工具**：[GamePanel 饥荒限时活动与寻宝地图](/events)
+
 ## 准备 Klei 集群令牌（Cluster Token）
 
 饥荒专用服务器启动前必须填写有效的 Klei 令牌（否则服务端会拒绝启动）：
 
-1. **打开 Klei 账号页面**：登录 `accounts.klei.com`，进入「游戏 → 饥荒联机版 → 服务器」页面。
+1. **打开 Klei 账号页面**：登录 [Klei 官方服务器管理页面](https://accounts.klei.com/account/game/servers?game=DontStarveTogether)。
 2. **添加新服务器**：在页面底部输入任意备注名并点击「添加新服务器」，复制生成的 `pds-g^KU_...` 令牌字符串。
 3. **填入 GamePanel**：创建饥荒服务器或在「设置 → 游戏参数」中粘贴令牌并保存重启。
 

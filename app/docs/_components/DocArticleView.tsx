@@ -11,18 +11,18 @@ export function DocArticleView({ doc }: { doc: LoadedDoc }) {
   return (
     <div className="flex items-start justify-center gap-10 px-5 py-8 sm:px-10 lg:py-10">
       <article className="min-w-0 w-full max-w-[720px]">
-        <div className="mb-3 flex items-center gap-1.5 text-[13px] font-medium text-[#6B7280]">
+        <div className="mb-3 flex items-center gap-1.5 text-[13px] font-medium text-[var(--docs-ink-subtle)]">
           <span>{doc.groupTitle}</span>
           <span aria-hidden>/</span>
-          <span className="text-[#3D4258]">{doc.title}</span>
+          <span className="text-[var(--docs-ink-body)]">{doc.title}</span>
         </div>
 
-        <h1 className="text-[28px] font-bold leading-[1.2] tracking-[-0.025em] text-[#14161F] sm:text-[32px] [text-wrap:balance]">
+        <h1 className="text-[28px] font-bold leading-[1.2] tracking-[-0.025em] text-[var(--docs-ink)] sm:text-[32px] [text-wrap:balance]">
           {doc.title}
         </h1>
 
         {doc.description && (
-          <p className="mt-3 max-w-[65ch] text-[15.5px] leading-[1.7] text-[#5B6075] [text-wrap:pretty]">
+          <p className="mt-3 max-w-[65ch] text-[15.5px] leading-[1.7] text-[var(--docs-ink-muted)] [text-wrap:pretty]">
             {doc.description}
           </p>
         )}
@@ -34,18 +34,18 @@ export function DocArticleView({ doc }: { doc: LoadedDoc }) {
         {(prev || next) && (
           <nav
             aria-label="上下篇文档"
-            className="mt-12 grid grid-cols-1 gap-3 border-t border-[#EEF0F7] pt-6 sm:grid-cols-2"
+            className="mt-12 grid grid-cols-1 gap-3 border-t border-[var(--docs-border-subtle)] pt-6 sm:grid-cols-2"
           >
             {prev ? (
               <Link
                 href={prev.href}
-                className="group flex flex-col rounded-xl border border-[#E3E6F2] px-4 py-3.5 transition-colors hover:border-[#B8C0E6] hover:bg-[#FAFBFD]"
+                className="group flex flex-col rounded-xl border border-[var(--docs-border)] px-4 py-3.5 transition-colors duration-150 hover:border-[var(--docs-border-strong)] hover:bg-[var(--docs-bg-subtle)]"
               >
-                <span className="inline-flex items-center gap-1 text-xs text-[#6B7280]">
+                <span className="inline-flex items-center gap-1 text-xs text-[var(--docs-ink-subtle)]">
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
                   <span>上一篇</span>
                 </span>
-                <span className="mt-1 text-[14px] font-semibold text-[#14161F] group-hover:text-[#2B3AE8]">
+                <span className="mt-1 text-[14px] font-semibold text-[var(--docs-ink)] group-hover:text-[var(--docs-accent)]">
                   {prev.title}
                 </span>
               </Link>
@@ -56,13 +56,13 @@ export function DocArticleView({ doc }: { doc: LoadedDoc }) {
             {next && (
               <Link
                 href={next.href}
-                className="group flex flex-col items-end rounded-xl border border-[#E3E6F2] px-4 py-3.5 text-right transition-colors hover:border-[#B8C0E6] hover:bg-[#FAFBFD]"
+                className="group flex flex-col items-end rounded-xl border border-[var(--docs-border)] px-4 py-3.5 text-right transition-colors duration-150 hover:border-[var(--docs-border-strong)] hover:bg-[var(--docs-bg-subtle)]"
               >
-                <span className="inline-flex items-center gap-1 text-xs text-[#6B7280]">
+                <span className="inline-flex items-center gap-1 text-xs text-[var(--docs-ink-subtle)]">
                   <span>下一篇</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </span>
-                <span className="mt-1 text-[14px] font-semibold text-[#14161F] group-hover:text-[#2B3AE8]">
+                <span className="mt-1 text-[14px] font-semibold text-[var(--docs-ink)] group-hover:text-[var(--docs-accent)]">
                   {next.title}
                 </span>
               </Link>

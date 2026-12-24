@@ -1,0 +1,136 @@
+/* Scoped Light / Dark theme tokens for /docs (does not affect main landing or /tools) */
+
+.docs-root {
+  color-scheme: light;
+  --docs-bg: #ffffff;
+  --docs-bg-header: rgba(255, 255, 255, 0.92);
+  --docs-bg-subtle: #f5f7fd;
+  --docs-bg-hover: #f3f5fc;
+  --docs-bg-active: #eef1ff;
+  --docs-bg-code-inline: #f1f3fa;
+  --docs-bg-code-block: #14161f;
+  --docs-bg-modal: #ffffff;
+  --docs-bg-modal-footer: #fafbfd;
+  --docs-bg-kbd: #ffffff;
+  --docs-bg-table-hover: #fafbfd;
+  --docs-bg-figure: #fafbfd;
+
+  --docs-border: #e3e6f2;
+  --docs-border-subtle: #eef0f7;
+  --docs-border-strong: #b8c0e6;
+  --docs-border-code: #232738;
+
+  --docs-ink: #14161f;
+  --docs-ink-body: #3d4258;
+  --docs-ink-muted: #5b6075;
+  --docs-ink-subtle: #6b7280;
+  --docs-ink-code: #1d2440;
+
+  --docs-accent: #2b3ae8;
+  --docs-accent-soft: rgba(43, 58, 232, 0.3);
+  --docs-accent-bullet: rgba(43, 58, 232, 0.6);
+
+  --docs-callout-info-bg: #f5f7fd;
+  --docs-callout-info-border: #dce3ff;
+  --docs-callout-info-ink: #283152;
+  --docs-callout-warn-bg: #fffbeb;
+  --docs-callout-warn-border: #fde6b6;
+  --docs-callout-warn-ink: #78350f;
+  --docs-callout-warn-icon: #d97706;
+
+  --docs-cta-bg: #ffffff;
+  --docs-cta-border: #d6dbee;
+  --docs-cta-ink: #14161f;
+  --docs-cta-hover-bg: #2b3ae8;
+  --docs-cta-hover-border: #2b3ae8;
+
+  --docs-backdrop: rgba(20, 22, 31, 0.38);
+  --docs-ring-offset: #ffffff;
+}
+
+html[data-docs-theme="dark"] .docs-root {
+  color-scheme: dark;
+  --docs-bg: #0c0f1a;
+  --docs-bg-header: rgba(12, 15, 26, 0.88);
+  --docs-bg-subtle: #131826;
+  --docs-bg-hover: #192034;
+  --docs-bg-active: rgba(123, 141, 255, 0.14);
+  --docs-bg-code-inline: #1a2136;
+  --docs-bg-code-block: #111624;
+  --docs-bg-modal: #121726;
+  --docs-bg-modal-footer: #0e1320;
+  --docs-bg-kbd: #182034;
+  --docs-bg-table-hover: rgba(255, 255, 255, 0.025);
+  --docs-bg-figure: #121726;
+
+  --docs-border: rgba(255, 255, 255, 0.1);
+  --docs-border-subtle: rgba(255, 255, 255, 0.07);
+  --docs-border-strong: rgba(123, 141, 255, 0.45);
+  --docs-border-code: rgba(255, 255, 255, 0.1);
+
+  --docs-ink: #e8ecf8;
+  --docs-ink-body: #bcc5dc;
+  --docs-ink-muted: #929eb8;
+  --docs-ink-subtle: #7c88a4;
+  --docs-ink-code: #dce3ff;
+
+  --docs-accent: #7b8dff;
+  --docs-accent-soft: rgba(123, 141, 255, 0.36);
+  --docs-accent-bullet: rgba(123, 141, 255, 0.72);
+
+  --docs-callout-info-bg: rgba(123, 141, 255, 0.1);
+  --docs-callout-info-border: rgba(123, 141, 255, 0.24);
+  --docs-callout-info-ink: #d4dcf7;
+  --docs-callout-warn-bg: rgba(245, 158, 11, 0.1);
+  --docs-callout-warn-border: rgba(245, 158, 11, 0.28);
+  --docs-callout-warn-ink: #fcd690;
+  --docs-callout-warn-icon: #fbbf24;
+
+  --docs-cta-bg: #151b2c;
+  --docs-cta-border: rgba(255, 255, 255, 0.14);
+  --docs-cta-ink: #e8ecf8;
+  --docs-cta-hover-bg: #5b6eff;
+  --docs-cta-hover-border: #5b6eff;
+
+  --docs-backdrop: rgba(3, 5, 12, 0.68);
+  --docs-ring-offset: #0c0f1a;
+}
+
+/* Keep overscroll background seamless while browsing /docs */
+html[data-docs-theme="light"],
+html[data-docs-theme="light"] body {
+  background-color: #ffffff;
+}
+html[data-docs-theme="dark"],
+html[data-docs-theme="dark"] body {
+  background-color: #0c0f1a;
+}
+
+/* Zero-hydration-mismatch theme icon visibility */
+.docs-theme-icon-sun {
+  display: none;
+}
+.docs-theme-icon-moon {
+  display: block;
+}
+html[data-docs-theme="dark"] .docs-theme-icon-sun {
+  display: block;
+}
+html[data-docs-theme="dark"] .docs-theme-icon-moon {
+  display: none;
+}
+
+/* Soften bright screenshots in dark mode for comfortable night reading */
+html[data-docs-theme="dark"] .docs-figure-img {
+  filter: brightness(0.93) contrast(1.02);
+  transition: filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-docs-theme="dark"] .docs-figure-img:hover {
+  filter: brightness(1) contrast(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-docs-theme="dark"] .docs-figure-img {
+    transition: none;
+  }
+}

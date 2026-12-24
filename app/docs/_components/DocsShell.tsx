@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import LogoMark from "@/app/components/LogoMark";
 import { SITE_LINKS } from "@/app/lib/catalog";
@@ -10,8 +10,18 @@ import type { SearchDocEntry } from "../_lib/docs";
 import { DOC_NAV_GROUPS, docHref } from "../_lib/nav";
 import { DocsSearchModal } from "./DocsSearchModal";
 
+const THEME_STORAGE_KEY = "gp-docs-theme";
+
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B3AE8] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--docs-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--docs-ring-offset)]";
+
+function GitHubIcon({ className = "h-[17px] w-[17px]" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+    </svg>
+  );
+}
 
 function SidebarNav({
   pathname,
@@ -24,7 +34,7 @@ function SidebarNav({
     <nav aria-label="文档目录" className="space-y-6">
       {DOC_NAV_GROUPS.map((group) => (
         <div key={group.id}>
-          <div className="mb-2 px-2.5 text-[12px] font-semibold text-[#6B7280]">
+          <div className="mb-2 px-2.5 text-[12px] font-semibold text-[var(--docs-ink-subtle)]">
             {group.title}
           </div>
           <ul className="space-y-0.5">
@@ -37,16 +47,16 @@ function SidebarNav({
                     href={href}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13.5px] leading-[1.45] transition-colors ${focusRing} ${
+                    className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13.5px] leading-[1.45] transition-colors duration-150 ${focusRing} ${
                       active
-                        ? "bg-[#EEF1FF] font-semibold text-[#2B3AE8]"
-                        : "font-medium text-[#3D4258] hover:bg-[#F5F7FD] hover:text-[#14161F]"
+                        ? "bg-[var(--docs-bg-active)] font-semibold text-[var(--docs-accent)]"
+                        : "font-medium text-[var(--docs-ink-body)] hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
                     }`}
                   >
                     {active && (
                       <span
                         aria-hidden
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2B3AE8]"
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--docs-accent)]"
                       />
                     )}
                     <span className="truncate">{item.title}</span>
@@ -73,6 +83,23 @@ export function DocsShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
+    const applyInitialTheme = () => {
+      try {
+        const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+        document.documentElement.setAttribute("data-docs-theme", theme);
+      } catch {
+        /* ignore storage restrictions */
+      }
+    };
+    applyInitialTheme();
+    return () => {
+      document.documentElement.removeAttribute("data-docs-theme");
+    };
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -87,33 +114,45 @@ export function DocsShell({
     setDrawerOpen(false);
   }, [pathname]);
 
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-docs-theme");
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-docs-theme", next);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      /* ignore storage restrictions */
+    }
+  }
+
   return (
-    <div className="min-h-[100dvh] bg-white text-[#14161F]">
-      {/* Sticky 56px Option A Header */}
-      <header className="sticky top-0 z-40 h-14 border-b border-[#E3E6F2] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
+    <div className="docs-root min-h-[100dvh] bg-[var(--docs-bg)] text-[var(--docs-ink)] transition-colors duration-200">
+      {/* Sticky 56px Direction 1 Header */}
+      <header className="sticky top-0 z-40 h-14 border-b border-[var(--docs-border)] bg-[var(--docs-bg-header)] backdrop-blur-md transition-colors duration-200">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setDrawerOpen((v) => !v)}
               aria-label="打开文档目录"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#3D4258] hover:bg-[#F5F7FD] lg:hidden ${focusRing}`}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-body)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] lg:hidden ${focusRing}`}
             >
               {drawerOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
             </button>
             <Link
-              href="/docs"
-              className={`inline-flex items-center gap-2 rounded-lg text-[15px] font-semibold tracking-tight text-[#14161F] ${focusRing}`}
+              href="/"
+              title="返回 GamePanel 官网首页"
+              className={`inline-flex items-center gap-2 rounded-lg text-[15px] font-semibold tracking-tight text-[var(--docs-ink)] transition-opacity duration-150 hover:opacity-85 ${focusRing}`}
             >
               <LogoMark />
               <span>GamePanel</span>
             </Link>
-            <span className="text-[#CBD2E6]" aria-hidden>
+            <span className="text-[var(--docs-border-strong)]" aria-hidden>
               /
             </span>
             <Link
               href="/docs"
-              className="text-[14px] font-medium text-[#5B6075] transition-colors hover:text-[#14161F]"
+              className={`rounded px-0.5 text-[14px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:text-[var(--docs-ink)] ${focusRing}`}
             >
               文档
             </Link>
@@ -122,45 +161,59 @@ export function DocsShell({
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className={`hidden h-9 w-full max-w-[380px] items-center justify-between gap-2 rounded-lg border border-[#E3E6F2] bg-[#F5F7FD] px-3 text-[13px] text-[#5B6075] transition-colors hover:border-[#B8C0E6] hover:bg-white sm:flex ${focusRing}`}
+            className={`hidden h-9 w-full max-w-[380px] items-center justify-between gap-2 rounded-lg border border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] px-3 text-[13px] text-[var(--docs-ink-muted)] transition-colors duration-150 hover:border-[var(--docs-border-strong)] hover:text-[var(--docs-ink)] sm:flex ${focusRing}`}
           >
             <span className="inline-flex min-w-0 items-center gap-2 truncate">
-              <Search className="h-3.5 w-3.5 shrink-0 text-[#6B7280]" aria-hidden />
+              <Search className="h-3.5 w-3.5 shrink-0 text-[var(--docs-ink-subtle)]" aria-hidden />
               <span className="truncate">搜索文档、游戏攻略或联机问题...</span>
             </span>
-            <kbd className="shrink-0 rounded border border-[#DDE2F0] bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#6B7280]">
+            <kbd className="shrink-0 rounded border border-[var(--docs-border)] bg-[var(--docs-bg-kbd)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--docs-ink-subtle)]">
               ⌘K
             </kbd>
           </button>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="搜索文档"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5B6075] hover:bg-[#F5F7FD] sm:hidden ${focusRing}`}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] sm:hidden ${focusRing}`}
             >
               <Search className="h-4 w-4" />
             </button>
-            <Link
-              href="/"
-              className={`hidden text-[13.5px] font-medium text-[#5B6075] transition-colors hover:text-[#14161F] md:inline ${focusRing} rounded`}
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="切换浅色或深色主题"
+              title="切换浅色 / 深色主题"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
             >
-              返回官网
-            </Link>
+              <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
+              <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
+            </button>
+
             <a
               href={SITE_LINKS.github}
               target="_blank"
               rel="noopener noreferrer"
-              className={`hidden text-[13.5px] font-medium text-[#5B6075] transition-colors hover:text-[#14161F] sm:inline ${focusRing} rounded`}
+              aria-label="GitHub 开源仓库"
+              title="GitHub 开源仓库"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
             >
-              GitHub
+              <GitHubIcon />
             </a>
+
+            <span
+              aria-hidden
+              className="mx-1 hidden h-4 w-px bg-[var(--docs-border)] sm:block"
+            />
+
             <a
               href={SITE_LINKS.demo}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex h-8 items-center rounded-lg bg-[#14161F] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-[#2B3AE8] ${focusRing}`}
+              className={`inline-flex h-8 items-center rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`}
             >
               在线演示
             </a>
@@ -171,17 +224,28 @@ export function DocsShell({
       {/* Mobile Drawer */}
       {drawerOpen && (
         <div
-          className="fixed inset-0 top-14 z-30 bg-[#14161F]/30 lg:hidden"
+          className="fixed inset-0 top-14 z-30 bg-[var(--docs-backdrop)] lg:hidden"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setDrawerOpen(false);
           }}
         >
-          <div className="h-full w-[272px] overflow-y-auto border-r border-[#EEF0F7] bg-white px-4 py-6">
+          <div className="h-full w-[272px] overflow-y-auto border-r border-[var(--docs-border-subtle)] bg-[var(--docs-bg)] px-4 py-6">
             <SidebarNav pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
-            <div className="mt-8 border-t border-[#EEF0F7] pt-4 text-[13px]">
-              <Link href="/" className="block py-1.5 text-[#5B6075] hover:text-[#14161F]">
+            <div className="mt-8 space-y-1 border-t border-[var(--docs-border-subtle)] pt-4 text-[13px]">
+              <Link
+                href="/"
+                className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+              >
                 返回官网首页
               </Link>
+              <a
+                href={SITE_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+              >
+                GitHub 开源仓库
+              </a>
             </div>
           </div>
         </div>
@@ -189,7 +253,7 @@ export function DocsShell({
 
       {/* Three-column body */}
       <div className="mx-auto flex max-w-[1440px] items-start">
-        <aside className="sticky top-14 hidden h-[calc(100dvh-56px)] w-[248px] shrink-0 overflow-y-auto border-r border-[#EEF0F7] px-4 py-7 lg:block">
+        <aside className="sticky top-14 hidden h-[calc(100dvh-56px)] w-[248px] shrink-0 overflow-y-auto border-r border-[var(--docs-border-subtle)] px-4 py-7 lg:block">
           <SidebarNav pathname={pathname} />
         </aside>
 

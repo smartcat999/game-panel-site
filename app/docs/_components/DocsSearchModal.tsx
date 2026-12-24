@@ -78,27 +78,27 @@ export function DocsSearchModal({
       role="dialog"
       aria-modal="true"
       aria-label="搜索文档"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#14161F]/40 px-4 pt-[12vh] backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[var(--docs-backdrop)] px-4 pt-[12vh] backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[560px] overflow-hidden rounded-2xl border border-[#E3E6F2] bg-white shadow-[0_24px_64px_rgba(20,22,31,0.18)]">
-        <div className="flex items-center gap-3 border-b border-[#EEF0F7] px-4 py-3.5">
-          <Search className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden />
+      <div className="w-full max-w-[560px] overflow-hidden rounded-2xl border border-[var(--docs-border)] bg-[var(--docs-bg-modal)] shadow-[0_24px_64px_rgba(4,8,20,0.32)]">
+        <div className="flex items-center gap-3 border-b border-[var(--docs-border-subtle)] px-4 py-3.5">
+          <Search className="h-4 w-4 shrink-0 text-[var(--docs-ink-subtle)]" aria-hidden />
           <input
             ref={inputRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索文档、联机方式、游戏攻略或报错..."
-            className="min-w-0 flex-1 bg-transparent text-[14px] text-[#14161F] placeholder:text-[#6B7280] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[14px] text-[var(--docs-ink)] placeholder:text-[var(--docs-ink-subtle)] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="关闭搜索"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#6B7280] hover:bg-[#F5F7FD] hover:text-[#14161F]"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--docs-ink-subtle)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>
@@ -106,7 +106,7 @@ export function DocsSearchModal({
 
         <div className="max-h-[380px] overflow-y-auto p-2">
           {results.length === 0 ? (
-            <div className="px-4 py-10 text-center text-sm text-[#6B7280]">
+            <div className="px-4 py-10 text-center text-sm text-[var(--docs-ink-subtle)]">
               没有找到与「{query}」匹配的文档
             </div>
           ) : (
@@ -122,14 +122,14 @@ export function DocsSearchModal({
                         router.push(doc.href);
                         onClose();
                       }}
-                      className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
-                        active ? "bg-[#EEF1FF]" : "hover:bg-[#F5F7FD]"
+                      className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-150 ${
+                        active ? "bg-[var(--docs-bg-active)]" : "hover:bg-[var(--docs-bg-hover)]"
                       }`}
                     >
                       <div className="flex min-w-0 items-start gap-2.5">
                         <FileText
                           className={`mt-0.5 h-4 w-4 shrink-0 ${
-                            active ? "text-[#2B3AE8]" : "text-[#8A90A6]"
+                            active ? "text-[var(--docs-accent)]" : "text-[var(--docs-ink-subtle)]"
                           }`}
                           aria-hidden
                         />
@@ -137,17 +137,17 @@ export function DocsSearchModal({
                           <div className="flex items-center gap-2">
                             <span
                               className={`truncate text-[13.5px] font-medium ${
-                                active ? "text-[#2B3AE8]" : "text-[#14161F]"
+                                active ? "text-[var(--docs-accent)]" : "text-[var(--docs-ink)]"
                               }`}
                             >
                               {doc.title}
                             </span>
-                            <span className="shrink-0 text-[11.5px] text-[#8A90A6]">
+                            <span className="shrink-0 text-[11.5px] text-[var(--docs-ink-subtle)]">
                               {doc.groupTitle}
                             </span>
                           </div>
                           {doc.description && (
-                            <p className="mt-0.5 truncate text-xs text-[#5B6075]">
+                            <p className="mt-0.5 truncate text-xs text-[var(--docs-ink-muted)]">
                               {doc.description}
                             </p>
                           )}
@@ -155,7 +155,7 @@ export function DocsSearchModal({
                       </div>
                       <ArrowRight
                         className={`h-3.5 w-3.5 shrink-0 ${
-                          active ? "text-[#2B3AE8]" : "text-transparent"
+                          active ? "text-[var(--docs-accent)]" : "text-transparent"
                         }`}
                         aria-hidden
                       />
@@ -167,7 +167,7 @@ export function DocsSearchModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#EEF0F7] bg-[#FAFBFD] px-4 py-2 text-[11.5px] text-[#6B7280]">
+        <div className="flex items-center justify-between border-t border-[var(--docs-border-subtle)] bg-[var(--docs-bg-modal-footer)] px-4 py-2 text-[11.5px] text-[var(--docs-ink-subtle)]">
           <span>↑↓ 选择 · Enter 打开</span>
           <span>Esc 关闭</span>
         </div>

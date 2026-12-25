@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { getSiteConfig } from "@/app/lib/config";
 
 export const runtime = "nodejs";
 
@@ -18,8 +19,6 @@ const CATEGORY_MAP: Record<FeedbackCategory, CategoryMeta> = {
   doc: { label: "文档问题", template: "turquoise", ghLabel: "documentation" },
 };
 
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQUESTS = 5;
 const rateBuckets = new Map<string, number[]>();
 
 function getClientIP(request: Request): string {
@@ -31,17 +30,18 @@ function getClientIP(request: Request): string {
   return request.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
-function checkRateLimit(ip: string): boolean {
+function checkRateLimit(ip: string, maxRequests: number, windowSeconds: number): boolean {
+  const windowMs = windowSeconds * 1000;
   const now = Date.now();
   if (rateBuckets.size > 1000) {
     for (const [key, times] of rateBuckets.entries()) {
-      const fresh = times.filter((t) => now - t < RATE_WINDOW_MS);
+      const fresh = times.filter((t) => now - t < windowMs);
       if (fresh.length === 0) rateBuckets.delete(key);
       else rateBuckets.set(key, fresh);
     }
   }
-  const history = (rateBuckets.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  if (history.length >= RATE_MAX_REQUESTS) {
+  const history = (rateBuckets.get(ip) ?? []).filter((t) => now - t < windowMs);
+  if (history.length >= maxRequests) {
     rateBuckets.set(ip, history);
     return false;
   }
@@ -60,16 +60,16 @@ function makeTicketId(): string {
 }
 
 async function createGitHubIssue(params: {
+  token: string;
+  repo: string;
   ticketId: string;
   meta: CategoryMeta;
   content: string;
   contact: string;
   pageUrl: string;
 }): Promise<{ number: number; url: string } | null> {
-  const token = process.env.GITHUB_FEEDBACK_TOKEN?.trim();
-  if (!token) return null;
+  if (!params.token) return null;
 
-  const repo = process.env.GITHUB_FEEDBACK_REPO?.trim() || "smartcat999/game-panel-lite";
   const firstLine = params.content.split(/\r?\n/)[0]?.trim() || params.content;
   const titleSummary = firstLine.length > 52 ? `${firstLine.slice(0, 52)}...` : firstLine;
   const bodyLines = [
@@ -85,10 +85,10 @@ async function createGitHubIssue(params: {
   ];
 
   try {
-    const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+    const res = await fetch(`https://api.github.com/repos/${params.repo}/issues`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${params.token}`,
         Accept: "application/vnd.github+json",
         "Content-Type": "application/json",
         "User-Agent": "gamepanel-site-feedback",
@@ -116,6 +116,8 @@ async function createGitHubIssue(params: {
 }
 
 async function sendFeishuCard(params: {
+  webhookUrl: string;
+  secret: string;
   ticketId: string;
   meta: CategoryMeta;
   content: string;
@@ -123,14 +125,12 @@ async function sendFeishuCard(params: {
   pageUrl: string;
   issue: { number: number; url: string } | null;
 }): Promise<boolean> {
-  const webhookUrl = process.env.FEISHU_FEEDBACK_WEBHOOK_URL?.trim();
-  if (!webhookUrl) return false;
+  if (!params.webhookUrl) return false;
 
-  const secret = process.env.FEISHU_FEEDBACK_SECRET?.trim();
   const timestamp = String(Math.floor(Date.now() / 1000));
   const signPayload: Record<string, string> = {};
-  if (secret) {
-    const stringToSign = `${timestamp}\n${secret}`;
+  if (params.secret) {
+    const stringToSign = `${timestamp}\n${params.secret}`;
     signPayload.timestamp = timestamp;
     signPayload.sign = crypto.createHmac("sha256", stringToSign).digest("base64");
   }
@@ -197,7 +197,7 @@ async function sendFeishuCard(params: {
   });
 
   try {
-    const res = await fetch(webhookUrl, {
+    const res = await fetch(params.webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -223,7 +223,9 @@ async function sendFeishuCard(params: {
       return false;
     }
     const json = (await res.json().catch(() => ({}))) as { code?: number; StatusCode?: number };
-    const ok = (json.code === undefined || json.code === 0) && (json.StatusCode === undefined || json.StatusCode === 0);
+    const ok =
+      (json.code === undefined || json.code === 0) &&
+      (json.StatusCode === undefined || json.StatusCode === 0);
     if (!ok) {
       console.error("[feedback] feishu webhook rejected:", json);
     }
@@ -235,8 +237,13 @@ async function sendFeishuCard(params: {
 }
 
 export async function POST(request: Request) {
+  const { feedback } = getSiteConfig();
+  if (!feedback.enabled) {
+    return NextResponse.json({ ok: false, error: "反馈通道已临时关闭。" }, { status: 503 });
+  }
+
   const ip = getClientIP(request);
-  if (!checkRateLimit(ip)) {
+  if (!checkRateLimit(ip, feedback.rateLimit.maxRequests, feedback.rateLimit.windowSeconds)) {
     return NextResponse.json(
       { ok: false, error: "提交太频繁了，请稍等几分钟后再试。" },
       { status: 429 }
@@ -283,8 +290,25 @@ export async function POST(request: Request) {
   const pageUrl = sanitizeLine(body.pageUrl, 240);
   const ticketId = makeTicketId();
 
-  const issue = await createGitHubIssue({ ticketId, meta, content, contact, pageUrl });
-  const feishuSent = await sendFeishuCard({ ticketId, meta, content, contact, pageUrl, issue });
+  const issue = await createGitHubIssue({
+    token: feedback.github.token,
+    repo: feedback.github.repo,
+    ticketId,
+    meta,
+    content,
+    contact,
+    pageUrl,
+  });
+  const feishuSent = await sendFeishuCard({
+    webhookUrl: feedback.feishu.webhookUrl,
+    secret: feedback.feishu.secret,
+    ticketId,
+    meta,
+    content,
+    contact,
+    pageUrl,
+    issue,
+  });
 
   console.info(
     JSON.stringify({

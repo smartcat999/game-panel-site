@@ -16,6 +16,22 @@
 2. 在 `app/tools/<game>/...` 添加对应独立路由与静态素材；
 3. 首页公告胶囊、顶栏蓝点、`/events` 进行中焦点区与游戏筛选会自动联动更新。
 
+## 配置文件与部署（统一 YAML + `GP_*` 覆盖规范）
+
+与 GamePanel 平台服务保持一致，优先通过单个 YAML 配置文件管理站点运行参数，同时支持 `${ENV_VAR:-default}` 占位符与 `GP_*` 环境变量覆盖，修改挂载的 YAML 后自动热加载，无需重启容器：
+
+1. 参考 [config.example.yaml](./config.example.yaml) 在宿主机准备 `/etc/gamepanel/site.yaml`（本地开发可直接复制为 `./config.yaml`，已加入 `.gitignore`）。
+2. 容器启动挂载即可（无需堆叠一长串 `-e`）：
+
+```bash
+docker run -d --name gamepanel-site --restart unless-stopped \
+  -p 3000:3000 \
+  -v /etc/gamepanel/site.yaml:/etc/gamepanel/site.yaml:ro \
+  registry.cn-hangzhou.aliyuncs.com/gamepanel-lite/gamepanel-site:latest
+```
+
+也可通过 `GP_CONFIG` 指定自定义路径，或用 `GP_FEEDBACK_FEISHU_WEBHOOK_URL` / `GP_FEEDBACK_FEISHU_SECRET` / `GP_FEEDBACK_GITHUB_TOKEN` 等 `GP_*` 环境变量单独覆盖。
+
 ## 本地开发与校验
 
 ```bash

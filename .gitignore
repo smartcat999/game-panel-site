@@ -5,3 +5,5 @@ out
 *.log
 next-env.d.ts
 *.tsbuildinfo
+config.yaml
+site.yaml

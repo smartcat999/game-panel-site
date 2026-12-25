@@ -1,0 +1,33 @@
+# ==============================================================================
+# GamePanel Site — Unified Configuration Example
+# ==============================================================================
+# Discovery order:
+#   1. $GP_CONFIG (explicit file path)
+#   2. ./config.yaml (working directory)
+#   3. /etc/gamepanel/site.yaml (recommended container volume mount)
+#
+# All values support ${ENV_VAR:-default} placeholder expansion and direct GP_*
+# environment variable overrides. Changes to the mounted YAML file hot-reload
+# automatically without restarting the container.
+
+feedback:
+  # Enable or disable POST /api/feedback (env: GP_FEEDBACK_ENABLED)
+  enabled: true
+
+  rateLimit:
+    # Maximum submissions per client IP within the sliding window (env: GP_FEEDBACK_RATE_LIMIT_MAX)
+    maxRequests: 5
+    # Sliding window duration in seconds (env: GP_FEEDBACK_RATE_LIMIT_WINDOW_SECONDS)
+    windowSeconds: 600
+
+  feishu:
+    # Feishu custom bot webhook URL (env: GP_FEEDBACK_FEISHU_WEBHOOK_URL)
+    webhookUrl: ${GP_FEEDBACK_FEISHU_WEBHOOK_URL:-}
+    # Optional Feishu bot HMAC-SHA256 signing secret (env: GP_FEEDBACK_FEISHU_SECRET)
+    secret: ${GP_FEEDBACK_FEISHU_SECRET:-}
+
+  github:
+    # Optional GitHub PAT (issues:write) to auto-archive feedback as GitHub Issues (env: GP_FEEDBACK_GITHUB_TOKEN)
+    token: ${GP_FEEDBACK_GITHUB_TOKEN:-}
+    # Target repository owner/name (env: GP_FEEDBACK_GITHUB_REPO)
+    repo: ${GP_FEEDBACK_GITHUB_REPO:-smartcat999/game-panel-lite}

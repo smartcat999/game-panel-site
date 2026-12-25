@@ -222,13 +222,17 @@ export default function HeroEditorialStage({
             <motion.div {...intro(0.02)} className="mb-5 flex justify-center">
               <Link
                 href={announcement.href}
-                className={`group inline-flex items-center gap-2 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)]/85 px-3 py-1.5 text-[13px] font-medium text-[var(--site-ink)] shadow-[0_2px_10px_-6px_rgba(43,58,232,0.22)] backdrop-blur-sm transition-colors duration-150 hover:border-[var(--site-border-strong)] ${focusRing}`}
+                className={`group inline-flex items-center gap-2.5 rounded-md px-2 py-1 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:text-[var(--site-accent)] ${focusRing}`}
               >
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--site-accent)]/60" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--site-accent)]" />
                 </span>
-                <span>{announcement.label}</span>
+                <span className="text-[var(--site-ink-muted)]">当季活动</span>
+                <span className="h-3 w-px bg-[var(--site-border)]" aria-hidden />
+                <span className="text-[var(--site-ink)] group-hover:text-[var(--site-accent)]">
+                  {announcement.label}
+                </span>
                 <ArrowRight
                   className="h-3.5 w-3.5 text-[var(--site-accent)] transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden

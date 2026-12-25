@@ -4,6 +4,7 @@ import type { LoadedDoc } from "../_lib/docs";
 import { getPrevNextDocs, githubEditUrl } from "../_lib/nav";
 import { DocsToc } from "./DocsToc";
 import { MarkdownRenderer } from "./MarkdownRenderer";
+import { DocFeedbackBar } from "@/app/components/FeedbackModal";
 
 export function DocArticleView({ doc }: { doc: LoadedDoc }) {
   const { prev, next } = getPrevNextDocs(doc.slug);
@@ -31,10 +32,12 @@ export function DocArticleView({ doc }: { doc: LoadedDoc }) {
           <MarkdownRenderer blocks={doc.blocks} />
         </div>
 
+        <DocFeedbackBar docTitle={doc.title} />
+
         {(prev || next) && (
           <nav
             aria-label="上下篇文档"
-            className="mt-12 grid grid-cols-1 gap-3 border-t border-[var(--docs-border-subtle)] pt-6 sm:grid-cols-2"
+            className="mt-8 grid grid-cols-1 gap-3 border-t border-[var(--docs-border-subtle)] pt-6 sm:grid-cols-2"
           >
             {prev ? (
               <Link

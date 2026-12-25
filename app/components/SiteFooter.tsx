@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LogoMark from "./LogoMark";
+import { FeedbackButton } from "./FeedbackModal";
 import { SITE_LINKS } from "@/app/lib/catalog";
 
 export default function SiteFooter() {
@@ -23,6 +24,7 @@ export default function SiteFooter() {
           <Link href="/events" className="transition-colors hover:text-[var(--site-ink)]">
             玩家活动
           </Link>
+          <FeedbackButton label="反馈与纠错" defaultCategory="feature" />
           <a
             href={SITE_LINKS.demo}
             target="_blank"

@@ -1,124 +1,450 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { LATEST_FINDERS_FEAST_HREF, WINTERS_FEAST_HREF } from "@/app/tools/dst/_lib/events";
 import { DAY_QUESTS, EVENT_CONFIG } from "@/app/tools/dst/events/finders-feast-2026/data";
 
+const SPRING = { type: "spring" as const, stiffness: 520, damping: 38 };
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B3AE8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FD]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--site-ring-offset)]";
 
 const FEAST_SKINS = DAY_QUESTS.filter(
-  (q): q is typeof q & { rewardImage: string } => q.status === "unlocked" && Boolean(q.rewardImage)
+  (q): q is typeof q & { rewardImage: string } => q.status === "unlocked" && Boolean(q.rewardImage),
 ).map((q) => ({ day: q.day, name: q.reward, img: q.rewardImage }));
 
+const RECENT_SKINS = FEAST_SKINS.slice(-5);
+const EXTRA_SKIN_COUNT = Math.max(0, FEAST_SKINS.length - RECENT_SKINS.length);
+
+type StageSlideId = "map" | "feast" | "theater";
+
+interface StageSlide {
+  id: StageSlideId;
+  gameLabel: string;
+  shortTitle: string;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  href: string;
+  ctaStyle: "cobalt" | "amber";
+}
+
+const STAGE_SLIDES: StageSlide[] = [
+  {
+    id: "map",
+    gameLabel: "饥荒联机版 · 网页寻宝",
+    shortTitle: "全岛寻宝地图",
+    title: "全岛实景寻宝地图",
+    description: `4K 全岛点位标记与前 ${EVENT_CONFIG.latestDay} 天每日皮肤奖励，支持油猴雷达实时定位。`,
+    ctaLabel: "立即进入寻宝地图",
+    href: LATEST_FINDERS_FEAST_HREF,
+    ctaStyle: "cobalt",
+  },
+  {
+    id: "feast",
+    gameLabel: "饥荒联机版 · 限时活动",
+    shortTitle: "冬季盛宴 2026",
+    title: "冬季盛宴 2026",
+    description: "海上滑冰帽、蜡烛新护甲、雪落全员装扮与 +1,750 点数礼链一页直达。",
+    ctaLabel: "进入冬季盛宴",
+    href: WINTERS_FEAST_HREF,
+    ctaStyle: "amber",
+  },
+  {
+    id: "theater",
+    gameLabel: "饥荒联机版 · 常驻舞台",
+    shortTitle: "3D 折纸剧场",
+    title: "3D 折纸皮影剧场",
+    description: "18 位官方角色、四季原声音乐盒与实时昼夜月相，免登录直接体验。",
+    ctaLabel: "打开 3D 剧场",
+    href: "/tools/dst",
+    ctaStyle: "amber",
+  },
+];
+
+const MAP_BEACONS = [
+  { left: "34%", top: "30%", delay: "0s" },
+  { left: "54%", top: "42%", delay: "0.7s" },
+  { left: "72%", top: "28%", delay: "1.4s" },
+  { left: "82%", top: "52%", delay: "2.1s" },
+];
+
 export function WinterEventPosters() {
-  const [hoveredDay, setHoveredDay] = useState<number | null>(null);
-  const activeSkin = hoveredDay ? FEAST_SKINS[hoveredDay - 1] : FEAST_SKINS[FEAST_SKINS.length - 1];
-  const panel = "group relative isolate flex min-w-0 flex-col overflow-hidden px-6 py-7 text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white lg:px-9 lg:py-9";
-  const heading = "mt-2 text-[28px] font-bold leading-tight tracking-tight sm:text-[32px] lg:text-[36px]";
-  const action = "mt-auto flex items-center gap-2 pt-6 text-sm font-semibold group-hover:underline underline-offset-4";
+  const reduce = useReducedMotion();
+  const [activeId, setActiveId] = useState<StageSlideId>("map");
+  const [paused, setPaused] = useState(false);
+  const [hoveredSkin, setHoveredSkin] = useState<(typeof FEAST_SKINS)[number] | null>(null);
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (paused || reduce) return;
+    const timer = window.setInterval(() => {
+      setActiveId((curr) => {
+        const idx = STAGE_SLIDES.findIndex((s) => s.id === curr);
+        return STAGE_SLIDES[(idx + 1) % STAGE_SLIDES.length].id;
+      });
+    }, 7500);
+    return () => window.clearInterval(timer);
+  }, [paused, reduce]);
+
+  const activeSlide = STAGE_SLIDES.find((s) => s.id === activeId) ?? STAGE_SLIDES[0];
+
+  function handleMove(e: MouseEvent<HTMLDivElement>) {
+    if (reduce) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    setParallax({ x: nx, y: ny });
+  }
 
   return (
-    <div className="grid gap-0.5 overflow-hidden rounded-[26px] bg-[#aebdd7] shadow-[0_24px_60px_-28px_rgba(18,29,66,0.55)] md:grid-cols-[1.12fr_1fr]">
-      <Link href={LATEST_FINDERS_FEAST_HREF} className={`${panel} bg-[#121D42]`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={EVENT_CONFIG.fullMapImage}
-          alt=""
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[32%_68%] motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
-        />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(13,21,50,.98),rgba(22,36,84,.82)_55%,rgba(26,48,125,.4))]" />
-        <p className="text-[13px] font-semibold text-[#c4d3ff]">饥荒联机版 · 网页寻宝</p>
-        <h3 className={heading}>全岛实景寻宝地图</h3>
-        <p className="mt-2 text-sm leading-6 text-white/90">前 {EVENT_CONFIG.latestDay} 天的寻宝点位和每日奖励</p>
-        <div className="mt-5">
-          <div className="flex flex-wrap items-center gap-1 min-[360px]:gap-1.5 xl:gap-2">
-            {FEAST_SKINS.map((skin) => {
-              const isSelected = activeSkin.day === skin.day;
-              return (
+    <div
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => {
+        setPaused(false);
+        setParallax({ x: 0, y: 0 });
+      }}
+      onMouseMove={handleMove}
+      className="rounded-2xl border border-[var(--site-bezel-border)] bg-[var(--site-bezel-bg)] p-1.5 shadow-[0_28px_68px_-30px_rgba(4,8,20,0.45)] transition-colors duration-200"
+    >
+      <div className="relative isolate flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[12px] bg-[#0B1222] text-white sm:min-h-[450px]">
+        {/* Full-Bleed Animated Artwork Layer */}
+        <AnimatePresence mode="wait" initial={false}>
+          {activeId === "map" && (
+            <motion.div
+              key="bg-map"
+              initial={reduce ? false : { opacity: 0, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduce ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={EVENT_CONFIG.fullMapImage}
+                alt="饥荒冬日寻宝全岛实景地图"
+                style={{
+                  transform: reduce
+                    ? undefined
+                    : `scale(1.05) translate3d(${(-parallax.x * 10).toFixed(1)}px, ${(-parallax.y * 7).toFixed(1)}px, 0)`,
+                }}
+                className="h-full w-full object-cover object-[52%_48%] transition-transform duration-300 ease-out"
+              />
+              {/* Soft directional vignette ONLY on bottom-left so map art stays vivid */}
+              <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(8,12,24,0.92)_0%,rgba(8,12,24,0.58)_42%,rgba(8,12,24,0.12)_76%,rgba(8,12,24,0.28)_100%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,24,0.1)_0%,rgba(8,12,24,0.08)_46%,rgba(8,12,24,0.86)_100%)]" />
+
+              {MAP_BEACONS.map((b, idx) => (
                 <span
-                  key={skin.day}
-                  onMouseEnter={() => setHoveredDay(skin.day)}
-                  onMouseLeave={() => setHoveredDay(null)}
-                  className={`inline-flex size-8 min-[360px]:size-[34px] items-center justify-center rounded-xl border p-1 backdrop-blur-md motion-safe:transition-[transform,background-color,border-color] duration-200 xl:h-10 xl:w-10 xl:p-1.5 ${
-                    isSelected
-                      ? "-translate-y-1 border-white/55 bg-white/22 shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)]"
-                      : "border-white/15 bg-white/10 hover:-translate-y-0.5 hover:bg-white/16"
-                  }`}
+                  key={idx}
+                  style={{ left: b.left, top: b.top }}
+                  className="absolute hidden -translate-x-1/2 -translate-y-1/2 sm:block"
                 >
+                  {!reduce && (
+                    <span
+                      style={{ animationDelay: b.delay }}
+                      className="absolute -inset-2.5 animate-ping rounded-full bg-amber-300/45"
+                    />
+                  )}
+                  <span className="relative block h-3 w-3 rounded-full border-2 border-white bg-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.95)]" />
+                </span>
+              ))}
+            </motion.div>
+          )}
+
+          {activeId === "feast" && (
+            <motion.div
+              key="bg-feast"
+              initial={reduce ? false : { opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduce ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[radial-gradient(ellipse_at_72%_48%,rgba(245,158,11,0.26)_0%,rgba(28,50,86,0.72)_44%,#0A1222_88%)]"
+            >
+              {/* Back layer: Deerclops silhouette */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/tools/dst/cast/deerclops.png"
+                alt=""
+                style={{
+                  transform: reduce
+                    ? undefined
+                    : `translate3d(${(-parallax.x * 8).toFixed(1)}px, ${(-parallax.y * 5).toFixed(1)}px, 0)`,
+                }}
+                className="absolute -top-6 right-10 h-[340px] w-auto object-contain opacity-20 brightness-0 invert transition-transform duration-300 ease-out"
+              />
+              {/* Mid layer: Festive Tree */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/tools/dst/cast/festive-tree.png"
+                alt=""
+                style={{
+                  transform: reduce
+                    ? undefined
+                    : `translate3d(${(parallax.x * 6).toFixed(1)}px, ${(parallax.y * 4).toFixed(1)}px, 0)`,
+                }}
+                className="absolute bottom-20 right-[16%] h-[280px] object-contain drop-shadow-[0_20px_32px_rgba(0,0,0,0.58)] transition-transform duration-300 ease-out sm:bottom-16 sm:h-[320px]"
+              />
+              {/* Front layer: Snowfallen quartet */}
+              <div
+                style={{
+                  transform: reduce
+                    ? undefined
+                    : `translate3d(${(parallax.x * 14).toFixed(1)}px, ${(parallax.y * 8).toFixed(1)}px, 0)`,
+                }}
+                className="absolute bottom-20 right-6 z-10 flex items-end justify-center transition-transform duration-300 ease-out sm:bottom-16 sm:right-14"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/tools/dst/cast/willow-snowfallen-in-game.png"
+                  alt=""
+                  className="-mr-6 h-[170px] w-[118px] object-cover object-left drop-shadow-[0_14px_18px_rgba(0,0,0,0.55)] sm:h-[210px] sm:w-[144px]"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/tools/dst/cast/wilson-snowfallen-in-game.png"
+                  alt=""
+                  className="relative z-10 h-[196px] w-[142px] object-cover object-left drop-shadow-[0_18px_24px_rgba(0,0,0,0.62)] sm:h-[240px] sm:w-[172px]"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/tools/dst/cast/wendy-snowfallen-in-game.png"
+                  alt=""
+                  className="-ml-5 h-[170px] w-[118px] object-cover object-left drop-shadow-[0_14px_18px_rgba(0,0,0,0.55)] sm:h-[210px] sm:w-[144px]"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/tools/dst/cast/snow-chester.png"
+                  alt=""
+                  className="relative z-20 -ml-4 mb-1 h-[62px] w-[68px] object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.55)]"
+                />
+              </div>
+              <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(9,15,30,0.94)_0%,rgba(9,15,30,0.66)_44%,rgba(9,15,30,0.08)_78%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(9,15,30,0.88)_100%)]" />
+            </motion.div>
+          )}
+
+          {activeId === "theater" && (
+            <motion.div
+              key="bg-theater"
+              initial={reduce ? false : { opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduce ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[radial-gradient(circle_at_70%_42%,#E6B368_0%,#8F5A29_42%,#24160E_88%)]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/tools/dst/cast/deerclops.png"
+                alt=""
+                style={{
+                  transform: reduce
+                    ? undefined
+                    : `translate3d(${(-parallax.x * 8).toFixed(1)}px, ${(-parallax.y * 5).toFixed(1)}px, 0)`,
+                }}
+                className="absolute right-8 top-4 h-[290px] object-contain opacity-30 brightness-0 transition-transform duration-300 ease-out"
+              />
+              <div
+                style={{
+                  transform: reduce
+                    ? undefined
+                    : `translate3d(${(parallax.x * 12).toFixed(1)}px, ${(parallax.y * 6).toFixed(1)}px, 0)`,
+                }}
+                className="absolute bottom-20 right-10 flex items-end justify-center transition-transform duration-300 ease-out sm:right-20"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/tools/dst/cast/wilson-merrymaker-in-game.png"
+                  alt=""
+                  className="h-[190px] w-[138px] object-cover object-left drop-shadow-[0_14px_18px_rgba(0,0,0,0.65)] sm:h-[225px] sm:w-[162px]"
+                />
+                <div className="relative mx-2 mb-1 flex flex-col items-center">
+                  <span className="mb-[-22px] h-20 w-20 rounded-full bg-[radial-gradient(circle,#FFF2B2_0%,#FF9F38_42%,rgba(255,140,0,0)_74%)] blur-[3px]" />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={skin.img}
-                    alt={skin.name}
-                    className="max-h-full max-w-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]"
+                    src="/images/tools/dst/cast/firepit-bowl-classic.png"
+                    alt=""
+                    className="relative z-10 h-14 w-auto object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.68)]"
                   />
-                </span>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/tools/dst/cast/willow-merrymaker-in-game.png"
+                  alt=""
+                  className="h-[184px] w-[132px] object-cover object-left drop-shadow-[0_14px_18px_rgba(0,0,0,0.65)] sm:h-[218px] sm:w-[156px]"
+                />
+              </div>
+              <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(24,14,8,0.94)_0%,rgba(24,14,8,0.65)_44%,rgba(24,14,8,0.1)_78%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(18,11,6,0.9)_100%)]" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Top Row: Subtle minimal live tag */}
+        <div className="relative z-10 flex items-center justify-between px-6 pt-6 sm:px-9 sm:pt-8">
+          <span className="inline-flex items-center gap-2 text-[13px] font-medium text-white/85">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <span>{activeSlide.gameLabel}</span>
+          </span>
+        </div>
+
+        {/* Bottom Row: Editorial Copy (Left) + Floating 3-Thumbnail Switcher (Right) */}
+        <div className="relative z-10 flex flex-col justify-between gap-6 px-6 pb-6 pt-12 sm:px-9 sm:pb-8 lg:flex-row lg:items-end">
+          {/* Left Copy & CTA */}
+          <div className="max-w-[520px]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeSlide.id}
+                initial={reduce ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <h3 className="text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[38px]">
+                  {activeSlide.title}
+                </h3>
+                <p className="mt-2.5 text-[14.5px] leading-[1.65] text-white/82 sm:text-[15.5px]">
+                  {activeSlide.id === "map" && hoveredSkin
+                    ? `第 ${hoveredSkin.day} 日奖励：${hoveredSkin.name}`
+                    : activeSlide.description}
+                </p>
+
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <Link
+                    href={activeSlide.href}
+                    className={`inline-flex h-10 items-center gap-2 rounded-lg px-5 text-[14px] font-semibold transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${focusRing} ${
+                      activeSlide.ctaStyle === "cobalt"
+                        ? "bg-[#2B3AE8] text-white shadow-[0_12px_28px_-10px_rgba(43,58,232,0.85)] hover:bg-[#3848F8]"
+                        : "bg-amber-400 text-[#14161F] shadow-[0_12px_28px_-10px_rgba(245,158,11,0.55)] hover:bg-amber-300"
+                    }`}
+                  >
+                    <span>{activeSlide.ctaLabel}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+
+                  {activeSlide.id === "map" && (
+                    <div className="flex items-center gap-1.5">
+                      {RECENT_SKINS.map((skin) => (
+                        <span
+                          key={skin.day}
+                          onMouseEnter={() => setHoveredSkin(skin)}
+                          onMouseLeave={() => setHoveredSkin(null)}
+                          title={`第 ${skin.day} 日：${skin.name}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-[#0B1224]/70 p-1 backdrop-blur-md transition-transform duration-150 hover:-translate-y-1 hover:border-amber-300/70"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={skin.img}
+                            alt={skin.name}
+                            className="max-h-full max-w-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]"
+                          />
+                        </span>
+                      ))}
+                      {EXTRA_SKIN_COUNT > 0 && (
+                        <span className="inline-flex h-8 items-center rounded-lg border border-white/15 bg-white/10 px-2 font-mono text-[11.5px] font-medium text-white/85 backdrop-blur-md">
+                          +{EXTRA_SKIN_COUNT}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Right Floating Frosted 3-Thumbnail Switcher Tray */}
+          <div
+            role="tablist"
+            aria-label="切换当季活动主舞台"
+            className="grid shrink-0 grid-cols-3 gap-2 rounded-xl border border-white/15 bg-[#090E1C]/72 p-1.5 backdrop-blur-xl sm:w-[390px]"
+          >
+            {STAGE_SLIDES.map((slide) => {
+              const active = slide.id === activeId;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveId(slide.id)}
+                  className={`group relative overflow-hidden rounded-lg text-left transition-opacity duration-150 ${focusRing} ${
+                    active ? "opacity-100" : "opacity-70 hover:opacity-95"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="cinema-event-active"
+                      transition={reduce ? { duration: 0 } : SPRING}
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 z-20 rounded-lg ring-2 ring-inset ring-white/85"
+                    />
+                  )}
+
+                  {/* Miniature Real Art Preview */}
+                  <div className="relative h-14 w-full overflow-hidden bg-[#121A30] sm:h-16">
+                    {slide.id === "map" && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={EVENT_CONFIG.fullMapImage}
+                        alt=""
+                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                      />
+                    )}
+                    {slide.id === "feast" && (
+                      <div className="relative flex h-full w-full items-end justify-center bg-[radial-gradient(ellipse_at_50%_40%,rgba(245,158,11,0.32),#0D182E_85%)]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/tools/dst/cast/festive-tree.png"
+                          alt=""
+                          className="h-12 object-contain"
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/tools/dst/cast/wilson-snowfallen-in-game.png"
+                          alt=""
+                          className="-ml-3 h-10 w-8 object-cover object-left"
+                        />
+                      </div>
+                    )}
+                    {slide.id === "theater" && (
+                      <div className="relative flex h-full w-full items-end justify-center bg-[radial-gradient(circle_at_50%_45%,#E6B368,#3A2112_88%)]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/tools/dst/cast/wilson-merrymaker-in-game.png"
+                          alt=""
+                          className="h-11 w-8 object-cover object-left"
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/tools/dst/cast/willow-merrymaker-in-game.png"
+                          alt=""
+                          className="h-11 w-8 object-cover object-left"
+                        />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#080C18]/90 via-transparent to-transparent" />
+                  </div>
+
+                  <div className="bg-[#0B1020]/90 px-2 py-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                          active ? "bg-[#7B8DFF]" : "bg-white/35"
+                        }`}
+                      />
+                      <span className="truncate text-[11.5px] font-semibold text-white">
+                        {slide.shortTitle}
+                      </span>
+                    </div>
+                  </div>
+                </button>
               );
             })}
           </div>
-          <p className="mt-2.5 text-xs tabular-nums text-[#C4D3FF]">
-            第 {activeSkin.day} 日奖励：{activeSkin.name}
-          </p>
         </div>
-
-        <span className={action}>进入寻宝地图 <ArrowRight size={16} /></span>
-      </Link>
-
-      <Link href={WINTERS_FEAST_HREF} className={`${panel} @container min-h-[286px] bg-[radial-gradient(ellipse_at_85%_64%,#7690b4_0%,#314770_48%,#101d3a_98%)]`}>
-        <p className="text-[13px] font-semibold text-[#d4e9ff]">饥荒联机版 · 游戏内活动</p>
-        <h3 className={heading}>冬季盛宴</h3>
-        <p className="mt-2 text-sm leading-6 text-white/95">
-          已正式开席 · 海上滑冰帽、蜡烛新护甲与 +1,750 点数礼链
-        </p>
-        <div aria-hidden="true" className="pointer-events-none absolute -right-3 bottom-1 -z-10 flex h-[220px] w-[400px] origin-bottom-right scale-[.6] items-end justify-center @[270px]:scale-[.68] @[380px]:right-0 @[380px]:scale-[.8] @[460px]:scale-100">
-          {/* Looming giant Deerclops shadow silhouette */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/tools/dst/cast/deerclops.png"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-8 right-2 h-[250px] w-auto object-contain opacity-25 brightness-0 invert blur-[0.5px] motion-safe:transition-transform duration-700 motion-safe:group-hover:scale-[1.04] sm:h-[310px]"
-          />
-          {/* Festive Tree */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/tools/dst/cast/festive-tree.png"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-5 left-[45%] h-[205px] -translate-x-1/2 object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] @[460px]:h-[240px]"
-          />
-          {/* Snowfallen quartet with exact single-pose front crop */}
-          <div className="relative z-10 flex origin-bottom scale-[0.94] items-end justify-center motion-safe:transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/tools/dst/cast/willow-snowfallen-in-game.png"
-              alt="Willow"
-              className="-mr-5 h-[168px] w-[118px] object-cover object-left drop-shadow-[0_14px_16px_rgba(0,0,0,0.48)]"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/tools/dst/cast/wilson-snowfallen-in-game.png"
-              alt="Wilson"
-              className="relative z-10 h-[192px] w-[142px] object-cover object-left drop-shadow-[0_18px_22px_rgba(0,0,0,0.55)]"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/tools/dst/cast/wendy-snowfallen-in-game.png"
-              alt="Wendy"
-              className="-ml-4 h-[168px] w-[118px] object-cover object-left drop-shadow-[0_14px_16px_rgba(0,0,0,0.48)]"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/tools/dst/cast/snow-chester.png"
-              alt="Snow Chester"
-              className="relative z-20 -ml-4 mb-0.5 h-[60px] w-[66px] object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.5)]"
-            />
-          </div>
-        </div>
-        <span className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#ffdf99] underline-offset-4 group-hover:underline @[380px]:mt-auto">进入冬季盛宴 <ArrowRight size={16} /></span>
-      </Link>
+      </div>
     </div>
   );
 }

@@ -11,7 +11,14 @@ export const metadata: Metadata = {
 
 export default function EventsPage() {
   return (
-    <div className="min-h-[100dvh] bg-[linear-gradient(180deg,#DCE5FF_0%,#F5F7FD_320px,#F5F7FD_100%)] text-[#14161F]">
+    <div
+      className="min-h-[100dvh] bg-[var(--site-bg)] text-[var(--site-ink)] transition-colors duration-200"
+      style={{
+        backgroundImage: "var(--site-hero-glow)",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: "100% 560px",
+      }}
+    >
       <SiteHeader />
       <main>
         <EventsCatalogClient />

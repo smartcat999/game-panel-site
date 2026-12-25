@@ -17,6 +17,8 @@ export interface ReleaseEntry {
   sha256Url?: string;
   upgradeCommand?: string;
   githubUrl?: string;
+  rawBody: string;
+  highlights: string[];
   blocks: MarkdownBlock[];
 }
 
@@ -54,7 +56,19 @@ function compareSemverDesc(a: string, b: string): number {
   return 0;
 }
 
-function loadProductReleases(product: ReleaseProduct): ReleaseEntry[] {
+function extractHighlights(body: string): string[] {
+  const out: string[] = [];
+  for (const rawLine of body.split(/\r?\n/)) {
+    const m = rawLine.trim().match(/^-\s+(.+)$/);
+    if (!m) continue;
+    const clean = m[1].replace(/\*\*/g, "").trim();
+    if (clean) out.push(clean);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+export function loadProductReleases(product: ReleaseProduct): ReleaseEntry[] {
   const dir = path.join(RELEASES_ROOT, product);
   if (!fs.existsSync(dir)) return [];
 
@@ -77,6 +91,8 @@ function loadProductReleases(product: ReleaseProduct): ReleaseEntry[] {
       sha256Url: meta.sha256Url || undefined,
       upgradeCommand: meta.upgradeCommand || undefined,
       githubUrl: meta.githubUrl || undefined,
+      rawBody: body.trim(),
+      highlights: extractHighlights(body),
       blocks: parsed.blocks,
     };
   });

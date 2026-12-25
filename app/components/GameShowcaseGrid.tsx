@@ -2,15 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight } from "lucide-react";
-import { useState, type MouseEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowRight, ChevronDown, Search } from "lucide-react";
+import { useMemo, useState, type MouseEvent } from "react";
 import { FEATURED_GAMES, SITE_LINKS, type FeaturedGamePoster } from "@/app/lib/catalog";
+import {
+  ALL_SUPPORTED_GAMES,
+  SUPPORTED_GAME_CATEGORIES,
+  type GameCategory,
+} from "@/app/lib/supportedGames";
 
+const SPRING = { type: "spring" as const, stiffness: 540, damping: 38 };
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B3AE8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FD]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B3AE8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFF]";
 
-/** Resting 3D perspective fan per column index (0..4) for 5-col desktop rows */
 function restingPose(colIdx: number): { ry: number; rz: number; ty: number } {
   switch (colIdx) {
     case 0:
@@ -73,7 +78,7 @@ function DepthGameCard({
       viewport={{ once: true, margin: "-40px" }}
       transition={{
         duration: 0.42,
-        delay: reduce ? 0 : Math.min(colIdx * 0.055, 0.24),
+        delay: reduce ? 0 : Math.min(colIdx * 0.05, 0.22),
         ease: [0.22, 1, 0.36, 1],
       }}
       className={`snap-start ${hover ? "relative z-20" : "relative z-10"}`}
@@ -90,8 +95,8 @@ function DepthGameCard({
         }}
         className={`group block rounded-2xl border bg-white p-1.5 transition-[transform,box-shadow,border-color] duration-300 ease-out ${focusRing} ${
           hover
-            ? "border-[#B8C4F6] shadow-[0_24px_46px_-18px_rgba(43,58,232,0.34),0_8px_20px_-10px_rgba(20,22,31,0.18)]"
-            : "border-[#E3E7F5] shadow-[0_14px_30px_-18px_rgba(20,22,31,0.24)]"
+            ? "border-[#B8C4F6] shadow-[0_24px_46px_-18px_rgba(43,58,232,0.32),0_8px_20px_-10px_rgba(20,22,31,0.16)]"
+            : "border-[#E3E7F5] shadow-[0_14px_30px_-18px_rgba(20,22,31,0.22)]"
         }`}
       >
         <div className="relative aspect-[3/4] overflow-hidden rounded-[12px] bg-[#DCE3FF]">
@@ -103,7 +108,6 @@ function DepthGameCard({
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
           />
 
-          {/* Dynamic cursor-reactive specular glass sheen */}
           {!reduce && (
             <div
               aria-hidden
@@ -115,10 +119,8 @@ function DepthGameCard({
             />
           )}
 
-          {/* Subtle dark vignette for legibility */}
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_44%,rgba(10,12,24,0.86)_100%)]" />
 
-          {/* Bottom overlay with ready status & title */}
           <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#0C0F1A]/65 px-2 py-0.5 text-[11px] font-medium text-white/95 backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -143,52 +145,179 @@ function DepthGameCard({
 
 export default function GameShowcaseGrid() {
   const reduce = useReducedMotion();
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [category, setCategory] = useState<GameCategory>("all");
+  const [query, setQuery] = useState("");
+
+  const isFiltering = query.trim().length > 0 || category !== "all";
+  const showFullList = catalogOpen || isFiltering;
+
+  const filteredGames = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ALL_SUPPORTED_GAMES.filter((g) => {
+      if (category !== "all" && g.category !== category) return false;
+      if (!q) return true;
+      return g.name.toLowerCase().includes(q) || g.enName.toLowerCase().includes(q);
+    });
+  }, [category, query]);
 
   return (
-    <section
-      id="games"
-      className="relative scroll-mt-24 overflow-x-clip pb-28 pt-10"
-    >
-      {/* Subtle architectural grid backdrop matching the visual concept */}
+    <section id="games" className="relative scroll-mt-24 overflow-x-clip pb-24 pt-10">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,transparent_0%,#000_18%,#000_82%,transparent_100%)]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(43,58,232,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(43,58,232,0.06) 1px, transparent 1px)",
+            "linear-gradient(to right, rgba(43,58,232,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(43,58,232,0.055) 1px, transparent 1px)",
           backgroundSize: "52px 52px",
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-[1240px] px-6">
+      <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-6">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-wrap items-baseline justify-between gap-4"
+          className="flex flex-wrap items-end justify-between gap-4"
         >
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-[#14161F] sm:text-4xl">
               41 款热门游戏，开箱即玩
             </h2>
             <p className="mt-2 text-[15px] text-[#5B6075]">
-              31 款内置 Modrinth 与创意工坊一键模组，全中文可视化参数设置
+              31 款内置 Modrinth 与创意工坊一键模组，另支持任意自定义 Docker 镜像
             </p>
           </div>
-          <Link
-            href={SITE_LINKS.docs}
-            className={`inline-flex items-center gap-1 text-sm font-semibold text-[#2B3AE8] transition-colors hover:text-[#1D2AC2] ${focusRing}`}
-          >
-            <span>查看开服教程</span>
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+
+          {/* Search box right in header for instant lookup */}
+          <div className="relative w-full sm:w-[272px]">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]"
+              aria-hidden
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="搜游戏名，如 饥荒 / 帕鲁 / 七日杀..."
+              aria-label="搜索支持的游戏"
+              className={`h-9 w-full rounded-lg border border-[#DCE3F5] bg-white pl-9 pr-3 text-[13.5px] text-[#14161F] placeholder:text-[#6B7280] transition-colors focus:border-[#2B3AE8] ${focusRing}`}
+            />
+          </div>
         </motion.div>
 
-        <div className="-mx-6 mt-10 grid snap-x snap-mandatory auto-cols-[72%] grid-flow-col gap-5 overflow-x-auto px-6 pb-8 pt-3 sm:auto-cols-[42%] lg:mx-0 lg:grid-flow-row lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 lg:overflow-visible lg:px-0">
-          {FEATURED_GAMES.map((game, idx) => (
-            <DepthGameCard key={game.id} game={game} idx={idx} reduce={reduce} />
-          ))}
+        {/* 10 Featured 3D Collectible Cover Cards */}
+        {!isFiltering && (
+          <div className="-mx-5 mt-10 grid snap-x snap-mandatory auto-cols-[72%] grid-flow-col gap-5 overflow-x-auto px-5 pb-6 pt-3 sm:auto-cols-[42%] lg:mx-0 lg:grid-flow-row lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 lg:overflow-visible lg:px-0">
+            {FEATURED_GAMES.map((game, idx) => (
+              <DepthGameCard key={game.id} game={game} idx={idx} reduce={reduce} />
+            ))}
+          </div>
+        )}
+
+        {/* Expandable Real 41-Game Searchable Catalog */}
+        <div className={isFiltering ? "mt-6" : "mt-4"}>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E7F5] pb-3">
+            <div role="tablist" aria-label="按游戏类型筛选" className="flex flex-wrap items-center gap-5">
+              {SUPPORTED_GAME_CATEGORIES.map((cat) => {
+                const active = category === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setCategory(cat.id);
+                      setCatalogOpen(true);
+                    }}
+                    className={`relative pb-1 text-[13.5px] transition-colors duration-150 ${focusRing} ${
+                      active
+                        ? "font-semibold text-[#14161F]"
+                        : "font-medium text-[#5B6075] hover:text-[#14161F]"
+                    }`}
+                  >
+                    <span>{cat.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="games-cat-line"
+                        transition={reduce ? { duration: 0 } : SPRING}
+                        aria-hidden
+                        className="absolute inset-x-0 -bottom-[13px] h-0.5 bg-[#2B3AE8]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {!isFiltering && (
+              <button
+                type="button"
+                onClick={() => setCatalogOpen((v) => !v)}
+                aria-expanded={showFullList}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[13px] font-semibold text-[#2B3AE8] transition-colors hover:bg-[#EEF1FF] ${focusRing}`}
+              >
+                <span>{showFullList ? "收起完整清单" : "展开全部 41 款支持清单"}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${showFullList ? "rotate-180" : ""}`}
+                  aria-hidden
+                />
+              </button>
+            )}
+          </div>
+
+          <AnimatePresence initial={false}>
+            {showFullList && (
+              <motion.div
+                initial={reduce ? false : { height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={reduce ? undefined : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                {filteredGames.length === 0 ? (
+                  <div className="py-10 text-center text-[14px] text-[#5B6075]">
+                    暂未找到「{query}」，也可以在 Lite 面板中直接通过「自定义容器镜像」运行任意专用服务端。
+                  </div>
+                ) : (
+                  <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    {filteredGames.map((game) => {
+                      const inner = (
+                        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E9F6] bg-white px-3.5 py-2.5 transition-colors duration-150 hover:border-[#B8C4F6] hover:bg-[#FAFBFD]">
+                          <div className="min-w-0">
+                            <div className="truncate text-[13.5px] font-semibold text-[#14161F]">
+                              {game.name}
+                            </div>
+                            <div className="truncate text-[11.5px] text-[#6B7280]">{game.enName}</div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            {game.hasMods && (
+                              <span className="rounded bg-[#EEF1FF] px-1.5 py-0.5 text-[11px] font-medium text-[#2B3AE8]">
+                                模组
+                              </span>
+                            )}
+                            {game.docHref && (
+                              <ArrowRight className="h-3.5 w-3.5 text-[#2B3AE8]" aria-hidden />
+                            )}
+                          </div>
+                        </div>
+                      );
+
+                      return game.docHref ? (
+                        <Link key={game.id} href={game.docHref} className={focusRing}>
+                          {inner}
+                        </Link>
+                      ) : (
+                        <div key={game.id}>{inner}</div>
+                      );
+                    })}
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </section>

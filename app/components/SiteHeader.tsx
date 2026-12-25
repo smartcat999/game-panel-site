@@ -22,22 +22,22 @@ export default function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    const next = latest > 24;
+    const next = latest > 20;
     if (next !== scrolled) setScrolled(next);
   });
 
   return (
-    <header className="fixed inset-x-0 top-3.5 z-40 px-4 sm:px-6">
-      <div
-        className={`mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-2 rounded-2xl border px-4 transition-[background-color,border-color,box-shadow] duration-200 sm:px-5 ${
-          scrolled
-            ? "border-[#DDE3F5] bg-white/90 shadow-[0_12px_32px_-16px_rgba(20,22,31,0.18)] backdrop-blur-xl"
-            : "border-white/75 bg-white/70 shadow-[0_8px_24px_-16px_rgba(43,58,232,0.18)] backdrop-blur-md"
-        }`}
-      >
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-200 ${
+        scrolled
+          ? "border-b border-[#E3E7F4] bg-white/88 shadow-[0_6px_24px_-18px_rgba(20,22,31,0.18)] backdrop-blur-xl"
+          : "border-b border-transparent bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-6">
         <Link
           href="/"
-          className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg text-[15px] font-semibold tracking-tight text-[#14161F] transition-opacity duration-150 hover:opacity-85 ${focusRing}`}
+          className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg text-[15.5px] font-semibold tracking-tight text-[#14161F] transition-opacity duration-150 hover:opacity-80 ${focusRing}`}
         >
           <LogoMark />
           <span>GamePanel</span>
@@ -46,19 +46,19 @@ export default function SiteHeader() {
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <Link
             href={SITE_LINKS.docs}
-            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[#374151] transition-colors duration-150 hover:bg-[#14161F]/[0.06] hover:text-[#14161F] ${focusRing}`}
+            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[#3D4258] transition-colors duration-150 hover:bg-[#14161F]/[0.05] hover:text-[#14161F] ${focusRing}`}
           >
             文档
           </Link>
           <Link
             href={SITE_LINKS.changelog}
-            className={`hidden h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[#374151] transition-colors duration-150 hover:bg-[#14161F]/[0.06] hover:text-[#14161F] sm:inline-flex ${focusRing}`}
+            className={`hidden h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[#3D4258] transition-colors duration-150 hover:bg-[#14161F]/[0.05] hover:text-[#14161F] sm:inline-flex ${focusRing}`}
           >
             更新日志
           </Link>
           <Link
             href="/events"
-            className={`hidden h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[#374151] transition-colors duration-150 hover:bg-[#14161F]/[0.06] hover:text-[#14161F] md:inline-flex ${focusRing}`}
+            className={`hidden h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[#3D4258] transition-colors duration-150 hover:bg-[#14161F]/[0.05] hover:text-[#14161F] md:inline-flex ${focusRing}`}
           >
             玩家活动
           </Link>
@@ -72,7 +72,7 @@ export default function SiteHeader() {
             data-umami-event="click-github"
             aria-label="GitHub 开源仓库"
             title="GitHub 开源仓库"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#374151] transition-colors duration-150 hover:bg-[#14161F]/[0.06] hover:text-[#14161F] active:scale-[0.96] ${focusRing}`}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#3D4258] transition-colors duration-150 hover:bg-[#14161F]/[0.05] hover:text-[#14161F] active:scale-[0.95] ${focusRing}`}
           >
             <GitHubIcon />
           </a>

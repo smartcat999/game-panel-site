@@ -31,9 +31,17 @@ function renderInline(text: string): ReactNode[] {
     if (linkMatch) {
       const label = linkMatch[1];
       const href = linkMatch[2];
+      const isHash = href.startsWith("#");
       const isInternal = href.startsWith("/");
       const linkClass =
         "font-medium text-[var(--docs-accent)] underline decoration-[var(--docs-accent-soft)] underline-offset-4 transition-colors duration-150 hover:decoration-[var(--docs-accent)]";
+      if (isHash) {
+        return (
+          <a key={idx} href={href} className={linkClass}>
+            {label}
+          </a>
+        );
+      }
       if (isInternal) {
         return (
           <Link key={idx} href={href} className={linkClass}>

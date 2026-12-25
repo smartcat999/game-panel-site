@@ -25,3 +25,8 @@ description: 汇总联机超时、端口冲突、游戏版本不匹配与后台�
 ## 游戏更新后进不去服（版本不匹配）
 
 - 当 Steam 或 Minecraft 客户端发布新版本后，进入对应服务器/镜像站将服务端版本切换到最新版并重新拉取重启即可（升级大版本前建议先点一次「立即备份」）。
+
+## 忘记管理员或成员密码怎么办？
+
+- 若已配置邮箱发信服务，在登录页直接点击 **「忘记密码？」** 即可通过 6 位邮箱验证码自助重置。
+- 若尚未配置邮箱，可在宿主机直接执行 `docker exec gamepanel-lite gamepanel-lite reset-password --user admin` 重置密码。详细步骤见 [邮箱发信与找回密码](/docs/operations/mail-setup)。

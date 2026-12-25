@@ -26,7 +26,7 @@ export function slugifyHeading(raw: string): string {
   const cleaned = raw
     .trim()
     .toLowerCase()
-    .replace(/[`*_~()[\]{}<>'".,!?:;\\/|+]+/g, "")
+    .replace(/[`*_~()[\]{}<>'".,!?:;\\/|+、，。？！：；（）【】《》“”‘’·]+/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");

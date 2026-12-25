@@ -43,11 +43,20 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
     ],
   },
   {
+    id: "registry",
+    title: "镜像与加速",
+    items: [
+      { slug: ["operations", "proxy"], title: "下载慢与代理设置" },
+      { slug: ["registry", "share"], title: "共享镜像与访问令牌" },
+      { slug: ["registry", "connect"], title: "Lite 接入外部镜像站" },
+    ],
+  },
+  {
     id: "operations",
     title: "存档与帮助",
     items: [
       { slug: ["operations", "saves-backup"], title: "存档备份与迁移" },
-      { slug: ["operations", "proxy"], title: "下载慢与代理设置" },
+      { slug: ["operations", "mail-setup"], title: "邮箱发信与找回密码" },
       { slug: ["operations", "faq"], title: "连不上与常见问题" },
     ],
   },

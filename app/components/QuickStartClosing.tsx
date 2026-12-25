@@ -2,30 +2,21 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Check, Copy, Download, ExternalLink } from "lucide-react";
+import { ArrowRight, Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { SITE_LINKS } from "@/app/lib/catalog";
+
+const SAMPLE_ADDRESS = "10.144.0.3:10999";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--site-ring-offset)]";
 
-export default function QuickStartClosing({
-  desktopVersion,
-  liteVersion,
-  windowsUrl,
-  macosUrl,
-}: {
-  desktopVersion: string;
-  liteVersion: string;
-  windowsUrl: string;
-  macosUrl: string;
-}) {
+export default function QuickStartClosing() {
   const reduce = useReducedMotion();
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(SITE_LINKS.installCommand);
+      await navigator.clipboard.writeText(SAMPLE_ADDRESS);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -44,109 +35,144 @@ export default function QuickStartClosing({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-2xl font-bold tracking-tight text-[var(--site-ink)] sm:text-3xl">
-            选好方式，现在就开始
+            开好服，朋友三步直连
           </h2>
           <Link
-            href="/docs/quick-start/choose-edition"
+            href="/docs/networking/overview"
             className={`inline-flex items-center gap-1 text-sm font-semibold text-[var(--site-accent)] hover:underline ${focusRing}`}
           >
-            <span>查看桌面版与服务器版对比</span>
+            <span>查看完整联机教程</span>
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
 
-        <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2">
-          <div className="flex flex-col justify-between rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6 sm:p-7">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[18px] font-bold text-[var(--site-ink)]">
-                  自己电脑开房（桌面版）
-                </h3>
-                <span className="font-mono text-[12.5px] font-medium text-[var(--site-accent)]">
-                  {desktopVersion}
-                </span>
-              </div>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--site-ink-muted)]">
-                适合和朋友临时开黑、玩完即关。无需安装 Docker，下载打开即可建房，自动识别局域网与异地组网地址。
-              </p>
+        <div className="mt-9 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
+          {/* Step 01 */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.36, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col"
+          >
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[15px] font-bold tracking-tight text-[var(--site-accent)]">
+                01
+              </span>
+              <span
+                aria-hidden
+                className="hidden h-px flex-1 md:block"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, var(--site-accent) 42%, transparent 0%)",
+                  backgroundSize: "8px 1px",
+                  backgroundRepeat: "repeat-x",
+                  opacity: 0.32,
+                }}
+              />
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <a
-                href={windowsUrl}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#2B3AE8] px-4 text-[13.5px] font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-[#3545F5] active:scale-[0.98] ${focusRing}`}
+            <h3 className="mt-3.5 text-[17px] font-bold tracking-[-0.015em] text-[var(--site-ink)]">
+              选游戏，一键建房
+            </h3>
+            <p className="mt-2 text-[14px] leading-[1.68] text-[var(--site-ink-muted)]">
+              桌面版双击开房，或 NAS 与云服务器一行命令常驻托管，无需手写启动脚本与繁琐配置。
+            </p>
+
+            <div className="mt-auto pt-4">
+              <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--site-ink-body)]">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/65" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                </span>
+                <span>饥荒联机版 · 运行中</span>
+              </span>
+            </div>
+          </motion.div>
+
+          {/* Step 02 */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.36, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col"
+          >
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[15px] font-bold tracking-tight text-[var(--site-accent)]">
+                02
+              </span>
+              <span
+                aria-hidden
+                className="hidden h-px flex-1 md:block"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, var(--site-accent) 42%, transparent 0%)",
+                  backgroundSize: "8px 1px",
+                  backgroundRepeat: "repeat-x",
+                  opacity: 0.32,
+                }}
+              />
+            </div>
+
+            <h3 className="mt-3.5 text-[17px] font-bold tracking-[-0.015em] text-[var(--site-ink)]">
+              自动识别联机地址
+            </h3>
+            <p className="mt-2 text-[14px] leading-[1.68] text-[var(--site-ink-muted)]">
+              自动检测局域网、EasyTier、Tailscale 与公网 IPv6 地址，支持一键放行系统防火墙端口。
+            </p>
+
+            <div className="mt-auto pt-4">
+              <button
+                type="button"
+                onClick={handleCopy}
+                aria-label="复制示例联机地址"
+                className={`inline-flex items-center gap-2.5 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] px-3 py-1.5 font-mono text-[12.5px] text-[var(--site-ink-body)] transition-colors hover:border-[var(--site-border-strong)] hover:text-[var(--site-ink)] active:scale-[0.98] ${focusRing}`}
               >
-                <Download className="h-4 w-4" aria-hidden />
-                <span>Windows 版</span>
-              </a>
-              <a
-                href={macosUrl}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--site-btn-secondary-border)] bg-[var(--site-btn-secondary-bg)] px-4 text-[13.5px] font-semibold text-[var(--site-ink)] transition-[transform,border-color,color] duration-150 hover:border-[var(--site-accent)] hover:text-[var(--site-accent)] active:scale-[0.98] ${focusRing}`}
-              >
-                <Download className="h-4 w-4" aria-hidden />
-                <span>macOS 版</span>
-              </a>
+                <span>{SAMPLE_ADDRESS}</span>
+                {copied ? (
+                  <span className="inline-flex items-center gap-1 font-sans text-[11.5px] font-medium text-emerald-500">
+                    <Check className="h-3.5 w-3.5" aria-hidden />
+                    已复制
+                  </span>
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-[var(--site-ink-subtle)]" aria-hidden />
+                )}
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Step 03 */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.36, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col"
+          >
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[15px] font-bold tracking-tight text-[var(--site-accent)]">
+                03
+              </span>
+            </div>
+
+            <h3 className="mt-3.5 text-[17px] font-bold tracking-[-0.015em] text-[var(--site-ink)]">
+              好友复制即进服
+            </h3>
+            <p className="mt-2 text-[14px] leading-[1.68] text-[var(--site-ink-muted)]">
+              把地址发给群友，粘贴直连即可开黑；世界存档支持定时自动备份与一键回档防崩档。
+            </p>
+
+            <div className="mt-auto pt-4">
               <Link
-                href="/docs/quick-start/desktop"
-                className={`ml-auto inline-flex items-center gap-1 text-[13.5px] font-medium text-[var(--site-ink-muted)] transition-colors hover:text-[var(--site-accent)] ${focusRing}`}
+                href="/docs/games/dst"
+                className={`inline-flex items-center gap-1 text-[13.5px] font-semibold text-[var(--site-accent)] transition-colors hover:underline ${focusRing}`}
               >
-                <span>安装教程</span>
+                <span>看《饥荒》图文联机示例</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
             </div>
-          </div>
-
-          <div className="flex flex-col justify-between rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6 sm:p-7">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[18px] font-bold text-[var(--site-ink)]">
-                  NAS / 云服务器长驻（Lite）
-                </h3>
-                <span className="font-mono text-[12.5px] font-medium text-[var(--site-accent)]">
-                  {liteVersion}
-                </span>
-              </div>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--site-ink-muted)]">
-                适合 24 小时常驻联机服。默认托管于阿里云杭州国内镜像，浏览器里统一管理多台游戏服与定时备份。
-              </p>
-            </div>
-
-            <div className="mt-6 space-y-2.5">
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.1] bg-[#141827] px-3.5 py-2">
-                <code className="no-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px] text-[#EEF1FA]">
-                  {SITE_LINKS.installCommand}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => void handleCopy()}
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium transition-colors duration-150 active:scale-[0.95] ${focusRing} ${
-                    copied ? "text-emerald-400" : "text-[#C5CCE3] hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  <span>{copied ? "已复制" : "复制"}</span>
-                </button>
-              </div>
-              <div className="flex items-center justify-between text-[13px] text-[var(--site-ink-muted)]">
-                <a
-                  href={SITE_LINKS.demo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[var(--site-accent)] hover:underline"
-                >
-                  <span>打开在线演示站</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                </a>
-                <Link
-                  href="/docs/quick-start/lite-deploy"
-                  className="inline-flex items-center gap-1 font-medium hover:text-[var(--site-accent)]"
-                >
-                  <span>部署教程</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                </Link>
-              </div>
-            </div>
-          </div>
+          </motion.div>
         </div>
       </motion.div>
     </section>

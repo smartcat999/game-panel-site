@@ -69,12 +69,7 @@ export default function HomePage() {
 
         <GameShowcaseGrid />
 
-        <QuickStartClosing
-          desktopVersion={desktopVersion}
-          liteVersion={liteVersion}
-          windowsUrl={windowsUrl}
-          macosUrl={macosUrl}
-        />
+        <QuickStartClosing />
       </main>
 
       <SiteFooter />

@@ -176,6 +176,7 @@ async function createGitHubIssue(params: {
   repo: string;
   ticketId: string;
   meta: CategoryMeta;
+  summary: string;
   content: string;
   contact: string;
   environment: string;
@@ -185,7 +186,7 @@ async function createGitHubIssue(params: {
 }): Promise<{ number: number; url: string } | null> {
   if (!params.token) return null;
 
-  const firstLine = params.content.split(/\r?\n/)[0]?.trim() || params.content;
+  const firstLine = params.summary || params.content.split(/\r?\n/)[0]?.trim() || params.content;
   const titleSummary = firstLine.length > 52 ? `${firstLine.slice(0, 52)}...` : firstLine;
   const bodyLines = [
     `> 官网零登录反馈自动归档 · 编号 \`${params.ticketId}\``,
@@ -244,6 +245,7 @@ async function sendFeishuCard(params: {
   secret: string;
   ticketId: string;
   meta: CategoryMeta;
+  summary: string;
   content: string;
   contact: string;
   environment: string;
@@ -283,12 +285,16 @@ async function sendFeishuCard(params: {
     });
   }
 
+  const detailBlock = params.summary
+    ? `**摘要**：${params.summary}\n\n**详细说明**\n${params.content}`
+    : `**详细说明**\n${params.content}`;
+
   const elements: Record<string, unknown>[] = [
     { tag: "div", fields },
     { tag: "hr" },
     {
       tag: "div",
-      text: { tag: "lark_md", content: `**详细说明**\n${params.content}` },
+      text: { tag: "lark_md", content: detailBlock },
     },
   ];
 
@@ -374,6 +380,7 @@ async function sendFeishuCard(params: {
 
 async function parsePayload(request: Request): Promise<{
   category: string;
+  summary: string;
   content: string;
   contact: string;
   environment: string;
@@ -395,6 +402,7 @@ async function parsePayload(request: Request): Promise<{
         .filter((v): v is File => v instanceof File && v.size > 0);
       return {
         category: getStr("category"),
+        summary: getStr("summary"),
         content: getStr("content"),
         contact: getStr("contact"),
         environment: getStr("environment"),
@@ -415,6 +423,7 @@ async function parsePayload(request: Request): Promise<{
     const getStr = (k: string) => (typeof obj[k] === "string" ? obj[k] : "");
     return {
       category: getStr("category"),
+      summary: getStr("summary"),
       content: getStr("content"),
       contact: getStr("contact"),
       environment: getStr("environment"),
@@ -467,9 +476,10 @@ export async function POST(request: Request) {
   const meta = CATEGORY_MAP[category];
 
   const content = payload.content.trim();
-  if (content.length < 4 || content.length > 3000) {
+  const minLen = payload.files.length > 0 ? 2 : 4;
+  if (content.length < minLen || content.length > 3000) {
     return NextResponse.json(
-      { ok: false, error: "详细说明需在 4 到 3000 字之间。" },
+      { ok: false, error: `详细说明需在 ${minLen} 到 3000 字之间。` },
       { status: 400 }
     );
   }
@@ -534,6 +544,7 @@ export async function POST(request: Request) {
     }
   }
 
+  const summary = sanitizeLine(payload.summary, 80);
   const contact = sanitizeLine(payload.contact, 120);
   const environment = sanitizeLine(payload.environment, 64);
   const clientInfo = sanitizeLine(payload.clientInfo, 96);
@@ -544,6 +555,7 @@ export async function POST(request: Request) {
     repo: feedback.github.repo,
     ticketId,
     meta,
+    summary,
     content,
     contact,
     environment,
@@ -557,6 +569,7 @@ export async function POST(request: Request) {
     secret: feedback.feishu.secret,
     ticketId,
     meta,
+    summary,
     content,
     contact,
     environment,

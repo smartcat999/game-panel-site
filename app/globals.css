@@ -9,12 +9,102 @@
 }
 
 :root {
-  --bg-canvas: #f5f7fd;
+  --bg-canvas: #f8faff;
   --bg-surface: #ffffff;
   --border-subtle: #e3e6f2;
   --ink-primary: #14161f;
   --ink-secondary: #5b6075;
   --accent-cobalt: #2b3ae8;
+
+  /* Unified site Light/Dark tokens */
+  --site-bg: #f8faff;
+  --site-surface: #ffffff;
+  --site-surface-subtle: #fafbfd;
+  --site-surface-hover: rgba(20, 22, 31, 0.05);
+  --site-header-scrolled: rgba(255, 255, 255, 0.88);
+  --site-border: #dce3f5;
+  --site-border-subtle: #e5e9f6;
+  --site-border-strong: #b8c4f6;
+  --site-ink: #14161f;
+  --site-ink-body: #3d4258;
+  --site-ink-muted: #5b6075;
+  --site-ink-subtle: #6b7280;
+  --site-accent: #2b3ae8;
+  --site-accent-soft: #eef1ff;
+  --site-cta-bg: #14161f;
+  --site-cta-ink: #ffffff;
+  --site-btn-secondary-bg: #ffffff;
+  --site-btn-secondary-border: #d4dcf2;
+  --site-bezel-bg: #ffffff;
+  --site-bezel-border: #e3e7f5;
+  --site-grid-line: rgba(43, 58, 232, 0.055);
+  --site-hero-glow: radial-gradient(
+    ellipse 75% 55% at 50% 0%,
+    rgba(43, 58, 232, 0.11) 0%,
+    rgba(99, 128, 255, 0.04) 48%,
+    transparent 78%
+  );
+  --site-ring-offset: #f8faff;
+}
+
+html[data-docs-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #080b16;
+  --bg-surface: #111626;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --ink-primary: #eef2ff;
+  --ink-secondary: #94a0bc;
+
+  --site-bg: #080b16;
+  --site-surface: #111626;
+  --site-surface-subtle: #151c30;
+  --site-surface-hover: rgba(255, 255, 255, 0.07);
+  --site-header-scrolled: rgba(8, 11, 22, 0.86);
+  --site-border: rgba(255, 255, 255, 0.11);
+  --site-border-subtle: rgba(255, 255, 255, 0.08);
+  --site-border-strong: rgba(123, 141, 255, 0.48);
+  --site-ink: #eef2ff;
+  --site-ink-body: #c3cde4;
+  --site-ink-muted: #94a0bc;
+  --site-ink-subtle: #7e8ba8;
+  --site-accent: #7b8dff;
+  --site-accent-soft: rgba(123, 141, 255, 0.16);
+  --site-cta-bg: #2b3ae8;
+  --site-cta-ink: #ffffff;
+  --site-btn-secondary-bg: #151c30;
+  --site-btn-secondary-border: rgba(255, 255, 255, 0.15);
+  --site-bezel-bg: #171f36;
+  --site-bezel-border: rgba(255, 255, 255, 0.14);
+  --site-grid-line: rgba(123, 141, 255, 0.075);
+  --site-hero-glow: radial-gradient(
+    ellipse 78% 58% at 50% 0%,
+    rgba(43, 58, 232, 0.34) 0%,
+    rgba(56, 189, 248, 0.1) 46%,
+    transparent 78%
+  );
+  --site-ring-offset: #080b16;
+}
+
+/* Global zero-hydration-mismatch Sun/Moon icon visibility */
+.docs-theme-icon-sun {
+  display: none;
+}
+.docs-theme-icon-moon {
+  display: block;
+}
+html[data-docs-theme="dark"] .docs-theme-icon-sun {
+  display: block;
+}
+html[data-docs-theme="dark"] .docs-theme-icon-moon {
+  display: none;
+}
+
+html[data-docs-theme="dark"] .site-screen-img {
+  filter: brightness(0.92) contrast(1.03);
+  transition: filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-docs-theme="dark"] .site-screen-img:hover {
+  filter: brightness(0.98) contrast(1.01);
 }
 
 * {

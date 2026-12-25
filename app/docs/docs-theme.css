@@ -96,28 +96,11 @@ html[data-docs-theme="dark"] .docs-root {
   --docs-ring-offset: #0c0f1a;
 }
 
-/* Keep overscroll background seamless while browsing /docs */
-html[data-docs-theme="light"],
-html[data-docs-theme="light"] body {
-  background-color: #ffffff;
-}
-html[data-docs-theme="dark"],
-html[data-docs-theme="dark"] body {
-  background-color: #0c0f1a;
-}
-
-/* Zero-hydration-mismatch theme icon visibility */
-.docs-theme-icon-sun {
-  display: none;
-}
-.docs-theme-icon-moon {
-  display: block;
-}
-html[data-docs-theme="dark"] .docs-theme-icon-sun {
-  display: block;
-}
-html[data-docs-theme="dark"] .docs-theme-icon-moon {
-  display: none;
+/* Keep overscroll background aligned with unified site theme */
+html[data-docs-theme="dark"] .docs-root {
+  --docs-bg: #080b16;
+  --docs-bg-header: rgba(8, 11, 22, 0.88);
+  --docs-ring-offset: #080b16;
 }
 
 /* Soften bright screenshots in dark mode for comfortable night reading */

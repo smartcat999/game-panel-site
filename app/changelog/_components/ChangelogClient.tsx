@@ -14,12 +14,12 @@ import {
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import LogoMark from "@/app/components/LogoMark";
 import { SITE_LINKS } from "@/app/lib/catalog";
+import { syncSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
 import type { MarkdownBlock } from "@/app/docs/_lib/markdown";
 import type { ArchivedRelease, ReleaseEntry, ReleaseProduct } from "../_lib/releases";
 
 type ProductFilter = "all" | ReleaseProduct;
 
-const THEME_STORAGE_KEY = "gp-docs-theme";
 const INSTALL_COMMAND = "curl -fsSL https://gamepanel.site/install.sh | bash";
 const INLINE_RE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
 
@@ -186,24 +186,13 @@ export function ChangelogClient({
   const [archiveOpen, setArchiveOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const theme = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
-      document.documentElement.setAttribute("data-docs-theme", theme);
-    } catch {
-      /* ignore storage restrictions */
-    }
+    syncSiteTheme();
 
     const params = new URLSearchParams(window.location.search);
     const p = params.get("product");
     if (p === "desktop" || p === "lite") {
       setFilter(p);
     }
-
-    return () => {
-      document.documentElement.removeAttribute("data-docs-theme");
-    };
   }, []);
 
   function updateFilter(next: ProductFilter) {
@@ -222,14 +211,7 @@ export function ChangelogClient({
   }
 
   function toggleTheme() {
-    const current = document.documentElement.getAttribute("data-docs-theme");
-    const next = current === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-docs-theme", next);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      /* ignore storage restrictions */
-    }
+    toggleSiteTheme();
   }
 
   const desktopCount = useMemo(

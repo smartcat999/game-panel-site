@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
+import { SITE_THEME_INIT_SCRIPT } from "./lib/theme";
 
 export const metadata: Metadata = {
   title: "GamePanel — 开源多人联机游戏服务器面板",
   description:
-    "现代化、声明式、开箱即用的开源游戏服务器管理面板。内置 33+ 款主流多人联机游戏模板、创意工坊直装、自动存档备份与玩家社区活动工具。",
+    "支持 41 款热门联机游戏的开源开服面板，个人电脑双击开房或 NAS / 云服务器一键托管，内置创意工坊模组直装、自动备份与图文文档。",
   metadataBase: new URL("https://gamepanel.site"),
 };
 
@@ -13,7 +14,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SITE_THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         {children}
         <Script

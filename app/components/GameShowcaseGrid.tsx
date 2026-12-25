@@ -14,7 +14,7 @@ import {
 
 const SPRING = { type: "spring" as const, stiffness: 540, damping: 38 };
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B3AE8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFF]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--site-ring-offset)]";
 
 function restingPose(colIdx: number): { ry: number; rz: number; ty: number } {
   switch (colIdx) {
@@ -93,13 +93,13 @@ function DepthGameCard({
           transformStyle: "preserve-3d",
           willChange: "transform",
         }}
-        className={`group block rounded-2xl border bg-white p-1.5 transition-[transform,box-shadow,border-color] duration-300 ease-out ${focusRing} ${
+        className={`group block rounded-2xl border bg-[var(--site-bezel-bg)] p-1.5 transition-[transform,box-shadow,border-color] duration-300 ease-out ${focusRing} ${
           hover
-            ? "border-[#B8C4F6] shadow-[0_24px_46px_-18px_rgba(43,58,232,0.32),0_8px_20px_-10px_rgba(20,22,31,0.16)]"
-            : "border-[#E3E7F5] shadow-[0_14px_30px_-18px_rgba(20,22,31,0.22)]"
+            ? "border-[var(--site-border-strong)] shadow-[0_24px_46px_-18px_rgba(43,58,232,0.34),0_8px_20px_-10px_rgba(4,8,20,0.28)]"
+            : "border-[var(--site-bezel-border)] shadow-[0_14px_30px_-18px_rgba(4,8,20,0.28)]"
         }`}
       >
-        <div className="relative aspect-[3/4] overflow-hidden rounded-[12px] bg-[#DCE3FF]">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-[12px] bg-[#1D2542]">
           <Image
             src={game.cover}
             alt={game.name}
@@ -168,7 +168,7 @@ export default function GameShowcaseGrid() {
         className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,transparent_0%,#000_18%,#000_82%,transparent_100%)]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(43,58,232,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(43,58,232,0.055) 1px, transparent 1px)",
+            "linear-gradient(to right, var(--site-grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--site-grid-line) 1px, transparent 1px)",
           backgroundSize: "52px 52px",
         }}
       />
@@ -182,18 +182,17 @@ export default function GameShowcaseGrid() {
           className="flex flex-wrap items-end justify-between gap-4"
         >
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-[#14161F] sm:text-4xl">
+            <h2 className="text-3xl font-bold tracking-tight text-[var(--site-ink)] sm:text-4xl">
               41 款热门游戏，开箱即玩
             </h2>
-            <p className="mt-2 text-[15px] text-[#5B6075]">
+            <p className="mt-2 text-[15px] text-[var(--site-ink-muted)]">
               31 款内置 Modrinth 与创意工坊一键模组，另支持任意自定义 Docker 镜像
             </p>
           </div>
 
-          {/* Search box right in header for instant lookup */}
           <div className="relative w-full sm:w-[272px]">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--site-ink-subtle)]"
               aria-hidden
             />
             <input
@@ -202,12 +201,11 @@ export default function GameShowcaseGrid() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜游戏名，如 饥荒 / 帕鲁 / 七日杀..."
               aria-label="搜索支持的游戏"
-              className={`h-9 w-full rounded-lg border border-[#DCE3F5] bg-white pl-9 pr-3 text-[13.5px] text-[#14161F] placeholder:text-[#6B7280] transition-colors focus:border-[#2B3AE8] ${focusRing}`}
+              className={`h-9 w-full rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] pl-9 pr-3 text-[13.5px] text-[var(--site-ink)] placeholder:text-[var(--site-ink-subtle)] transition-colors focus:border-[var(--site-accent)] ${focusRing}`}
             />
           </div>
         </motion.div>
 
-        {/* 10 Featured 3D Collectible Cover Cards */}
         {!isFiltering && (
           <div className="-mx-5 mt-10 grid snap-x snap-mandatory auto-cols-[72%] grid-flow-col gap-5 overflow-x-auto px-5 pb-6 pt-3 sm:auto-cols-[42%] lg:mx-0 lg:grid-flow-row lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 lg:overflow-visible lg:px-0">
             {FEATURED_GAMES.map((game, idx) => (
@@ -216,9 +214,8 @@ export default function GameShowcaseGrid() {
           </div>
         )}
 
-        {/* Expandable Real 41-Game Searchable Catalog */}
         <div className={isFiltering ? "mt-6" : "mt-4"}>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E7F5] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--site-border-subtle)] pb-3">
             <div role="tablist" aria-label="按游戏类型筛选" className="flex flex-wrap items-center gap-5">
               {SUPPORTED_GAME_CATEGORIES.map((cat) => {
                 const active = category === cat.id;
@@ -234,8 +231,8 @@ export default function GameShowcaseGrid() {
                     }}
                     className={`relative pb-1 text-[13.5px] transition-colors duration-150 ${focusRing} ${
                       active
-                        ? "font-semibold text-[#14161F]"
-                        : "font-medium text-[#5B6075] hover:text-[#14161F]"
+                        ? "font-semibold text-[var(--site-ink)]"
+                        : "font-medium text-[var(--site-ink-muted)] hover:text-[var(--site-ink)]"
                     }`}
                   >
                     <span>{cat.label}</span>
@@ -244,7 +241,7 @@ export default function GameShowcaseGrid() {
                         layoutId="games-cat-line"
                         transition={reduce ? { duration: 0 } : SPRING}
                         aria-hidden
-                        className="absolute inset-x-0 -bottom-[13px] h-0.5 bg-[#2B3AE8]"
+                        className="absolute inset-x-0 -bottom-[13px] h-0.5 bg-[var(--site-accent)]"
                       />
                     )}
                   </button>
@@ -257,7 +254,7 @@ export default function GameShowcaseGrid() {
                 type="button"
                 onClick={() => setCatalogOpen((v) => !v)}
                 aria-expanded={showFullList}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[13px] font-semibold text-[#2B3AE8] transition-colors hover:bg-[#EEF1FF] ${focusRing}`}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[13px] font-semibold text-[var(--site-accent)] transition-colors hover:bg-[var(--site-accent-soft)] ${focusRing}`}
               >
                 <span>{showFullList ? "收起完整清单" : "展开全部 41 款支持清单"}</span>
                 <ChevronDown
@@ -278,28 +275,30 @@ export default function GameShowcaseGrid() {
                 className="overflow-hidden"
               >
                 {filteredGames.length === 0 ? (
-                  <div className="py-10 text-center text-[14px] text-[#5B6075]">
+                  <div className="py-10 text-center text-[14px] text-[var(--site-ink-muted)]">
                     暂未找到「{query}」，也可以在 Lite 面板中直接通过「自定义容器镜像」运行任意专用服务端。
                   </div>
                 ) : (
                   <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                     {filteredGames.map((game) => {
                       const inner = (
-                        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E9F6] bg-white px-3.5 py-2.5 transition-colors duration-150 hover:border-[#B8C4F6] hover:bg-[#FAFBFD]">
+                        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--site-border-subtle)] bg-[var(--site-surface)] px-3.5 py-2.5 transition-colors duration-150 hover:border-[var(--site-border-strong)] hover:bg-[var(--site-surface-subtle)]">
                           <div className="min-w-0">
-                            <div className="truncate text-[13.5px] font-semibold text-[#14161F]">
+                            <div className="truncate text-[13.5px] font-semibold text-[var(--site-ink)]">
                               {game.name}
                             </div>
-                            <div className="truncate text-[11.5px] text-[#6B7280]">{game.enName}</div>
+                            <div className="truncate text-[11.5px] text-[var(--site-ink-subtle)]">
+                              {game.enName}
+                            </div>
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
                             {game.hasMods && (
-                              <span className="rounded bg-[#EEF1FF] px-1.5 py-0.5 text-[11px] font-medium text-[#2B3AE8]">
+                              <span className="rounded bg-[var(--site-accent-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--site-accent)]">
                                 模组
                               </span>
                             )}
                             {game.docHref && (
-                              <ArrowRight className="h-3.5 w-3.5 text-[#2B3AE8]" aria-hidden />
+                              <ArrowRight className="h-3.5 w-3.5 text-[var(--site-accent)]" aria-hidden />
                             )}
                           </div>
                         </div>

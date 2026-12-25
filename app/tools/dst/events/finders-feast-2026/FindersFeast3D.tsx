@@ -241,6 +241,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 1.65,
     camZ: 8.15,
   },
+  {
+    day: 25,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day25-wendy.png",
+    height: 1.5,
+    x: 2.55,
+    z: 3.65,
+    camX: 3.45,
+    camZ: 8.15,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

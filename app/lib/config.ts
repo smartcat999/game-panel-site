@@ -12,15 +12,26 @@ import path from "node:path";
  */
 export interface SiteConfig {
   configPath: string | null;
+  site: {
+    publicBaseUrl: string;
+  };
   feedback: {
     enabled: boolean;
     rateLimit: {
       maxRequests: number;
       windowSeconds: number;
     };
+    attachments: {
+      maxFiles: number;
+      maxFileSizeKB: number;
+      storageDir: string;
+      retentionDays: number;
+    };
     feishu: {
       webhookUrl: string;
       secret: string;
+      appId: string;
+      appSecret: string;
     };
     github: {
       token: string;
@@ -81,10 +92,6 @@ function parseScalar(raw: string): string | number | boolean {
   return expanded;
 }
 
-/**
- * Minimal, deterministic YAML mapping parser supporting nested keys,
- * comments, quoted strings, booleans, integers, and `${ENV:-default}` expansion.
- */
 function parseSimpleYaml(source: string): RawMap {
   const root: RawMap = {};
   const stack: Array<{ indent: number; target: RawMap }> = [{ indent: -1, target: root }];
@@ -158,47 +165,72 @@ function resolveConfigFilePath(): string | null {
 }
 
 function buildConfig(yamlDoc: RawMap, configPath: string | null): SiteConfig {
-  const yamlEnabled = getNested(yamlDoc, ["feedback", "enabled"]);
-  const yamlMax = getNested(yamlDoc, ["feedback", "rateLimit", "maxRequests"]);
-  const yamlWindow = getNested(yamlDoc, ["feedback", "rateLimit", "windowSeconds"]);
-  const yamlFeishuUrl = getNested(yamlDoc, ["feedback", "feishu", "webhookUrl"]);
-  const yamlFeishuSecret = getNested(yamlDoc, ["feedback", "feishu", "secret"]);
-  const yamlGithubToken = getNested(yamlDoc, ["feedback", "github", "token"]);
-  const yamlGithubRepo = getNested(yamlDoc, ["feedback", "github", "repo"]);
-
   const env = process.env;
+  const defaultStorageDir = path.join(process.cwd(), "data", "feedback-uploads");
+
+  const publicBaseUrl = (
+    env.GP_SITE_PUBLIC_BASE_URL?.trim() ||
+    asString(getNested(yamlDoc, ["site", "publicBaseUrl"]), "")
+  ).replace(/\/+$/, "");
+
   return {
     configPath,
+    site: {
+      publicBaseUrl,
+    },
     feedback: {
       enabled:
         env.GP_FEEDBACK_ENABLED !== undefined
           ? asBool(env.GP_FEEDBACK_ENABLED, true)
-          : asBool(yamlEnabled, true),
+          : asBool(getNested(yamlDoc, ["feedback", "enabled"]), true),
       rateLimit: {
         maxRequests:
           env.GP_FEEDBACK_RATE_LIMIT_MAX !== undefined
             ? asPositiveInt(env.GP_FEEDBACK_RATE_LIMIT_MAX, 5)
-            : asPositiveInt(yamlMax, 5),
+            : asPositiveInt(getNested(yamlDoc, ["feedback", "rateLimit", "maxRequests"]), 5),
         windowSeconds:
           env.GP_FEEDBACK_RATE_LIMIT_WINDOW_SECONDS !== undefined
             ? asPositiveInt(env.GP_FEEDBACK_RATE_LIMIT_WINDOW_SECONDS, 600)
-            : asPositiveInt(yamlWindow, 600),
+            : asPositiveInt(getNested(yamlDoc, ["feedback", "rateLimit", "windowSeconds"]), 600),
+      },
+      attachments: {
+        maxFiles:
+          env.GP_FEEDBACK_MAX_FILES !== undefined
+            ? asPositiveInt(env.GP_FEEDBACK_MAX_FILES, 3)
+            : asPositiveInt(getNested(yamlDoc, ["feedback", "attachments", "maxFiles"]), 3),
+        maxFileSizeKB:
+          env.GP_FEEDBACK_MAX_FILE_SIZE_KB !== undefined
+            ? asPositiveInt(env.GP_FEEDBACK_MAX_FILE_SIZE_KB, 1536)
+            : asPositiveInt(getNested(yamlDoc, ["feedback", "attachments", "maxFileSizeKB"]), 1536),
+        storageDir:
+          env.GP_FEEDBACK_STORAGE_DIR?.trim() ||
+          asString(getNested(yamlDoc, ["feedback", "attachments", "storageDir"]), defaultStorageDir),
+        retentionDays:
+          env.GP_FEEDBACK_RETENTION_DAYS !== undefined
+            ? asPositiveInt(env.GP_FEEDBACK_RETENTION_DAYS, 30)
+            : asPositiveInt(getNested(yamlDoc, ["feedback", "attachments", "retentionDays"]), 30),
       },
       feishu: {
         webhookUrl:
           env.GP_FEEDBACK_FEISHU_WEBHOOK_URL?.trim() ||
-          asString(yamlFeishuUrl, ""),
+          asString(getNested(yamlDoc, ["feedback", "feishu", "webhookUrl"]), ""),
         secret:
           env.GP_FEEDBACK_FEISHU_SECRET?.trim() ||
-          asString(yamlFeishuSecret, ""),
+          asString(getNested(yamlDoc, ["feedback", "feishu", "secret"]), ""),
+        appId:
+          env.GP_FEEDBACK_FEISHU_APP_ID?.trim() ||
+          asString(getNested(yamlDoc, ["feedback", "feishu", "appId"]), ""),
+        appSecret:
+          env.GP_FEEDBACK_FEISHU_APP_SECRET?.trim() ||
+          asString(getNested(yamlDoc, ["feedback", "feishu", "appSecret"]), ""),
       },
       github: {
         token:
           env.GP_FEEDBACK_GITHUB_TOKEN?.trim() ||
-          asString(yamlGithubToken, ""),
+          asString(getNested(yamlDoc, ["feedback", "github", "token"]), ""),
         repo:
           env.GP_FEEDBACK_GITHUB_REPO?.trim() ||
-          asString(yamlGithubRepo, "smartcat999/game-panel-lite"),
+          asString(getNested(yamlDoc, ["feedback", "github", "repo"]), "smartcat999/game-panel-lite"),
       },
     },
   };

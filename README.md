@@ -27,10 +27,11 @@
 docker run -d --name gamepanel-site --restart unless-stopped \
   -p 3000:3000 \
   -v /etc/gamepanel/site.yaml:/etc/gamepanel/site.yaml:ro \
+  -v /var/lib/gamepanel-site/feedback-uploads:/app/data/feedback-uploads \
   registry.cn-hangzhou.aliyuncs.com/gamepanel-lite/gamepanel-site:latest
 ```
 
-也可通过 `GP_CONFIG` 指定自定义路径，或用 `GP_FEEDBACK_FEISHU_WEBHOOK_URL` / `GP_FEEDBACK_FEISHU_SECRET` / `GP_FEEDBACK_GITHUB_TOKEN` 等 `GP_*` 环境变量单独覆盖。
+也可通过 `GP_CONFIG` 指定自定义路径，或用 `GP_FEEDBACK_FEISHU_WEBHOOK_URL` / `GP_FEEDBACK_FEISHU_SECRET` / `GP_FEEDBACK_FEISHU_APP_ID` / `GP_FEEDBACK_FEISHU_APP_SECRET` / `GP_FEEDBACK_GITHUB_TOKEN` 等 `GP_*` 环境变量单独覆盖。若配置了飞书自建应用的 `appId` + `appSecret`（`im:resource` 权限），用户上传的截图将直接内嵌显示在飞书卡片中；未配置时自动降级为同域截图直链。
 
 ## 本地开发与校验
 

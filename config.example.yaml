@@ -10,6 +10,10 @@
 # environment variable overrides. Changes to the mounted YAML file hot-reload
 # automatically without restarting the container.
 
+site:
+  # Public origin used to build screenshot links in Feishu / GitHub Issues (env: GP_SITE_PUBLIC_BASE_URL)
+  publicBaseUrl: ${GP_SITE_PUBLIC_BASE_URL:-https://gamepanel.site}
+
 feedback:
   # Enable or disable POST /api/feedback (env: GP_FEEDBACK_ENABLED)
   enabled: true
@@ -20,11 +24,24 @@ feedback:
     # Sliding window duration in seconds (env: GP_FEEDBACK_RATE_LIMIT_WINDOW_SECONDS)
     windowSeconds: 600
 
+  attachments:
+    # Maximum screenshots per submission (env: GP_FEEDBACK_MAX_FILES)
+    maxFiles: 3
+    # Maximum size per compressed image in KB (env: GP_FEEDBACK_MAX_FILE_SIZE_KB)
+    maxFileSizeKB: 1536
+    # Persistent directory for uploaded screenshots (env: GP_FEEDBACK_STORAGE_DIR)
+    storageDir: ${GP_FEEDBACK_STORAGE_DIR:-/app/data/feedback-uploads}
+    # Auto-delete uploaded screenshots older than N days (env: GP_FEEDBACK_RETENTION_DAYS)
+    retentionDays: 30
+
   feishu:
     # Feishu custom bot webhook URL (env: GP_FEEDBACK_FEISHU_WEBHOOK_URL)
     webhookUrl: ${GP_FEEDBACK_FEISHU_WEBHOOK_URL:-}
     # Optional Feishu bot HMAC-SHA256 signing secret (env: GP_FEEDBACK_FEISHU_SECRET)
     secret: ${GP_FEEDBACK_FEISHU_SECRET:-}
+    # Optional Feishu App credentials (im:resource permission) to embed native full-size images inside cards
+    appId: ${GP_FEEDBACK_FEISHU_APP_ID:-}
+    appSecret: ${GP_FEEDBACK_FEISHU_APP_SECRET:-}
 
   github:
     # Optional GitHub PAT (issues:write) to auto-archive feedback as GitHub Issues (env: GP_FEEDBACK_GITHUB_TOKEN)

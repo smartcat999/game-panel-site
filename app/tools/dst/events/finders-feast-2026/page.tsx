@@ -17,16 +17,46 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { EventInvitation, RewardCalendar } from "../../_components/EventPaper";
-import { WINTERS_FEAST_HREF } from "../../_lib/events";
+import { RewardCalendar } from "../../_components/EventPaper";
 import { WinterEventHeader } from "../../_components/WinterEventHeader";
-import { DstBrandLinks } from "../../_components/DstBrandLinks";
 import { DAY_QUESTS, EVENT_CONFIG, KLEI_LINKS } from "./data";
 import { FindersFeast3D } from "./FindersFeast3D";
 import { InteractivePinMapModal } from "./InteractivePinMapModal";
 import styles from "./rewards.module.css";
 
-type ModalKind = null | "annotated" | "calendar" | "invite" | "vault" | "radar";
+type ModalKind = null | "annotated" | "calendar" | "vault" | "radar";
+
+function parseFeastUrl(search: string): { day: number; modal: ModalKind } {
+  const params = new URLSearchParams(search);
+  const rawDay = Number.parseInt(params.get("day") ?? "", 10);
+  const day =
+    Number.isFinite(rawDay) && rawDay >= 1 && rawDay <= EVENT_CONFIG.unlockedDays
+      ? rawDay
+      : EVENT_CONFIG.latestDay;
+
+  const view = params.get("view")?.toLowerCase();
+  const panel = params.get("panel")?.toLowerCase();
+  let modal: ModalKind = null;
+  if (view === "map" || panel === "map") modal = "annotated";
+  else if (panel === "calendar" || panel === "vault" || panel === "radar") modal = panel;
+
+  return { day, modal };
+}
+
+function buildFeastUrl(pathname: string, day: number, modal: ModalKind): string {
+  const params = new URLSearchParams();
+  if (modal === "annotated") {
+    params.set("day", String(day));
+    params.set("view", "map");
+  } else if (modal !== null) {
+    if (day !== EVENT_CONFIG.latestDay) params.set("day", String(day));
+    params.set("panel", modal);
+  } else if (day !== EVENT_CONFIG.latestDay) {
+    params.set("day", String(day));
+  }
+  const qs = params.toString();
+  return qs ? `${pathname}?${qs}` : pathname;
+}
 
 export default function FindersFeastSubPage() {
   const [selectedDay, setSelectedDay] = useState<number>(EVENT_CONFIG.latestDay);
@@ -36,6 +66,52 @@ export default function FindersFeastSubPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const mutedRef = useRef<boolean>(false);
   const dockTrackRef = useRef<HTMLDivElement | null>(null);
+  const dayRef = useRef<number>(EVENT_CONFIG.latestDay);
+  const modalRef = useRef<ModalKind>(null);
+
+  // Sync URL query params (?day=26, ?view=map, ?panel=radar|vault|calendar) on mount & browser back/forward
+  useEffect(() => {
+    const applyFromLocation = () => {
+      const parsed = parseFeastUrl(window.location.search);
+      dayRef.current = parsed.day;
+      modalRef.current = parsed.modal;
+      setSelectedDay(parsed.day);
+      setModal(parsed.modal);
+    };
+    applyFromLocation();
+    window.addEventListener("popstate", applyFromLocation);
+    return () => window.removeEventListener("popstate", applyFromLocation);
+  }, []);
+
+  const selectDay = useCallback((next: number | ((prev: number) => number)) => {
+    const resolved = typeof next === "function" ? next(dayRef.current) : next;
+    const clamped = Math.max(1, Math.min(EVENT_CONFIG.unlockedDays, resolved));
+    dayRef.current = clamped;
+    setSelectedDay(clamped);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", buildFeastUrl(window.location.pathname, clamped, modalRef.current));
+    }
+  }, []);
+
+  const openModal = useCallback((nextModal: Exclude<ModalKind, null>) => {
+    modalRef.current = nextModal;
+    setModal(nextModal);
+    if (typeof window !== "undefined") {
+      window.history.pushState(
+        { modal: nextModal },
+        "",
+        buildFeastUrl(window.location.pathname, dayRef.current, nextModal)
+      );
+    }
+  }, []);
+
+  const closeModal = useCallback(() => {
+    modalRef.current = null;
+    setModal(null);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", buildFeastUrl(window.location.pathname, dayRef.current, null));
+    }
+  }, []);
 
   const ensureAudio = useCallback(() => {
     if (!audioRef.current) {
@@ -108,14 +184,14 @@ export default function FindersFeastSubPage() {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.key === "ArrowLeft") {
-        setSelectedDay((d) => Math.max(1, d - 1));
+        selectDay((d) => Math.max(1, d - 1));
       } else if (e.key === "ArrowRight") {
-        setSelectedDay((d) => Math.min(EVENT_CONFIG.unlockedDays, d + 1));
+        selectDay((d) => Math.min(EVENT_CONFIG.unlockedDays, d + 1));
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [modal]);
+  }, [modal, selectDay]);
 
   return (
     <div
@@ -123,7 +199,7 @@ export default function FindersFeastSubPage() {
       className={`${styles.page} relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip bg-[#0b1019] text-[#f3f0e8]`}
     >
       {/* Standalone 3D Official Klei Winter Diorama (Zero placeholder geometry!) */}
-      <FindersFeast3D activeDay={selectedDay} onSelectDay={setSelectedDay} />
+      <FindersFeast3D activeDay={selectedDay} onSelectDay={selectDay} />
 
       {/* Soft readability edge scrim */}
       <div
@@ -134,7 +210,7 @@ export default function FindersFeastSubPage() {
         }}
       />
 
-      <WinterEventHeader current="finders" onInvite={() => setModal("invite")}>
+      <WinterEventHeader current="finders">
         <div className="flex shrink-0 items-center gap-1 text-xs min-[360px]:gap-1.5 sm:gap-2">
           <button
             type="button"
@@ -154,7 +230,7 @@ export default function FindersFeastSubPage() {
           </button>
           <button
             type="button"
-            onClick={() => setModal("vault")}
+            onClick={() => openModal("vault")}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 h-9 px-2 max-[360px]:h-8 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:px-3.5"
           >
             <Gift className="h-3.5 w-3.5 shrink-0 text-[#f0ad42]" />
@@ -163,7 +239,7 @@ export default function FindersFeastSubPage() {
           </button>
           <button
             type="button"
-            onClick={() => setModal("radar")}
+            onClick={() => openModal("radar")}
             data-umami-event="open-feast-radar"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 h-9 px-2 max-[360px]:h-8 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:px-3.5"
           >
@@ -184,23 +260,19 @@ export default function FindersFeastSubPage() {
               <Sparkles className="size-4 text-[#c084fc]" />
               镭射卡
             </Link>
-            <div className="border-t border-white/10 [&_span]:inline">
-              <DstBrandLinks />
-            </div>
-          </div>
-          <div className="hidden items-center gap-3 lg:flex">
-            <Link
-              href="/tools/live2d"
-              data-umami-event="open-holo-cards-from-feast"
-              title="全 18 位饥荒角色立体镭射典藏卡"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3 py-1.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-[#f0ad42]/70 hover:text-white sm:px-3.5"
-            >
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c084fc]" />
-              <span className="hidden sm:inline">镭射卡</span>
-              <span className="sm:hidden">卡片</span>
+            <Link href="/" className="mt-1 flex items-center gap-2 border-t border-white/10 pt-2 text-xs font-semibold text-[#cbd5e1] hover:text-white">
+              返回 GamePanel 首页
             </Link>
-            <DstBrandLinks />
           </div>
+          <Link
+            href="/tools/live2d"
+            data-umami-event="open-holo-cards-from-feast"
+            title="全 18 位饥荒角色立体镭射典藏卡"
+            className="hidden shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3.5 py-1.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-[#f0ad42]/70 hover:text-white lg:inline-flex"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c084fc]" />
+            <span>镭射卡</span>
+          </Link>
         </div>
       </WinterEventHeader>
 
@@ -237,7 +309,7 @@ export default function FindersFeastSubPage() {
           {currentQuest.status === "unlocked" && (
             <button
               type="button"
-              onClick={() => setModal("annotated")}
+              onClick={() => openModal("annotated")}
               data-umami-event="open-feast-pinmap"
               className="group mt-3 flex w-full items-center gap-4 text-left"
             >
@@ -318,7 +390,7 @@ export default function FindersFeastSubPage() {
             aria-label="上一天"
             title="上一天 (←)"
             disabled={selectedDay <= 1}
-            onClick={() => setSelectedDay((d) => Math.max(1, d - 1))}
+            onClick={() => selectDay((d) => Math.max(1, d - 1))}
             className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition-[background-color,color,opacity] duration-150 hover:bg-white/8 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -337,7 +409,7 @@ export default function FindersFeastSubPage() {
                   data-dock-day={q.day}
                   aria-current={active ? "page" : undefined}
                   title={`第 ${q.day} 日 · ${q.reward}`}
-                  onClick={() => setSelectedDay(q.day)}
+                  onClick={() => selectDay(q.day)}
                   className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 ${
                     active
                       ? "bg-[#f0ad42] px-3 text-[#161006] shadow-[0_4px_16px_rgba(240,173,66,0.32)]"
@@ -366,7 +438,7 @@ export default function FindersFeastSubPage() {
             aria-label="下一天"
             title="下一天 (→)"
             disabled={selectedDay >= EVENT_CONFIG.unlockedDays}
-            onClick={() => setSelectedDay((d) => Math.min(EVENT_CONFIG.unlockedDays, d + 1))}
+            onClick={() => selectDay((d) => Math.min(EVENT_CONFIG.unlockedDays, d + 1))}
             className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition-[background-color,color,opacity] duration-150 hover:bg-white/8 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent"
           >
             <ChevronRight className="h-4 w-4" />
@@ -376,7 +448,7 @@ export default function FindersFeastSubPage() {
 
           <button
             type="button"
-            onClick={() => setModal("calendar")}
+            onClick={() => openModal("calendar")}
             aria-haspopup="dialog"
             aria-label="打开奖励日历"
             title="打开奖励日历"
@@ -392,14 +464,7 @@ export default function FindersFeastSubPage() {
 
       {modal === "calendar" && (
         <RewardCalendar year={2026} month={12} days={DAY_QUESTS} selectedDay={selectedDay}
-          onSelect={setSelectedDay} onClose={() => setModal(null)} />
-      )}
-      {modal === "invite" && (
-        <EventInvitation title="2026 冬季盛宴" onClose={() => setModal(null)}
-          href={WINTERS_FEAST_HREF} action="去逛冬季盛宴">
-          <p>树下礼物已摆齐，炉火正暖。</p>
-          <p>海上滑冰帽、蜡烛新护甲、5 件免费圣诞装，还有 +1,750 科雷点数等你来拆。</p>
-        </EventInvitation>
+          onSelect={selectDay} onClose={closeModal} />
       )}
 
       <AnimatePresence>
@@ -407,8 +472,8 @@ export default function FindersFeastSubPage() {
           <InteractivePinMapModal
             unlockedDays={unlockedDays}
             selectedDay={selectedDay}
-            onSelectDay={setSelectedDay}
-            onClose={() => setModal(null)}
+            onSelectDay={selectDay}
+            onClose={closeModal}
           />
         )}
 
@@ -417,7 +482,7 @@ export default function FindersFeastSubPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setModal(null)}
+            onClick={closeModal}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/78 p-4 backdrop-blur-sm"
           >
             <motion.div
@@ -434,7 +499,7 @@ export default function FindersFeastSubPage() {
                 </h2>
                 <button
                   type="button"
-                  onClick={() => setModal(null)}
+                  onClick={closeModal}
                   className="rounded-full p-1.5 text-[#9aa8be] transition hover:bg-white/8 hover:text-white"
                 >
                   <X className="h-4 w-4" />

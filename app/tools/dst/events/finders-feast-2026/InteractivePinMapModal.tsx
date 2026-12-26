@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "motion/react";
+import LogoMark from "@/app/components/LogoMark";
 import {
   ChevronLeft,
   ChevronRight,
@@ -634,26 +636,38 @@ export function InteractivePinMapModal({
               })}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 border-t border-white/10 px-3 py-2.5 md:p-3">
-              <a
-                href={EVENT_CONFIG.officialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#c93b2b] px-3 text-xs font-bold whitespace-nowrap text-white transition hover:brightness-110"
+            <div className="shrink-0 space-y-2 border-t border-white/10 px-3 py-2.5 md:p-3">
+              <div className="flex items-center gap-2">
+                <a
+                  href={EVENT_CONFIG.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#c93b2b] px-3 text-xs font-bold whitespace-nowrap text-white transition hover:brightness-110"
+                >
+                  <span>前往官方页</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={EVENT_CONFIG.transactionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="打开科雷官方领奖记录核对皮肤"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full border border-white/15 bg-white/[0.05] px-3.5 text-xs font-semibold whitespace-nowrap text-[#e2e8f0] transition hover:border-[#f0ad42] hover:text-white"
+                >
+                  <span>领奖记录</span>
+                  <ExternalLink className="h-3 w-3 opacity-75" />
+                </a>
+              </div>
+              <Link
+                href="/"
+                className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.025] px-2.5 py-1.5 text-[11px] text-[#9fb0c7] transition hover:border-[#f0ad42]/45 hover:text-[#ffd98f]"
               >
-                <span>前往官方页</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-              <a
-                href={EVENT_CONFIG.transactionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="打开科雷官方领奖记录核对皮肤"
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full border border-white/15 bg-white/[0.05] px-3.5 text-xs font-semibold whitespace-nowrap text-[#e2e8f0] transition hover:border-[#f0ad42] hover:text-white"
-              >
-                <span>领奖记录</span>
-                <ExternalLink className="h-3 w-3 opacity-75" />
-              </a>
+                <span className="inline-flex items-center gap-1.5 truncate">
+                  <LogoMark className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">开源饥荒一键开服面板 · GamePanel</span>
+                </span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-75" />
+              </Link>
             </div>
           </aside>
         </div>

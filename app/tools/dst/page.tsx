@@ -21,7 +21,7 @@ import {
 import { DST_SURVIVOR_CATALOG } from "./_lib/cast";
 import { DST_EVENT_TIMELINE, DstEventNode, LATEST_FINDERS_FEAST_HREF, WINTERS_FEAST_HREF } from "./_lib/events";
 import { dstAudio } from "./_lib/dstAudio";
-import { DstBrandLinks } from "./_components/DstBrandLinks";
+import { WinterEventHeader } from "./_components/WinterEventHeader";
 import { OrigamiPuppet3D, TimeOfDay } from "./_components/OrigamiPuppet3D";
 
 // Curved brass astrolabe geometry centered below the bottom viewport edge
@@ -272,12 +272,9 @@ export default function DstTimelineHubPage() {
         }}
       />
 
-      {/* 1. ULTRA-MINIMAL TOP BAR (Title + 2 Pure Icons | Time Clock | Deploy) */}
-      <header className="pointer-events-none relative z-20 mx-auto flex h-14 w-full max-w-[1360px] items-center justify-between gap-2 px-3 sm:px-5 md:px-10">
+      {/* 1. UNIFIED DST TOP BAR (GamePanel Home + 3 Flat Tabs | Time Clock + Stage Tools) */}
+      <WinterEventHeader current="theater" passthrough>
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <h1 className="mr-0.5 font-serif text-sm font-black tracking-wider whitespace-nowrap text-[#f8efdc] sm:mr-1 sm:text-base">
-            饥荒<span className="hidden sm:inline">联机版</span>
-          </h1>
           <input
             ref={audioInputRef}
             type="file"
@@ -285,6 +282,44 @@ export default function DstTimelineHubPage() {
             onChange={handleLocalAudioPick}
             className="hidden"
           />
+
+          {/* Sculpted DST Day / Dusk / Night / Full-Moon Switcher */}
+          <div
+            role="group"
+            aria-label="昼夜时辰切换"
+            className="hidden items-center gap-0.5 rounded-full border border-[#e6be78]/25 bg-[#150f0a]/75 p-1 backdrop-blur-md md:flex"
+          >
+            {TIME_MODES.map((m) => {
+              const Icon = m.icon;
+              const active = timeOfDay === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    manualTimeOverrideRef.current = true;
+                    setTimeOfDay(m.id);
+                  }}
+                  title={m.label}
+                  className={`flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium transition lg:px-2.5 ${
+                    active
+                      ? m.id === "night"
+                        ? "bg-[#314578] text-[#eef4ff] shadow"
+                        : m.id === "fullmoon"
+                          ? "bg-[#7faee8] font-bold text-[#0c1626] shadow"
+                          : m.id === "dusk"
+                            ? "bg-[#c95b32] text-white shadow"
+                            : "bg-[#f3cf88] font-bold text-[#181009] shadow"
+                      : "text-[#cbbca4] hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-3 w-3" />
+                  <span className="hidden lg:inline">{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
           <button
             type="button"
             onClick={(e) => {
@@ -341,46 +376,7 @@ export default function DstTimelineHubPage() {
             <span className="hidden sm:inline">镭射卡</span>
           </Link>
         </div>
-
-        {/* Sculpted DST Day / Dusk / Night / Full-Moon Switcher */}
-        <div
-          role="group"
-          aria-label="昼夜时辰切换"
-          className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-[#e6be78]/25 bg-[#150f0a]/75 p-1 backdrop-blur-md"
-        >
-          {TIME_MODES.map((m) => {
-            const Icon = m.icon;
-            const active = timeOfDay === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => {
-                  manualTimeOverrideRef.current = true;
-                  setTimeOfDay(m.id);
-                }}
-                title={m.label}
-                className={`flex items-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-medium transition sm:px-2.5 sm:py-1 ${
-                  active
-                    ? m.id === "night"
-                      ? "bg-[#314578] text-[#eef4ff] shadow"
-                      : m.id === "fullmoon"
-                        ? "bg-[#7faee8] font-bold text-[#0c1626] shadow"
-                        : m.id === "dusk"
-                          ? "bg-[#c95b32] text-white shadow"
-                          : "bg-[#f3cf88] font-bold text-[#181009] shadow"
-                    : "text-[#cbbca4] hover:text-white"
-                }`}
-              >
-                <Icon className="h-3 w-3" />
-                <span className="hidden sm:inline">{m.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <DstBrandLinks />
-      </header>
+      </WinterEventHeader>
 
       {/* Ultra-Clean 18-Survivor Cast Drawer (Zero filler text, icon controls) */}
       <AnimatePresence>

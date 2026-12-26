@@ -47,7 +47,7 @@ const STAGE_SLIDES: StageSlide[] = [
     gameLabel: "饥荒联机版 · 限时活动",
     shortTitle: "冬季盛宴 2026",
     title: "冬季盛宴 2026",
-    description: "海上滑冰帽、蜡烛新护甲、雪落全员装扮与 +1,750 点数礼链一页直达。",
+    description: "海上滑冰帽、蜡烛新护甲、雪落全员装扮与 +1,750 免费科雷点数一页直达。",
     ctaLabel: "进入冬季盛宴",
     href: WINTERS_FEAST_HREF,
     ctaStyle: "amber",

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, Check } from "lucide-react";
+import LogoMark from "@/app/components/LogoMark";
 import { LATEST_FINDERS_FEAST_HREF } from "../../_lib/events";
 import { ArtTitle } from "./ArtTitle";
 import g from "./guide.module.css";
@@ -134,6 +135,21 @@ export function WintersFeastGuide() {
       }
     } catch {
       // ignore storage errors
+    }
+
+    // Support direct deep-links like ?section=points / ?section=skating / ?section=candle / ?section=drops
+    const params = new URLSearchParams(window.location.search);
+    const sec = params.get("section")?.toLowerCase();
+    const targetId =
+      sec === "points" || sec === "rewards"
+        ? "rewards"
+        : sec === "skating" || sec === "candle" || sec === "drops"
+          ? sec
+          : null;
+    if (targetId) {
+      window.setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
     }
   }, []);
 
@@ -647,6 +663,23 @@ export function WintersFeastGuide() {
             </div>
             <Link href={LATEST_FINDERS_FEAST_HREF} className={g.ctaPrimary}>
               前往寻宝地图 <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
+
+          {/* Subtle GamePanel Homepage Return Strip */}
+          <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 sm:flex-row">
+            <div className="flex items-center gap-3 text-center sm:text-left">
+              <LogoMark className="h-6 w-6 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-[#f3e6cf]">想和朋友自建饥荒联机服？</p>
+                <p className="text-xs text-[#a99882]">开源免费面板 GamePanel · 一键开服、模组管理与定时存档备份</p>
+              </div>
+            </div>
+            <Link
+              href="/"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.05] px-4 text-xs font-semibold text-[#f5e7cb] transition hover:border-[#f7cb75] hover:text-[#ffe19c]"
+            >
+              进入 GamePanel 首页 <ArrowUpRight className="size-3.5" />
             </Link>
           </div>
         </div>

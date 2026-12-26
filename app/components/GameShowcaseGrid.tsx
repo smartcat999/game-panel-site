@@ -104,7 +104,7 @@ function DepthGameCard({
             src={game.cover}
             alt={game.name}
             fill
-            sizes="(min-width: 1024px) 240px, (min-width: 640px) 42vw, 72vw"
+            sizes="(min-width: 1024px) 240px, (min-width: 640px) 42vw, 45vw"
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
           />
 
@@ -121,16 +121,18 @@ function DepthGameCard({
 
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_44%,rgba(10,12,24,0.86)_100%)]" />
 
-          <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#0C0F1A]/65 px-2 py-0.5 text-[11px] font-medium text-white/95 backdrop-blur-md">
+          <div className="absolute inset-x-0 bottom-0 p-2.5 text-white sm:p-3.5">
+            <div className="mb-2 hidden items-center gap-1.5 rounded-md border border-white/15 bg-[#0C0F1A]/65 px-2 py-0.5 text-[11px] font-medium text-white/95 backdrop-blur-md sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               <span>开箱即玩</span>
             </div>
-            <div className="text-[16px] font-bold leading-snug tracking-tight">{game.name}</div>
-            <div className="mt-0.5 flex items-center justify-between gap-2 text-[12px] text-white/75">
-              <span>{game.tag}</span>
+            <div className="truncate text-[14px] font-bold leading-snug tracking-tight sm:text-[16px]">
+              {game.name}
+            </div>
+            <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] text-white/75 sm:text-[12px]">
+              <span className="truncate">{game.tag}</span>
               {game.docHref && (
-                <span className="inline-flex items-center gap-0.5 font-medium text-[#A5B4FC] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <span className="hidden items-center gap-0.5 font-medium text-[#A5B4FC] opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:inline-flex">
                   教程
                   <ArrowRight className="h-3 w-3" aria-hidden />
                 </span>
@@ -219,15 +221,19 @@ export default function GameShowcaseGrid() {
         </motion.div>
 
         {/* Keep featured covers permanently mounted so tab bar never jumps vertically */}
-        <div className="-mx-5 mt-10 grid snap-x snap-mandatory auto-cols-[72%] grid-flow-col gap-5 overflow-x-auto px-5 pb-6 pt-3 sm:auto-cols-[42%] lg:mx-0 lg:grid-flow-row lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 lg:overflow-visible lg:px-0">
+        <div className="-mx-5 mt-6 grid snap-x snap-mandatory auto-cols-[45%] grid-flow-col gap-3 overflow-x-auto px-5 pb-4 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-10 sm:auto-cols-[42%] sm:gap-5 sm:pb-6 sm:pt-3 lg:mx-0 lg:grid-flow-row lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 lg:overflow-visible lg:px-0">
           {FEATURED_GAMES.map((game, idx) => (
             <DepthGameCard key={game.id} game={game} idx={idx} reduce={reduce} />
           ))}
         </div>
 
         <div className="mt-4">
-          <div className="flex min-h-[44px] flex-wrap items-end justify-between gap-3 border-b border-[var(--site-border-subtle)] pb-2.5">
-            <div role="tablist" aria-label="按游戏类型筛选" className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-col sm:min-h-[44px] sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-3 sm:border-b sm:border-[var(--site-border-subtle)] sm:pb-2.5">
+            <div
+              role="tablist"
+              aria-label="按游戏类型筛选"
+              className="-mx-5 flex flex-nowrap items-center gap-5 overflow-x-auto border-b border-[var(--site-border-subtle)] px-5 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:border-b-0 sm:px-0 sm:pb-0"
+            >
               {SUPPORTED_GAME_CATEGORIES.map((cat) => {
                 const active = category === cat.id;
                 return (
@@ -241,7 +247,7 @@ export default function GameShowcaseGrid() {
                       setShowAllInTab(false);
                       setCatalogOpen(true);
                     }}
-                    className={`relative pb-1 text-[13.5px] transition-colors duration-150 ${focusRing} ${
+                    className={`relative shrink-0 whitespace-nowrap pb-1 text-[13.5px] transition-colors duration-150 ${focusRing} ${
                       active
                         ? "font-semibold text-[var(--site-ink)]"
                         : "font-medium text-[var(--site-ink-muted)] hover:text-[var(--site-ink)]"
@@ -261,10 +267,14 @@ export default function GameShowcaseGrid() {
               })}
             </div>
 
-            <div className="flex h-7 items-center gap-3">
-              {showFullList && (
+            <div className="mt-2.5 flex h-7 w-full items-center justify-between gap-3 sm:mt-0 sm:w-auto sm:justify-end">
+              {showFullList ? (
                 <span className="text-[12.5px] tabular-nums text-[var(--site-ink-subtle)]">
                   共 {filteredGames.length} 款
+                </span>
+              ) : (
+                <span className="text-[12.5px] text-[var(--site-ink-subtle)] sm:hidden">
+                  全部支持清单
                 </span>
               )}
               {isFiltering ? (
@@ -287,7 +297,7 @@ export default function GameShowcaseGrid() {
                     setShowAllInTab(false);
                   }}
                   aria-expanded={showFullList}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-[var(--site-accent)] transition-colors hover:bg-[var(--site-accent-soft)] ${focusRing}`}
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold text-[var(--site-accent)] transition-colors hover:bg-[var(--site-accent-soft)] sm:px-2.5 ${focusRing}`}
                 >
                   <span>{showFullList ? "收起完整清单" : "展开全部 41 款支持清单"}</span>
                   <ChevronDown
@@ -306,7 +316,7 @@ export default function GameShowcaseGrid() {
                 animate={{ opacity: 1 }}
                 exit={reduce ? undefined : { opacity: 0 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="min-h-[404px] pt-5"
+                className="min-h-[320px] pt-4 sm:min-h-[404px] sm:pt-5"
               >
                 {filteredGames.length === 0 ? (
                   <div className="flex min-h-[280px] items-center justify-center text-center text-[14px] text-[var(--site-ink-muted)]">
@@ -314,26 +324,26 @@ export default function GameShowcaseGrid() {
                   </div>
                 ) : (
                   <>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:grid-cols-3 lg:grid-cols-4">
                       {visibleGames.map((game) => {
                         const inner = (
-                          <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--site-border-subtle)] bg-[var(--site-surface)] px-3.5 py-2.5 transition-colors duration-150 hover:border-[var(--site-border-strong)] hover:bg-[var(--site-surface-subtle)]">
+                          <div className="flex items-center justify-between gap-1.5 rounded-xl border border-[var(--site-border-subtle)] bg-[var(--site-surface)] px-2.5 py-2 transition-colors duration-150 hover:border-[var(--site-border-strong)] hover:bg-[var(--site-surface-subtle)] sm:gap-2 sm:px-3.5 sm:py-2.5">
                             <div className="min-w-0">
-                              <div className="truncate text-[13.5px] font-semibold text-[var(--site-ink)]">
+                              <div className="truncate text-[12.5px] font-semibold text-[var(--site-ink)] sm:text-[13.5px]">
                                 {game.name}
                               </div>
-                              <div className="truncate text-[11.5px] text-[var(--site-ink-subtle)]">
+                              <div className="hidden truncate text-[11.5px] text-[var(--site-ink-subtle)] sm:block">
                                 {game.enName}
                               </div>
                             </div>
-                            <div className="flex shrink-0 items-center gap-1.5">
+                            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
                               {game.hasMods && (
-                                <span className="rounded bg-[var(--site-accent-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--site-accent)]">
+                                <span className="rounded bg-[var(--site-accent-soft)] px-1 py-0.5 text-[10px] font-medium text-[var(--site-accent)] sm:px-1.5 sm:text-[11px]">
                                   模组
                                 </span>
                               )}
                               {game.docHref && (
-                                <ArrowRight className="h-3.5 w-3.5 text-[var(--site-accent)]" aria-hidden />
+                                <ArrowRight className="h-3 w-3 text-[var(--site-accent)] sm:h-3.5 sm:w-3.5" aria-hidden />
                               )}
                             </div>
                           </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import LogoMark from "@/app/components/LogoMark";
 import { SITE_LINKS } from "@/app/lib/catalog";
@@ -127,11 +127,11 @@ export function DocsShell({
   }
 
   return (
-    <div className="docs-root min-h-[100dvh] bg-[var(--docs-bg)] text-[var(--docs-ink)] transition-colors duration-200">
+    <div className="docs-root min-h-[100dvh] overflow-x-clip bg-[var(--docs-bg)] text-[var(--docs-ink)] transition-colors duration-200">
       {/* Sticky 56px Direction 1 Header */}
       <header className="sticky top-0 z-40 h-14 border-b border-[var(--docs-border)] bg-[var(--docs-bg-header)] backdrop-blur-md transition-colors duration-200">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex shrink-0 items-center gap-2">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3.5 sm:gap-3 sm:px-6">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setDrawerOpen((v) => !v)}
@@ -149,7 +149,7 @@ export function DocsShell({
               <span>GamePanel</span>
             </Link>
             <span className="hidden h-4 w-px bg-[var(--docs-border)] sm:block" aria-hidden />
-            <nav aria-label="站内导航" className="flex items-center gap-1">
+            <nav aria-label="站内导航" className="hidden items-center gap-1 sm:flex">
               <Link
                 href="/docs"
                 aria-current="page"
@@ -159,7 +159,7 @@ export function DocsShell({
               </Link>
               <Link
                 href="/changelog"
-                className={`hidden rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] sm:inline-flex ${focusRing}`}
+                className={`rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
               >
                 更新日志
               </Link>
@@ -221,7 +221,7 @@ export function DocsShell({
               href={SITE_LINKS.demo}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex h-8 items-center rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-[transform,background-color,border-color,color] duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white active:scale-[0.97] ${focusRing}`}
+              className={`hidden h-8 items-center rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-[transform,background-color,border-color,color] duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white active:scale-[0.97] sm:inline-flex ${focusRing}`}
             >
               在线演示
             </a>
@@ -265,6 +265,15 @@ export function DocsShell({
                 onNavigate={() => setDrawerOpen(false)}
               />
               <div className="mt-8 space-y-1 border-t border-[var(--docs-border-subtle)] pt-4 text-[13px]">
+                <a
+                  href={SITE_LINKS.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`mb-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-[#2b3ae8] px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#2432cf] ${focusRing}`}
+                >
+                  <span>进入在线演示</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                </a>
                 <Link
                   href="/changelog"
                   className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
@@ -277,14 +286,6 @@ export function DocsShell({
                 >
                   返回官网首页
                 </Link>
-                <a
-                  href={SITE_LINKS.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
-                >
-                  GitHub 开源仓库
-                </a>
               </div>
             </motion.div>
           </motion.div>

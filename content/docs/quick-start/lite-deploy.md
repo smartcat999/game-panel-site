@@ -59,7 +59,17 @@ GP_INSTALL_DIR=/opt/gamepanel GP_WEB_PORT=8080 \
 | **平台管理 → 镜像站** | 统一预拉取游戏核心与 Mod 版本、配置国内上游代理与一键「测试连接」 |
 | **平台管理 → 系统设置** | 零重启热切换 **对象存储**（内置本地 / 阿里云 OSS / 腾讯云 COS / R2 / MinIO）、**镜像站**（内置 / 外部共享）、**监控时序**（内置 7 天 / 外部 Prometheus）与 **邮件服务**（Resend / SMTP） |
 
-![GamePanel Lite 网页端服务器详情页，展示实时资源监控、连接地址与多标签运维入口](/docs/screenshots/console-server-detail.png)
+![GamePanel Lite 网页端「我的服务器」总览页，集中管理多款游戏服务器状态与资源配额](/docs/screenshots/lite-servers-home.png)
+
+点击右上角 **「+ 新建服务器」** 即可从 41 款内置游戏模板中快速选定游戏与默认参数：
+
+![GamePanel Lite 新建服务器向导，内置多款热门游戏服务端模板与分类筛选](/docs/screenshots/lite-new-server.png)
+
+进入具体服务器后，可通过 **「控制台」** 实时查看滚动日志，在 **「文件」** 页直接在线浏览、上传与编辑配置文件：
+
+![GamePanel Lite 服务器实时日志控制台，支持自动滚动与状态指示](/docs/screenshots/lite-server-console.png)
+
+![GamePanel Lite 在线文件管理器，支持文件过滤、上传、新建与目录浏览](/docs/screenshots/lite-server-files.png)
 
 ## 五、默认端口与安全组放行
 

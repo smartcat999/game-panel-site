@@ -24,6 +24,8 @@ description: 说明 GamePanel 各环节的国内镜像直连策略，以及网�
 3. **点击「测试连接」验证**：系统会并发探测 `GitHub`、`GitHub Assets` 与 `Modrinth` 三个关键上游，并通过右上角提示返回连通状态与延迟，不会破坏当前表单布局。
 4. **保存立即生效**：保存后代理自动作用于镜像站全部上游同步任务，无需重启容器。
 
+![GamePanel Lite 镜像设置弹窗，支持填写宿主机网络代理地址并一键测试上游连通性](/docs/screenshots/lite-registry-proxy.png)
+
 > [!WARNING]
 > Docker 部署模式下，**切勿填写 `http://127.0.0.1:7897`**。容器内的 `127.0.0.1` 指向容器自身而非宿主机，请填写宿主机的局域网 IP 或 Tailscale IP，并在代理客户端中开启「允许局域网连接（`allow-lan: true`）」。
 
@@ -52,7 +54,9 @@ docker compose up -d --no-deps apiserver controller-manager registry-worker node
 1. 点击窗口左下角「设置 → 网络代理」。
 2. 默认采用 **跟随系统代理**：如果你电脑已开启 Clash / Mihomo / v2rayN 系统代理，桌面端会自动复用，无需重复填写。
 3. 如未开启全局系统代理，可切换为「自定义代理」并填入本机代理端口（桌面端直接运行在宿主机，可直接填 `http://127.0.0.1:7897`）。
-4. **注意绕过组网网段**：如果同时使用异地组网联机，请在代理软件中把 `100.64.0.0/10`（Tailscale / EasyTier）与 `26.0.0.0/8`（Radmin）加入直连绕过列表。
+4. **注意绕过组网网段**：桌面端默认已将常见局域网与 `100.64.0.0/10` 组网网段加入「不使用代理的地址」列表，如需补充其他网段可点击右侧「配置」自定义。
+
+![GamePanel Desktop 设置中的「网络代理」页面，支持跟随系统、自定义代理及直连绕过网段配置](/docs/screenshots/desktop-proxy-settings.jpg)
 
 ## 四、常见网络报错速查
 

@@ -18,8 +18,12 @@ GamePanel 内置饥荒联机版（DST）完整双世界管理，支持一键同�
 1. **打开 Klei 账号页面**：登录 [Klei 官方服务器管理页面](https://accounts.klei.com/account/game/servers?game=DontStarveTogether)。
 2. **添加新服务器**：在页面底部输入任意备注名并点击「添加新服务器」，复制生成的 `pds-g^KU_...` 令牌字符串。
 3. **填入 GamePanel**：
-   - **桌面端（Desktop）**：在新建房间向导中直接粘贴，或进入房间 **「配置」** 页填入并重启。
-   - **网页端（Lite）**：进入服务器详情 **「配置 → 游戏设置」** 粘贴令牌并保存重启。
+   - **桌面端（Desktop）**：在新建房间向导中直接粘贴，或进入房间 **「设置」** 页填入并重启。
+   - **网页端（Lite）**：进入服务器详情 **「设置 → 游戏参数」** 粘贴令牌（输入框右上角自带「获取 Klei 令牌」直达入口）并保存重启。
+
+![GamePanel Desktop 饥荒联机版设置页，支持一键套用玩法预设、填写 Klei 令牌与调整世界规则](/docs/screenshots/desktop-dst-config.jpg)
+
+![GamePanel Lite 饥荒联机版参数配置页，内置玩法预设、Klei 令牌填写与可见性设置](/docs/screenshots/lite-dst-settings.png)
 
 ## 三、地上与地下双世界（Master & Caves）
 
@@ -44,4 +48,6 @@ c_connect("192.168.2.8", 10999)
 ![饥荒联机版主界面按 ~ 调出控制台，粘贴 c_connect 直连指令并回车进服](/docs/screenshots/dst-console-connect.jpg)
 
 > [!TIP]
-> 在「模组」页订阅并启用 Steam 创意工坊 Mod 后，GamePanel 会自动生成 `dedicated_server_mods_setup.lua` 与 `modoverrides.lua`，朋友进服时会自动同步相同模组列表。
+> 在「模组」页点击 **「+ 浏览创意工坊」**，无需配置 Steam API 密钥即可直接粘贴创意工坊单品链接、合集链接或数字 ID 解析安装；启用后 GamePanel 会自动生成 `dedicated_server_mods_setup.lua` 与 `modoverrides.lua`，朋友进服时会自动同步相同模组列表。
+
+![GamePanel Lite 饥荒创意工坊弹窗，支持直接粘贴单品链接、合集链接或数字 ID 一键解析安装](/docs/screenshots/lite-server-mods.png)

@@ -93,7 +93,7 @@ function CommandStrip({ command }: { command: string }) {
 
   return (
     <div className="flex min-h-10 items-center justify-between gap-2 overflow-hidden rounded-lg border border-[var(--docs-border-code)] bg-[var(--docs-bg-code-block)] px-3.5 py-2">
-      <code className="dark-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px] text-[#EEF1FA]">
+      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px] text-[#EEF1FA] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {command}
       </code>
       <button
@@ -233,18 +233,18 @@ export function ChangelogClient({
     <div className="docs-root min-h-[100dvh] bg-[var(--docs-bg)] text-[var(--docs-ink)] transition-colors duration-200">
       {/* Shared Direction 1 56px Header */}
       <header className="sticky top-0 z-40 h-14 border-b border-[var(--docs-border)] bg-[var(--docs-bg-header)] backdrop-blur-md transition-colors duration-200">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex shrink-0 items-center gap-2">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3.5 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 shrink-0 items-center gap-2">
             <Link
               href="/"
               title="返回 GamePanel 官网首页"
-              className={`inline-flex items-center gap-2 rounded-lg text-[15px] font-semibold tracking-tight text-[var(--docs-ink)] transition-opacity duration-150 hover:opacity-85 ${focusRing}`}
+              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg text-[15px] font-semibold tracking-tight text-[var(--docs-ink)] transition-opacity duration-150 hover:opacity-85 ${focusRing}`}
             >
               <LogoMark />
               <span>GamePanel</span>
             </Link>
             <span className="hidden h-4 w-px bg-[var(--docs-border)] sm:block" aria-hidden />
-            <nav aria-label="站内导航" className="flex items-center gap-1">
+            <nav aria-label="站内导航" className="hidden items-center gap-1 sm:flex">
               <Link
                 href="/docs"
                 className={`rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
@@ -262,12 +262,19 @@ export function ChangelogClient({
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <Link
+              href="/docs"
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] sm:hidden ${focusRing}`}
+            >
+              文档
+            </Link>
+
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="切换浅色或深色主题"
               title="切换浅色 / 深色主题"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
             >
               <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
               <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
@@ -279,7 +286,7 @@ export function ChangelogClient({
               rel="noopener noreferrer"
               aria-label="GitHub 开源仓库"
               title="GitHub 开源仓库"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+              className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] sm:inline-flex ${focusRing}`}
             >
               <GitHubIcon />
             </a>
@@ -290,7 +297,7 @@ export function ChangelogClient({
               href={SITE_LINKS.demo}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex h-8 items-center rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`}
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white sm:px-3.5 ${focusRing}`}
             >
               在线演示
             </a>

@@ -16,10 +16,8 @@ const focusRing =
 export default function HomePage() {
   const announcement = getAnnouncementMeta();
   const liveEvents = getLiveEvents();
-  const { latestDesktop, latestLite } = getAllReleases();
+  const { latestDesktop } = getAllReleases();
 
-  const desktopVersion = latestDesktop?.version || "v0.2.1";
-  const liteVersion = latestLite?.version || "v2.2.1";
   const windowsUrl =
     latestDesktop?.windowsUrl ||
     "https://gamepanel.site/downloads/desktop/latest/GamePanel-Desktop-windows-amd64.exe";
@@ -34,8 +32,6 @@ export default function HomePage() {
       <main>
         <HeroEditorialStage
           announcement={announcement}
-          desktopVersion={desktopVersion}
-          liteVersion={liteVersion}
           windowsUrl={windowsUrl}
           macosUrl={macosUrl}
         />

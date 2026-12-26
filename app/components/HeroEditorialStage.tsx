@@ -11,7 +11,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { ArrowRight, ArrowUpRight, Check, Copy, Download, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Copy, Download } from "lucide-react";
 import { useRef, useState, type MouseEvent } from "react";
 import { SITE_LINKS, type AnnouncementMeta } from "@/app/lib/catalog";
 import HeroSeasonalCanvas from "./HeroSeasonalCanvas";
@@ -118,21 +118,17 @@ const ORBIT_CARDS: OrbitCard[] = [
 
 export default function HeroEditorialStage({
   announcement,
-  desktopVersion,
-  liteVersion,
   windowsUrl,
   macosUrl,
 }: {
   announcement: AnnouncementMeta | null;
-  desktopVersion: string;
-  liteVersion: string;
   windowsUrl: string;
   macosUrl: string;
 }) {
   const reduce = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const [activeScreenId, setActiveScreenId] = useState(PRODUCT_SCREENS[0].id);
-  const [serverOpen, setServerOpen] = useState(false);
+  const [installMode, setInstallMode] = useState<"desktop" | "linux">("desktop");
   const [copied, setCopied] = useState(false);
 
   const rawMouseX = useMotionValue(0);
@@ -192,6 +188,15 @@ export default function HeroEditorialStage({
     }
   }
 
+  function switchInstallMode(mode: "desktop" | "linux") {
+    setInstallMode(mode);
+    if (mode === "linux") {
+      setActiveScreenId("lite");
+    } else if (activeScreenId === "lite") {
+      setActiveScreenId("overview");
+    }
+  }
+
   const intro = (delay: number) =>
     reduce
       ? {}
@@ -205,7 +210,7 @@ export default function HeroEditorialStage({
     <section
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative overflow-x-clip bg-[var(--site-bg)] pb-20 pt-28 transition-colors duration-200 sm:pt-32 lg:pb-24 lg:pt-36"
+      className="relative overflow-x-clip bg-[var(--site-bg)] pb-16 pt-24 transition-colors duration-200 sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-36"
     >
       {/* Adaptive studio skylight / dark cobalt aurora */}
       <div
@@ -216,10 +221,10 @@ export default function HeroEditorialStage({
 
       <HeroSeasonalCanvas />
 
-      <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="mx-auto max-w-[780px] text-center">
           {announcement && (
-            <motion.div {...intro(0.02)} className="mb-5 flex justify-center">
+            <motion.div {...intro(0.02)} className="mb-3.5 flex justify-center sm:mb-5">
               <Link
                 href={announcement.href}
                 className={`group inline-flex items-center gap-2.5 rounded-md px-2 py-1 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:text-[var(--site-accent)] ${focusRing}`}
@@ -243,108 +248,139 @@ export default function HeroEditorialStage({
 
           <motion.h1
             {...intro(0.08)}
-            className="text-[42px] font-bold leading-[1.08] tracking-[-0.035em] text-[var(--site-ink)] sm:text-[60px] lg:text-[72px] [text-wrap:balance]"
+            className="text-[34px] font-bold leading-[1.1] tracking-[-0.035em] text-[var(--site-ink)] sm:text-[60px] sm:leading-[1.08] lg:text-[72px] [text-wrap:balance]"
           >
             轻松建服，随时开黑
           </motion.h1>
 
           <motion.p
             {...intro(0.15)}
-            className="mx-auto mt-5 max-w-[54ch] text-[16.5px] leading-[1.68] text-[var(--site-ink-body)] sm:text-[18px]"
+            className="mx-auto mt-3.5 max-w-[54ch] text-[15px] leading-[1.65] text-[var(--site-ink-body)] sm:mt-5 sm:text-[18px] sm:leading-[1.68]"
           >
             支持 41 款热门联机游戏，个人电脑双击开房，或 NAS 与云服务器一键托管。
           </motion.p>
 
+          {/* Hairline Underline Mode Switcher */}
           <motion.div
-            {...intro(0.22)}
-            className="mt-8 flex flex-wrap items-center justify-center gap-3"
+            {...intro(0.2)}
+            role="tablist"
+            aria-label="选择安装形态"
+            className="mt-6 inline-flex items-center gap-7 border-b border-[var(--site-border-subtle)] text-[13.5px] sm:mt-7"
           >
-            <a
-              href={windowsUrl}
-              className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#2B3AE8] px-5 text-[14px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(43,58,232,0.75)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#3545F5] active:translate-y-0 active:scale-[0.98] ${focusRing}`}
-            >
-              <Download className="h-4 w-4" aria-hidden />
-              <span>下载 Windows 版</span>
-            </a>
-            <a
-              href={macosUrl}
-              className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[var(--site-btn-secondary-border)] bg-[var(--site-btn-secondary-bg)] px-5 text-[14px] font-semibold text-[var(--site-ink)] shadow-[0_2px_8px_-4px_rgba(4,8,20,0.14)] transition-[transform,border-color,color] duration-150 hover:-translate-y-0.5 hover:border-[var(--site-accent)] hover:text-[var(--site-accent)] active:translate-y-0 active:scale-[0.98] ${focusRing}`}
-            >
-              <Download className="h-4 w-4" aria-hidden />
-              <span>下载 macOS 版</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setServerOpen((v) => !v)}
-              aria-expanded={serverOpen}
-              className={`inline-flex h-11 items-center gap-1.5 rounded-lg px-3.5 text-[14px] font-semibold text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-accent)] ${focusRing}`}
-            >
-              <Terminal className="h-4 w-4" aria-hidden />
-              <span>或部署 Linux 服务器版</span>
-              <ArrowRight
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${serverOpen ? "rotate-90 text-[var(--site-accent)]" : ""}`}
-                aria-hidden
-              />
-            </button>
+            {(
+              [
+                { id: "desktop", label: "桌面版" },
+                { id: "linux", label: "Linux / NAS" },
+              ] as const
+            ).map((item) => {
+              const active = installMode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => switchInstallMode(item.id)}
+                  className={`relative pb-2.5 font-medium transition-colors duration-150 ${focusRing} ${
+                    active
+                      ? "text-[var(--site-ink)]"
+                      : "text-[var(--site-ink-muted)] hover:text-[var(--site-ink)]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="hero-install-mode-line"
+                      transition={reduce ? { duration: 0 } : SPRING}
+                      aria-hidden
+                      className="absolute inset-x-0 -bottom-px h-[1.5px] bg-[var(--site-accent)]"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </motion.div>
 
+          {/* Fixed-Height In-Place Morphing Action Slot (Zero Layout Shift) */}
           <motion.div
-            {...intro(0.28)}
-            className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12.5px] text-[var(--site-ink-subtle)]"
+            {...intro(0.24)}
+            className="mt-5 flex min-h-[44px] items-center justify-center"
           >
-            <span>免注册，国内官网直链下载</span>
-            <span aria-hidden>·</span>
-            <Link href="/changelog" className="font-mono text-[var(--site-accent)] hover:underline">
-              桌面版 {desktopVersion} / 服务器版 {liteVersion}
-            </Link>
-          </motion.div>
-
-          <AnimatePresence initial={false}>
-            {serverOpen && (
-              <motion.div
-                initial={reduce ? false : { height: 0, opacity: 0, y: -6 }}
-                animate={{ height: "auto", opacity: 1, y: 0 }}
-                exit={reduce ? undefined : { height: 0, opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="mx-auto max-w-[540px] overflow-hidden"
-              >
-                <div className="mt-4 rounded-xl border border-white/[0.1] bg-[#131726] p-2.5 text-left shadow-[0_16px_36px_-18px_rgba(4,8,20,0.55)]">
-                  <div className="flex items-center justify-between gap-2 pl-2">
-                    <code className="no-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[13px] text-[#EEF1FA]">
-                      {SITE_LINKS.installCommand}
-                    </code>
+            <AnimatePresence mode="wait" initial={false}>
+              {installMode === "desktop" ? (
+                <motion.div
+                  key="desktop"
+                  initial={reduce ? false : { opacity: 0, y: 4, filter: "blur(3px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={reduce ? undefined : { opacity: 0, y: -3, filter: "blur(2px)" }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="grid w-full max-w-[360px] grid-cols-2 gap-2.5 sm:inline-flex sm:w-auto sm:max-w-none sm:items-center sm:justify-center sm:gap-3"
+                >
+                  <a
+                    href={windowsUrl}
+                    className={`inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2B3AE8] px-3 text-[13px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(43,58,232,0.75)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#3545F5] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`}
+                  >
+                    <Download className="h-4 w-4 shrink-0" aria-hidden />
+                    <span>下载 Windows 版</span>
+                  </a>
+                  <a
+                    href={macosUrl}
+                    className={`inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--site-btn-secondary-border)] bg-[var(--site-btn-secondary-bg)] px-3 text-[13px] font-semibold text-[var(--site-ink)] shadow-[0_2px_8px_-4px_rgba(4,8,20,0.14)] transition-[transform,border-color,color] duration-150 hover:-translate-y-0.5 hover:border-[var(--site-accent)] hover:text-[var(--site-accent)] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`}
+                  >
+                    <Download className="h-4 w-4 shrink-0" aria-hidden />
+                    <span>下载 macOS 版</span>
+                  </a>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="linux"
+                  initial={reduce ? false : { opacity: 0, y: 4, filter: "blur(3px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={reduce ? undefined : { opacity: 0, y: -3, filter: "blur(2px)" }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className={`flex h-11 w-full max-w-[500px] items-center justify-between gap-2.5 rounded-lg border bg-[var(--site-surface)] px-3.5 text-left shadow-[0_2px_10px_-6px_rgba(4,8,20,0.18)] transition-colors duration-200 ${
+                    copied
+                      ? "border-emerald-500/70 ring-2 ring-emerald-500/15"
+                      : "border-[var(--site-btn-secondary-border)]"
+                  }`}
+                >
+                  <code className="no-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px] text-[var(--site-ink)] sm:text-[13px]">
+                    <span className="mr-1.5 select-none text-[var(--site-ink-subtle)]">$</span>
+                    {SITE_LINKS.installCommand}
+                  </code>
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => void handleCopyInstall()}
-                      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3 text-[12px] font-medium transition-colors duration-150 active:scale-[0.96] ${focusRing} ${
+                      title={copied ? "已复制安装命令" : "复制安装命令"}
+                      aria-label={copied ? "已复制安装命令" : "复制安装命令"}
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-150 active:scale-[0.94] ${focusRing} ${
                         copied
-                          ? "bg-emerald-600 text-white"
-                          : "bg-[#2B3AE8] text-white hover:bg-[#3545F5]"
+                          ? "bg-emerald-500/12 text-emerald-500"
+                          : "text-[var(--site-ink-muted)] hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)]"
                       }`}
                     >
                       {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                      <span>{copied ? "已复制" : "复制命令"}</span>
                     </button>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between border-t border-white/[0.08] px-2 pt-2 text-[12px] text-[#929EB8]">
-                    <span>阿里云杭州国内镜像，免配置 Docker 加速</span>
+                    <span className="h-3.5 w-px bg-[var(--site-border)]" aria-hidden />
                     <Link
                       href="/docs/quick-start/lite-deploy"
-                      className="font-medium text-[#7B8DFF] hover:underline"
+                      className={`inline-flex items-center gap-0.5 whitespace-nowrap rounded-md px-1 py-0.5 text-[12.5px] font-medium text-[var(--site-accent)] transition-opacity hover:opacity-80 ${focusRing}`}
                     >
-                      查看部署文档 →
+                      <span>文档</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                     </Link>
                   </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </div>
 
         {/* Sculptural 3D Real Software Window + 4 Orbiting Game Cover Cards */}
         <div
           ref={stageRef}
-          className="relative mx-auto mt-12 max-w-[1080px] sm:mt-16"
+          className="relative mx-auto mt-9 max-w-[1080px] sm:mt-16"
           style={{ perspective: "1400px" }}
         >
           {ORBIT_CARDS.map((card, idx) => (
@@ -418,7 +454,7 @@ export default function HeroEditorialStage({
                 href={SITE_LINKS.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-[var(--site-accent)] hover:underline"
+                className="hidden shrink-0 items-center gap-1 text-[12px] font-semibold text-[var(--site-accent)] hover:underline sm:inline-flex"
               >
                 <span>在线体验</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />

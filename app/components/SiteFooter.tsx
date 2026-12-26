@@ -13,33 +13,25 @@ export default function SiteFooter() {
           <span>GamePanel</span>
         </div>
         <div className="flex flex-wrap items-center gap-6">
-          <Link href={SITE_LINKS.docs} className="transition-colors hover:text-[var(--site-ink)]">
-            使用文档
-          </Link>
           <Link
             href={SITE_LINKS.changelog}
-            className="transition-colors hover:text-[var(--site-ink)]"
+            className="transition-colors hover:text-[var(--site-ink)] sm:hidden"
           >
             更新日志
           </Link>
-          <Link href="/events" className="transition-colors hover:text-[var(--site-ink)]">
+          <Link
+            href="/events"
+            className="transition-colors hover:text-[var(--site-ink)] md:hidden"
+          >
             玩家活动
           </Link>
-          <FeedbackButton label="反馈与纠错" defaultCategory="feature" />
           <CommunityButton label="交流群" />
-          <a
-            href={SITE_LINKS.demo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-[var(--site-ink)]"
-          >
-            在线演示
-          </a>
+          <FeedbackButton label="反馈与纠错" defaultCategory="feature" />
           <a
             href={SITE_LINKS.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-[var(--site-ink)]"
+            className="hidden transition-colors hover:text-[var(--site-ink)] sm:inline"
           >
             GitHub
           </a>

@@ -87,9 +87,9 @@ export function CommunityModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
-  const handleCopyNumber = async (num: string) => {
+  const handleCopyText = async (value: string) => {
     try {
-      await navigator.clipboard.writeText(num);
+      await navigator.clipboard.writeText(value);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -178,26 +178,40 @@ export function CommunityModal({
               <div className="flex items-center gap-4 border-b border-[var(--site-border-subtle)] px-5 text-[12.5px]">
                 <button
                   type="button"
-                  onClick={() => setTab("qq")}
+                  onClick={() => {
+                    setTab("qq");
+                    setCopied(false);
+                  }}
                   className={`relative py-2.5 font-medium transition-colors ${
-                    tab === "qq" ? "text-[var(--site-ink)]" : "text-[var(--site-ink-muted)]"
+                    tab === "qq" ? "text-[var(--site-ink)]" : "text-[var(--site-ink-muted)] hover:text-[var(--site-ink)]"
                   }`}
                 >
                   QQ 交流群
                   {tab === "qq" && (
-                    <span className="absolute inset-x-0 -bottom-px h-0.5 bg-[var(--site-accent)]" />
+                    <motion.span
+                      layoutId="gp-community-tab-line"
+                      transition={SPRING_FAST}
+                      className="absolute inset-x-0 -bottom-px h-0.5 bg-[var(--site-accent)]"
+                    />
                   )}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTab("feishu")}
+                  onClick={() => {
+                    setTab("feishu");
+                    setCopied(false);
+                  }}
                   className={`relative py-2.5 font-medium transition-colors ${
-                    tab === "feishu" ? "text-[var(--site-ink)]" : "text-[var(--site-ink-muted)]"
+                    tab === "feishu" ? "text-[var(--site-ink)]" : "text-[var(--site-ink-muted)] hover:text-[var(--site-ink)]"
                   }`}
                 >
                   飞书群
                   {tab === "feishu" && (
-                    <span className="absolute inset-x-0 -bottom-px h-0.5 bg-[var(--site-accent)]" />
+                    <motion.span
+                      layoutId="gp-community-tab-line"
+                      transition={SPRING_FAST}
+                      className="absolute inset-x-0 -bottom-px h-0.5 bg-[var(--site-accent)]"
+                    />
                   )}
                 </button>
               </div>
@@ -205,20 +219,18 @@ export function CommunityModal({
 
             <div className="px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center sm:py-6">
               {loading && !activeChannel ? (
-                <div className="flex flex-col items-center justify-center gap-2 py-12 text-[13px] text-[var(--site-ink-muted)]">
+                <div className="flex h-[340px] flex-col items-center justify-center gap-2 text-[13px] text-[var(--site-ink-muted)]">
                   <Loader2 className="h-5 w-5 animate-spin text-[var(--site-accent)]" />
                   <span>正在加载社群信息...</span>
                 </div>
               ) : activeChannel ? (
                 <>
-                  <div className="text-[16px] font-bold tracking-tight text-[var(--site-ink)]">
+                  <div className="truncate text-[16px] font-bold tracking-tight text-[var(--site-ink)]">
                     {activeChannel.name}
                   </div>
-                  {activeChannel.note && (
-                    <p className="mt-1 text-[12.5px] text-[var(--site-ink-muted)]">
-                      {activeChannel.note}
-                    </p>
-                  )}
+                  <p className="mt-1 h-[19px] truncate text-[12.5px] text-[var(--site-ink-muted)]">
+                    {activeChannel.note || "\u00A0"}
+                  </p>
 
                   {activeChannel.qrDataUrl && (
                     <div className="mt-4 inline-flex flex-col items-center">
@@ -227,21 +239,21 @@ export function CommunityModal({
                         <img
                           src={activeChannel.qrDataUrl}
                           alt={`${activeChannel.name}二维码`}
-                          className="h-[172px] w-[172px] block"
+                          className="block h-[172px] w-[172px]"
                         />
                       </div>
-                      <span className="mt-2 text-[11.5px] text-[var(--site-ink-subtle)]">
+                      <span className="mt-2 h-[17px] text-[11.5px] text-[var(--site-ink-subtle)]">
                         {activeChannel.scanHint}
                       </span>
                     </div>
                   )}
 
-                  {activeChannel.number && (
-                    <div className="mt-4 flex items-center justify-center">
+                  <div className="mt-4 flex h-[34px] items-center justify-center">
+                    {activeChannel.number ? (
                       <button
                         type="button"
-                        onClick={() => void handleCopyNumber(activeChannel.number)}
-                        className={`inline-flex items-center gap-2 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-subtle)] px-3 py-1.5 text-[12.5px] transition-colors hover:border-[var(--site-border-strong)] ${focusRing}`}
+                        onClick={() => void handleCopyText(activeChannel.number)}
+                        className={`inline-flex h-[34px] items-center gap-2 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-subtle)] px-3 text-[12.5px] transition-colors hover:border-[var(--site-border-strong)] ${focusRing}`}
                       >
                         <span className="text-[var(--site-ink-subtle)]">群号</span>
                         <span className="font-mono font-semibold tabular-nums text-[var(--site-ink)]">
@@ -256,8 +268,23 @@ export function CommunityModal({
                           <Copy className="h-3.5 w-3.5 text-[var(--site-ink-muted)]" aria-hidden />
                         )}
                       </button>
-                    </div>
-                  )}
+                    ) : activeChannel.joinUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyText(activeChannel.joinUrl)}
+                        className={`inline-flex h-[34px] items-center gap-2 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-subtle)] px-3 text-[12.5px] transition-colors hover:border-[var(--site-border-strong)] ${focusRing}`}
+                      >
+                        <span className="text-[var(--site-ink-body)]">
+                          {copied ? "已复制飞书加群链接" : "复制飞书加群链接"}
+                        </span>
+                        {copied ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5 text-[var(--site-ink-muted)]" aria-hidden />
+                        )}
+                      </button>
+                    ) : null}
+                  </div>
 
                   {activeChannel.joinUrl && (
                     <div className="mt-4">

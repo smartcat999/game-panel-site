@@ -433,7 +433,7 @@ export function FeedbackModal({
                   <span className="text-[var(--site-ink-subtle)]">编号</span>
                   <span className="font-semibold text-[var(--site-ink)]">{submittedTicket}</span>
                 </div>
-                <div className="mt-6">
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                   <button
                     type="button"
                     onClick={onClose}
@@ -441,6 +441,15 @@ export function FeedbackModal({
                   >
                     完成
                   </button>
+                  <a
+                    href="/join"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-1 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-subtle)] px-4 py-2 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors hover:border-[var(--site-border-strong)] hover:text-[var(--site-ink)] ${focusRing}`}
+                  >
+                    <span>加入玩家交流群</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
                 </div>
               </div>
             ) : (

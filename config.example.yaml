@@ -14,6 +14,20 @@ site:
   # Public origin used to build screenshot links in Feishu / GitHub Issues (env: GP_SITE_PUBLIC_BASE_URL)
   publicBaseUrl: ${GP_SITE_PUBLIC_BASE_URL:-https://gamepanel.site}
 
+community:
+  # Enable community join modal & /join short redirect (env: GP_COMMUNITY_ENABLED)
+  enabled: true
+  qq:
+    name: ${GP_COMMUNITY_QQ_NAME:-GamePanel 玩家交流群}
+    number: ${GP_COMMUNITY_QQ_NUMBER:-1139230527}
+    joinUrl: ${GP_COMMUNITY_QQ_JOIN_URL:-https://qm.qq.com/q/ASqCbfQyUU}
+    note: ${GP_COMMUNITY_QQ_NOTE:-开服答疑 · 模组交流 · 联机约玩}
+  feishu:
+    # Optional Feishu external group link
+    name: ${GP_COMMUNITY_FEISHU_NAME:-}
+    joinUrl: ${GP_COMMUNITY_FEISHU_JOIN_URL:-}
+    note: ${GP_COMMUNITY_FEISHU_NOTE:-}
+
 feedback:
   # Enable or disable POST /api/feedback (env: GP_FEEDBACK_ENABLED)
   enabled: true

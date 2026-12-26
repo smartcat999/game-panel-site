@@ -15,6 +15,20 @@ export interface SiteConfig {
   site: {
     publicBaseUrl: string;
   };
+  community: {
+    enabled: boolean;
+    qq: {
+      name: string;
+      number: string;
+      joinUrl: string;
+      note: string;
+    };
+    feishu: {
+      name: string;
+      joinUrl: string;
+      note: string;
+    };
+  };
   feedback: {
     enabled: boolean;
     rateLimit: {
@@ -177,6 +191,43 @@ function buildConfig(yamlDoc: RawMap, configPath: string | null): SiteConfig {
     configPath,
     site: {
       publicBaseUrl,
+    },
+    community: {
+      enabled:
+        env.GP_COMMUNITY_ENABLED !== undefined
+          ? asBool(env.GP_COMMUNITY_ENABLED, true)
+          : asBool(getNested(yamlDoc, ["community", "enabled"]), true),
+      qq: {
+        name:
+          env.GP_COMMUNITY_QQ_NAME?.trim() ||
+          asString(getNested(yamlDoc, ["community", "qq", "name"]), "GamePanel 玩家交流群"),
+        number:
+          env.GP_COMMUNITY_QQ_NUMBER?.trim() ||
+          asString(getNested(yamlDoc, ["community", "qq", "number"]), "1139230527"),
+        joinUrl:
+          env.GP_COMMUNITY_QQ_JOIN_URL?.trim() ||
+          asString(
+            getNested(yamlDoc, ["community", "qq", "joinUrl"]),
+            "https://qm.qq.com/q/ASqCbfQyUU"
+          ),
+        note:
+          env.GP_COMMUNITY_QQ_NOTE?.trim() ||
+          asString(
+            getNested(yamlDoc, ["community", "qq", "note"]),
+            "开服答疑 · 模组交流 · 联机约玩"
+          ),
+      },
+      feishu: {
+        name:
+          env.GP_COMMUNITY_FEISHU_NAME?.trim() ||
+          asString(getNested(yamlDoc, ["community", "feishu", "name"]), ""),
+        joinUrl:
+          env.GP_COMMUNITY_FEISHU_JOIN_URL?.trim() ||
+          asString(getNested(yamlDoc, ["community", "feishu", "joinUrl"]), ""),
+        note:
+          env.GP_COMMUNITY_FEISHU_NOTE?.trim() ||
+          asString(getNested(yamlDoc, ["community", "feishu", "note"]), ""),
+      },
     },
     feedback: {
       enabled:

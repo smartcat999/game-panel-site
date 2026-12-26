@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { ArrowUpRight, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import LogoMark from "@/app/components/LogoMark";
+import { CommunityModal } from "@/app/components/CommunityModal";
 import { SITE_LINKS } from "@/app/lib/catalog";
 import { syncSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
 import type { SearchDocEntry } from "../_lib/docs";
@@ -96,6 +97,7 @@ export function DocsShell({
   const reduce = useReducedMotion();
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
   const { scrollYProgress } = useScroll();
   const readingScaleX = useSpring(scrollYProgress, {
     stiffness: 320,
@@ -280,12 +282,16 @@ export function DocsShell({
                 >
                   版本与更新日志
                 </Link>
-                <Link
-                  href="/"
-                  className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setCommunityOpen(true);
+                  }}
+                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
                 >
-                  返回官网首页
-                </Link>
+                  加入玩家交流群
+                </button>
               </div>
             </motion.div>
           </motion.div>
@@ -305,6 +311,11 @@ export function DocsShell({
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         docs={searchDocs}
+      />
+
+      <CommunityModal
+        open={communityOpen}
+        onClose={() => setCommunityOpen(false)}
       />
     </div>
   );

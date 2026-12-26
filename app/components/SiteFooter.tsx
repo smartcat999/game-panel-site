@@ -1,6 +1,7 @@
 import Link from "next/link";
 import LogoMark from "./LogoMark";
 import { FeedbackButton } from "./FeedbackModal";
+import { CommunityButton } from "./CommunityModal";
 import { SITE_LINKS } from "@/app/lib/catalog";
 
 export default function SiteFooter() {
@@ -25,6 +26,7 @@ export default function SiteFooter() {
             玩家活动
           </Link>
           <FeedbackButton label="反馈与纠错" defaultCategory="feature" />
+          <CommunityButton label="交流群" />
           <a
             href={SITE_LINKS.demo}
             target="_blank"

@@ -109,9 +109,9 @@ export function WinterEventPosters() {
       onMouseMove={handleMove}
       className="rounded-2xl border border-[var(--site-bezel-border)] bg-[var(--site-bezel-bg)] p-1.5 shadow-[0_28px_68px_-30px_rgba(4,8,20,0.45)] transition-colors duration-200"
     >
-      <div className="relative isolate flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[12px] bg-[#0B1222] text-white sm:min-h-[450px]">
+      <div className="relative isolate flex h-[476px] flex-col justify-between overflow-hidden rounded-[12px] bg-[#0B1222] text-white sm:h-[450px]">
         {/* Full-Bleed Animated Artwork Layer */}
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="sync" initial={false}>
           {activeId === "map" && (
             <motion.div
               key="bg-map"
@@ -291,9 +291,9 @@ export function WinterEventPosters() {
         </div>
 
         {/* Bottom Row: Editorial Copy (Left) + Floating 3-Thumbnail Switcher (Right) */}
-        <div className="relative z-10 flex flex-col justify-between gap-6 px-6 pb-6 pt-12 sm:px-9 sm:pb-8 lg:flex-row lg:items-end">
+        <div className="relative z-10 flex flex-col justify-end gap-5 px-5 pb-5 pt-6 sm:gap-6 sm:px-9 sm:pb-8 sm:pt-12 lg:flex-row lg:items-end lg:justify-between">
           {/* Left Copy & CTA */}
-          <div className="max-w-[520px]">
+          <div className="flex min-h-[188px] max-w-[520px] flex-col justify-end sm:min-h-[156px]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeSlide.id}
@@ -302,16 +302,16 @@ export function WinterEventPosters() {
                 exit={reduce ? undefined : { opacity: 0, y: -6 }}
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               >
-                <h3 className="text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[38px]">
+                <h3 className="text-[28px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[38px]">
                   {activeSlide.title}
                 </h3>
-                <p className="mt-2.5 text-[14.5px] leading-[1.65] text-white/82 sm:text-[15.5px]">
+                <p className="mt-2.5 line-clamp-2 text-[14px] leading-[1.6] text-white/82 sm:text-[15.5px] sm:leading-[1.65]">
                   {activeSlide.id === "map" && hoveredSkin
                     ? `第 ${hoveredSkin.day} 日奖励：${hoveredSkin.name}`
                     : activeSlide.description}
                 </p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-4">
+                <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-5 sm:gap-4">
                   <Link
                     href={activeSlide.href}
                     className={`inline-flex h-10 items-center gap-2 rounded-lg px-5 text-[14px] font-semibold transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${focusRing} ${

@@ -350,7 +350,7 @@ export function FeedbackModal({
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="gp-feedback-title"
@@ -379,12 +379,18 @@ export function FeedbackModal({
               }
             }}
             onDrop={handleDrop}
-            className={`relative z-10 w-full max-w-[580px] overflow-hidden rounded-xl border bg-[var(--site-surface)] text-[var(--site-ink)] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.5)] transition-colors ${
+            className={`relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border-x border-t bg-[var(--site-surface)] text-[var(--site-ink)] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.5)] transition-colors sm:max-h-[90dvh] sm:max-w-[580px] sm:rounded-xl sm:border ${
               dragActive ? "border-[var(--site-accent)] ring-2 ring-[var(--site-accent)]/25" : "border-[var(--site-border)]"
             }`}
           >
+            {/* Mobile Sheet Grabber */}
+            <div
+              aria-hidden
+              className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-[var(--site-border-strong)]/60 sm:hidden"
+            />
+
             {/* Breadcrumb Header */}
-            <div className="flex items-center justify-between gap-3 px-5 pb-2.5 pt-3.5">
+            <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-2.5 pt-3 sm:px-5 sm:pt-3.5">
               <div className="flex items-center gap-2 text-[12.5px]">
                 <LogoMark className="h-4 w-4" />
                 <span className="font-medium text-[var(--site-ink-muted)]">GamePanel</span>
@@ -403,15 +409,15 @@ export function FeedbackModal({
                   type="button"
                   onClick={onClose}
                   aria-label="关闭反馈弹窗"
-                  className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--site-ink-muted)] transition-colors hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] ${focusRing}`}
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--site-ink-muted)] transition-colors hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] sm:h-6 sm:w-6 ${focusRing}`}
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
               </div>
             </div>
 
             {submittedTicket ? (
-              <div className="border-t border-[var(--site-border-subtle)] px-6 py-9 text-center">
+              <div className="border-t border-[var(--site-border-subtle)] px-5 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-center sm:px-6 sm:py-9">
                 <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-500">
                   <CheckCircle2 className="h-5 w-5" />
                 </div>
@@ -438,12 +444,12 @@ export function FeedbackModal({
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
                 {/* Underline Category Tabs */}
                 <div
                   role="tablist"
                   aria-label="反馈类型"
-                  className="flex items-center gap-5 border-b border-[var(--site-border-subtle)] px-5 text-[12.5px]"
+                  className="flex shrink-0 flex-nowrap items-center gap-4 overflow-x-auto border-b border-[var(--site-border-subtle)] px-4 text-[12.5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 sm:px-5"
                 >
                   {CATEGORIES.map((item) => {
                     const active = item.id === category;
@@ -454,7 +460,7 @@ export function FeedbackModal({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setCategory(item.id)}
-                        className={`relative inline-flex items-center gap-1.5 pb-2.5 font-medium transition-colors ${focusRing} ${
+                        className={`relative inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 pb-2.5 font-medium transition-colors ${focusRing} ${
                           active
                             ? "text-[var(--site-ink)]"
                             : "text-[var(--site-ink-muted)] hover:text-[var(--site-ink)]"
@@ -476,14 +482,14 @@ export function FeedbackModal({
                 </div>
 
                 {/* Borderless Writing Canvas */}
-                <div className="px-5 pb-3 pt-4">
+                <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3 pt-3.5 sm:px-5 sm:pt-4">
                   <input
                     type="text"
                     value={summary}
                     onChange={(e) => setSummary(e.target.value.slice(0, 80))}
                     placeholder={activeCategory.summaryPlaceholder}
                     aria-label="简短摘要（选填）"
-                    className="w-full bg-transparent text-[15px] font-semibold tracking-[-0.01em] text-[var(--site-ink)] outline-none placeholder:font-normal placeholder:text-[var(--site-ink-subtle)]"
+                    className="w-full bg-transparent text-[16px] font-semibold tracking-[-0.01em] text-[var(--site-ink)] outline-none placeholder:font-normal placeholder:text-[var(--site-ink-subtle)]/75 sm:text-[15px]"
                   />
 
                   <textarea
@@ -496,7 +502,7 @@ export function FeedbackModal({
                     rows={4}
                     placeholder={activeCategory.contentPlaceholder}
                     aria-label="详细说明"
-                    className="mt-2 w-full resize-none bg-transparent text-[13.5px] leading-[1.68] text-[var(--site-ink-body)] outline-none placeholder:text-[var(--site-ink-subtle)]"
+                    className="mt-2 w-full resize-none bg-transparent text-[16px] leading-[1.68] text-[var(--site-ink-body)] outline-none placeholder:text-[var(--site-ink-subtle)]/75 sm:text-[13.5px]"
                   />
 
                   {/* Hidden file input */}
@@ -511,7 +517,7 @@ export function FeedbackModal({
 
                   {/* Compact Filmstrip Screenshot Row (zero outer box nesting) */}
                   {images.length > 0 && (
-                    <div className="mt-2 grid grid-cols-3 gap-2.5">
+                    <div className="mt-2 grid grid-cols-3 gap-2 sm:gap-2.5">
                       {images.map((img) => {
                         const savedPct =
                           img.originalSize > 0
@@ -542,9 +548,9 @@ export function FeedbackModal({
                               type="button"
                               onClick={() => removeImage(img.id)}
                               aria-label="移除截图"
-                              className="absolute right-1 top-1 inline-flex h-4.5 w-4.5 items-center justify-center rounded bg-black/70 text-white transition-colors hover:bg-rose-500"
+                              className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded bg-black/70 text-white transition-colors hover:bg-rose-500 sm:h-4.5 sm:w-4.5"
                             >
-                              <X className="h-2.5 w-2.5" />
+                              <X className="h-3 w-3 sm:h-2.5 sm:w-2.5" />
                             </button>
                             <div className="flex items-center justify-between px-2 py-1 font-mono text-[10px] tabular-nums text-[var(--site-ink-muted)]">
                               <span>{formatBytes(img.compressedSize)}</span>
@@ -577,47 +583,49 @@ export function FeedbackModal({
                   className="sr-only"
                 />
 
-                {/* Single-Row Inline Property Rail */}
-                <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-[var(--site-border-subtle)] bg-[var(--site-surface-subtle)] px-5 py-2.5 text-[12px]">
-                  <button
-                    type="button"
-                    disabled={compressing || images.length >= MAX_IMAGES}
-                    onClick={() => fileInputRef.current?.click()}
-                    className={`inline-flex items-center gap-1.5 font-medium text-[var(--site-ink-body)] transition-colors hover:text-[var(--site-accent)] disabled:opacity-45 ${focusRing}`}
-                  >
-                    {compressing ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--site-accent)]" />
-                    ) : (
-                      <ImagePlus className="h-3.5 w-3.5" aria-hidden />
-                    )}
-                    <span>
-                      {compressing
-                        ? "压缩中..."
-                        : images.length > 0
-                          ? `附件 ${images.length}/${MAX_IMAGES}`
-                          : "添加截图"}
-                    </span>
-                  </button>
+                {/* Single-Row Inline Property Rail (2-row responsive on mobile) */}
+                <div className="flex shrink-0 flex-col gap-2.5 border-t border-[var(--site-border-subtle)] bg-[var(--site-surface-subtle)] px-4 py-2.5 text-[12px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3.5 sm:gap-y-2 sm:px-5">
+                  <div className="flex items-center gap-3 sm:contents">
+                    <button
+                      type="button"
+                      disabled={compressing || images.length >= MAX_IMAGES}
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`inline-flex shrink-0 items-center gap-1.5 font-medium text-[var(--site-ink-body)] transition-colors hover:text-[var(--site-accent)] disabled:opacity-45 ${focusRing}`}
+                    >
+                      {compressing ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--site-accent)]" />
+                      ) : (
+                        <ImagePlus className="h-3.5 w-3.5" aria-hidden />
+                      )}
+                      <span>
+                        {compressing
+                          ? "压缩中..."
+                          : images.length > 0
+                            ? `附件 ${images.length}/${MAX_IMAGES}`
+                            : "添加截图"}
+                      </span>
+                    </button>
 
-                  <span aria-hidden className="h-3.5 w-px bg-[var(--site-border)]" />
+                    <span aria-hidden className="h-3.5 w-px shrink-0 bg-[var(--site-border)]" />
 
-                  <select
-                    value={environment}
-                    onChange={(e) => setEnvironment(e.target.value)}
-                    aria-label="运行环境（选填）"
-                    className="bg-transparent text-[12px] font-medium text-[var(--site-ink-body)] outline-none transition-colors hover:text-[var(--site-ink)]"
-                  >
-                    <option value="">环境：未指定</option>
-                    {ENV_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
+                    <select
+                      value={environment}
+                      onChange={(e) => setEnvironment(e.target.value)}
+                      aria-label="运行环境（选填）"
+                      className="min-w-0 bg-transparent text-[13px] font-medium text-[var(--site-ink-body)] outline-none transition-colors hover:text-[var(--site-ink)] sm:text-[12px]"
+                    >
+                      <option value="">环境：未指定</option>
+                      {ENV_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                  <span aria-hidden className="h-3.5 w-px bg-[var(--site-border)]" />
+                  <span aria-hidden className="hidden h-3.5 w-px bg-[var(--site-border)] sm:block" />
 
-                  <div className="flex min-w-[140px] flex-1 items-center gap-1.5">
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 border-t border-[var(--site-border-subtle)] pt-2 sm:min-w-[140px] sm:border-t-0 sm:pt-0">
                     <Mail className="h-3.5 w-3.5 shrink-0 text-[var(--site-ink-subtle)]" aria-hidden />
                     <input
                       type="text"
@@ -625,13 +633,13 @@ export function FeedbackModal({
                       onChange={(e) => setContact(e.target.value.slice(0, 120))}
                       placeholder="选填联系方式（QQ / 微信 / 邮箱）"
                       aria-label="联系方式（选填）"
-                      className="min-w-0 flex-1 bg-transparent text-[12px] text-[var(--site-ink)] outline-none placeholder:text-[var(--site-ink-subtle)]"
+                      className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--site-ink)] outline-none placeholder:text-[var(--site-ink-subtle)]/75 sm:text-[12px]"
                     />
                   </div>
                 </div>
 
                 {/* Pro Footer */}
-                <div className="flex items-center justify-between gap-3 border-t border-[var(--site-border-subtle)] px-5 py-3">
+                <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--site-border-subtle)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3">
                   <a
                     href={`${SITE_LINKS.github}/issues`}
                     target="_blank"
@@ -663,7 +671,7 @@ export function FeedbackModal({
                     <button
                       type="submit"
                       disabled={submitting || compressing}
-                      className={`inline-flex items-center gap-1.5 rounded-lg bg-[var(--site-cta-bg)] px-4 py-1.5 text-[12.5px] font-semibold text-[var(--site-cta-ink)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed ${
+                      className={`inline-flex items-center gap-1.5 rounded-lg bg-[var(--site-cta-bg)] px-4 py-2 text-[12.5px] font-semibold text-[var(--site-cta-ink)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed sm:py-1.5 ${
                         !isReady && !submitting ? "opacity-55" : ""
                       } ${focusRing}`}
                     >
@@ -683,7 +691,7 @@ export function FeedbackModal({
           {lightboxUrl && (
             <div
               onClick={() => setLightboxUrl(null)}
-              className="fixed inset-0 z-[110] flex cursor-zoom-out items-center justify-center bg-black/80 p-6 backdrop-blur-sm"
+              className="fixed inset-0 z-[110] flex cursor-zoom-out items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

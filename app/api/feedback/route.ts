@@ -97,6 +97,22 @@ function resolvePublicBaseUrl(request: Request, configuredBaseUrl: string): stri
   return "";
 }
 
+function appendLocalFeedbackRecord(
+  storageDir: string,
+  record: Record<string, unknown>
+): boolean {
+  try {
+    const dataRoot = path.dirname(storageDir);
+    fs.mkdirSync(dataRoot, { recursive: true });
+    const archiveFile = path.join(dataRoot, "feedback-records.jsonl");
+    fs.appendFileSync(archiveFile, `${JSON.stringify(record)}\n`, "utf8");
+    return true;
+  } catch (err) {
+    console.error("[feedback] local archive write error:", err);
+    return false;
+  }
+}
+
 function maybeCleanupExpiredFiles(storageDir: string, retentionDays: number): void {
   const now = Date.now();
   if (now - lastCleanupMs < 60 * 60 * 1000) return;
@@ -579,6 +595,23 @@ export async function POST(request: Request) {
     issue,
   });
 
+  const savedLocally = appendLocalFeedbackRecord(feedback.attachments.storageDir, {
+    ticketId,
+    createdAt: new Date().toISOString(),
+    category,
+    categoryLabel: meta.label,
+    summary,
+    content,
+    contact,
+    environment,
+    clientInfo,
+    pageUrl,
+    attachments: attachments.map((a) => ({ name: a.name, url: a.url, size: a.size })),
+    feishuSent,
+    issueNumber: issue?.number ?? null,
+    issueUrl: issue?.url ?? null,
+  });
+
   console.info(
     JSON.stringify({
       event: "site.feedback.received",
@@ -588,6 +621,7 @@ export async function POST(request: Request) {
       environment,
       hasContact: contact.length > 0,
       attachmentCount: attachments.length,
+      savedLocally,
       feishuSent,
       issueNumber: issue?.number ?? null,
     })

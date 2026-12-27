@@ -48,7 +48,14 @@ fetch_url() {
 download_file() {
   rel_path="$1"
   mkdir -p "$(dirname "$rel_path")"
-  if fetch_url "${REPO_RAW_BASE}/${rel_path}" "$rel_path" 2>/dev/null; then
+  mirror_path="$rel_path"
+  if [ "$rel_path" = ".env.example" ]; then
+    mirror_path="env.example"
+  fi
+  if fetch_url "${REPO_RAW_BASE}/${mirror_path}" "$rel_path" 2>/dev/null; then
+    return 0
+  fi
+  if [ "$mirror_path" != "$rel_path" ] && fetch_url "${REPO_RAW_BASE}/${rel_path}" "$rel_path" 2>/dev/null; then
     return 0
   fi
   info "Primary mirror unavailable for ${rel_path}, falling back to GitHub ..."

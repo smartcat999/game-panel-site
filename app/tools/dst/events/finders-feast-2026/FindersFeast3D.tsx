@@ -259,6 +259,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: -2.75,
     camZ: 8.2,
   },
+  {
+    day: 27,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day27-wes.png",
+    height: 1.55,
+    x: -0.65,
+    z: 3.75,
+    camX: 0.35,
+    camZ: 8.25,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

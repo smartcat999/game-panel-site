@@ -187,6 +187,7 @@ wait_for_web() {
 }
 
 command -v docker >/dev/null 2>&1 || fail "Docker is not installed. Please install Docker first: https://docs.docker.com/engine/install/"
+docker info >/dev/null 2>&1 || fail "Cannot access Docker daemon (permission denied or daemon not running). Re-run with: curl -fsSL https://gamepanel.site/install.sh | sudo bash"
 docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 plugin is required ('docker compose version' failed)."
 
 resolve_existing_install_dir

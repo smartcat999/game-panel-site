@@ -268,6 +268,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 0.35,
     camZ: 8.25,
   },
+  {
+    day: 28,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day28-webber.png",
+    height: 1.55,
+    x: 3.95,
+    z: 3.55,
+    camX: 4.85,
+    camZ: 8.15,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseMarkdown, type MarkdownBlock } from "@/app/docs/_lib/markdown";
+import { compareAllReleases, compareProductReleases, type ReleaseProductKind } from "./sort";
 
-export type ReleaseProduct = "desktop" | "lite";
+export type ReleaseProduct = ReleaseProductKind;
 
 export interface ReleaseEntry {
   id: string;
@@ -43,17 +44,6 @@ function parseFrontmatter(raw: string): { meta: Record<string, string>; body: st
     if (key) meta[key] = val;
   }
   return { meta, body: match[2] };
-}
-
-function compareSemverDesc(a: string, b: string): number {
-  const pa = a.replace(/^v/i, "").split(".").map((n) => Number.parseInt(n, 10) || 0);
-  const pb = b.replace(/^v/i, "").split(".").map((n) => Number.parseInt(n, 10) || 0);
-  const len = Math.max(pa.length, pb.length);
-  for (let i = 0; i < len; i++) {
-    const diff = (pb[i] ?? 0) - (pa[i] ?? 0);
-    if (diff !== 0) return diff;
-  }
-  return 0;
 }
 
 function extractHighlights(body: string): string[] {
@@ -97,10 +87,7 @@ export function loadProductReleases(product: ReleaseProduct): ReleaseEntry[] {
     };
   });
 
-  entries.sort((a, b) => {
-    if (a.date !== b.date) return b.date.localeCompare(a.date);
-    return compareSemverDesc(a.version, b.version);
-  });
+  entries.sort(compareProductReleases);
 
   if (entries.length > 0) {
     entries[0].isLatestForProduct = true;
@@ -116,11 +103,7 @@ export function getAllReleases(): {
 } {
   const desktop = loadProductReleases("desktop");
   const lite = loadProductReleases("lite");
-  const releases = [...desktop, ...lite].sort((a, b) => {
-    if (a.date !== b.date) return b.date.localeCompare(a.date);
-    if (a.product !== b.product) return a.product === "desktop" ? -1 : 1;
-    return compareSemverDesc(a.version, b.version);
-  });
+  const releases = [...desktop, ...lite].sort(compareAllReleases);
 
   let liteArchive: ArchivedRelease[] = [];
   const archiveFile = path.join(RELEASES_ROOT, "lite", "archive-v0.2.json");

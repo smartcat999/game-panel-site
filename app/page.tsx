@@ -16,7 +16,7 @@ const focusRing =
 export default function HomePage() {
   const announcement = getAnnouncementMeta();
   const liveEvents = getLiveEvents();
-  const { latestDesktop } = getAllReleases();
+  const { latestDesktop, latestLite } = getAllReleases();
 
   const windowsUrl =
     latestDesktop?.windowsUrl ||
@@ -25,8 +25,43 @@ export default function HomePage() {
     latestDesktop?.macosUrl ||
     "https://gamepanel.site/downloads/desktop/latest/GamePanel-Desktop-darwin-arm64.dmg";
 
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "GamePanel",
+      url: "https://gamepanel.site",
+      inLanguage: "zh-CN",
+      description:
+        "开源多人联机游戏服务器管理面板，支持 41 款热门联机游戏开服、模组直装与存档备份。",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "GamePanel",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Windows, macOS, Linux",
+      softwareVersion: latestDesktop?.version || latestLite?.version || "v2.3.12",
+      url: "https://gamepanel.site",
+      downloadUrl: windowsUrl,
+      license: "https://github.com/smartcat999/game-panel-lite/blob/main/LICENSE",
+      screenshot: "https://gamepanel.site/docs/screenshots/desktop-overview.png",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "CNY",
+      },
+      description:
+        "支持幻兽帕鲁、饥荒联机版、Minecraft、泰拉瑞亚等 41 款热门游戏的开源联机开服面板，提供桌面直连版（Desktop）与 3 容器自托管版（Lite）。",
+    },
+  ];
+
   return (
     <div className="min-h-[100dvh] bg-[var(--site-bg)] text-[var(--site-ink)] antialiased transition-colors duration-200">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <SiteHeader />
 
       <main>

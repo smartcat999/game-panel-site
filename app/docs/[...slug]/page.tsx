@@ -17,9 +17,21 @@ export async function generateMetadata({
   const { slug } = await params;
   const doc = getDocBySlug(slug);
   if (!doc) return {};
+  const canonicalPath = `/docs/${slug.join("/")}`;
   return {
     title: doc.title,
     description: doc.description || undefined,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      type: "article",
+      locale: "zh_CN",
+      url: `https://gamepanel.site${canonicalPath}`,
+      siteName: "GamePanel",
+      title: `${doc.title} — GamePanel 文档`,
+      description: doc.description || undefined,
+    },
   };
 }
 
@@ -31,5 +43,38 @@ export default async function DocPage({
   const { slug } = await params;
   const doc = getDocBySlug(slug);
   if (!doc) notFound();
-  return <DocArticleView doc={doc} />;
+  const docUrl = `https://gamepanel.site/docs/${slug.join("/")}`;
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      headline: doc.title,
+      description: doc.description || doc.title,
+      url: docUrl,
+      inLanguage: "zh-CN",
+      publisher: {
+        "@type": "Organization",
+        name: "GamePanel",
+        url: "https://gamepanel.site",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "首页", item: "https://gamepanel.site" },
+        { "@type": "ListItem", position: 2, name: "使用文档", item: "https://gamepanel.site/docs" },
+        { "@type": "ListItem", position: 3, name: doc.title, item: docUrl },
+      ],
+    },
+  ];
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <DocArticleView doc={doc} />
+    </>
+  );
 }

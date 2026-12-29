@@ -14,6 +14,7 @@ import {
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import LogoMark from "@/app/components/LogoMark";
 import { SITE_LINKS } from "@/app/lib/catalog";
+import { useClientOS } from "@/app/lib/detectOS";
 import { syncSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
 import type { MarkdownBlock } from "@/app/docs/_lib/markdown";
 import type { ArchivedRelease, ReleaseEntry, ReleaseProduct } from "../_lib/releases";
@@ -227,6 +228,9 @@ export function ChangelogClient({
     [releases, filter],
   );
 
+  const clientOS = useClientOS();
+  const isMac = clientOS === "macos";
+
   const showArchive = (filter === "all" || filter === "lite") && liteArchive.length > 0;
 
   return (
@@ -339,24 +343,31 @@ export function ChangelogClient({
 
               <div className="mt-4 space-y-2.5">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {latestDesktop.windowsUrl && (
-                    <a
-                      href={latestDesktop.windowsUrl}
-                      className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#2B3AE8] px-3.5 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#2330C8] ${focusRing}`}
-                    >
-                      <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                      <span>Windows (.exe)</span>
-                    </a>
-                  )}
-                  {latestDesktop.macosUrl && (
-                    <a
-                      href={latestDesktop.macosUrl}
-                      className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`}
-                    >
-                      <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                      <span>macOS (.dmg)</span>
-                    </a>
-                  )}
+                  {(isMac
+                    ? [
+                        { id: "macos", href: latestDesktop.macosUrl, label: "macOS (.dmg)" },
+                        { id: "windows", href: latestDesktop.windowsUrl, label: "Windows (.exe)" },
+                      ]
+                    : [
+                        { id: "windows", href: latestDesktop.windowsUrl, label: "Windows (.exe)" },
+                        { id: "macos", href: latestDesktop.macosUrl, label: "macOS (.dmg)" },
+                      ]
+                  )
+                    .filter((item): item is { id: string; href: string; label: string } => Boolean(item.href))
+                    .map((item, idx) => (
+                      <a
+                        key={item.id}
+                        href={item.href}
+                        className={
+                          idx === 0
+                            ? `inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#2B3AE8] px-3.5 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#2330C8] ${focusRing}`
+                            : `inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`
+                        }
+                      >
+                        <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        <span>{item.label}</span>
+                      </a>
+                    ))}
                 </div>
                 <div className="flex items-center justify-end gap-3 text-[12.5px] text-[var(--docs-ink-muted)]">
                   {latestDesktop.sha256Url && (
@@ -532,24 +543,27 @@ export function ChangelogClient({
                   {release.upgradeCommand && <CommandStrip command={release.upgradeCommand} />}
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
-                    {release.windowsUrl && (
-                      <a
-                        href={release.windowsUrl}
-                        className="inline-flex items-center gap-1 font-medium text-[var(--docs-accent)] transition-opacity duration-150 hover:opacity-80"
-                      >
-                        <Download className="h-3.5 w-3.5" aria-hidden />
-                        <span>Windows (.exe)</span>
-                      </a>
-                    )}
-                    {release.macosUrl && (
-                      <a
-                        href={release.macosUrl}
-                        className="inline-flex items-center gap-1 font-medium text-[var(--docs-accent)] transition-opacity duration-150 hover:opacity-80"
-                      >
-                        <Download className="h-3.5 w-3.5" aria-hidden />
-                        <span>macOS (.dmg)</span>
-                      </a>
-                    )}
+                    {(isMac
+                      ? [
+                          { id: "macos", href: release.macosUrl, label: "macOS (.dmg)" },
+                          { id: "windows", href: release.windowsUrl, label: "Windows (.exe)" },
+                        ]
+                      : [
+                          { id: "windows", href: release.windowsUrl, label: "Windows (.exe)" },
+                          { id: "macos", href: release.macosUrl, label: "macOS (.dmg)" },
+                        ]
+                    )
+                      .filter((item): item is { id: string; href: string; label: string } => Boolean(item.href))
+                      .map((item) => (
+                        <a
+                          key={item.id}
+                          href={item.href}
+                          className="inline-flex items-center gap-1 font-medium text-[var(--docs-accent)] transition-opacity duration-150 hover:opacity-80"
+                        >
+                          <Download className="h-3.5 w-3.5" aria-hidden />
+                          <span>{item.label}</span>
+                        </a>
+                      ))}
                     {release.sha256Url && (
                       <a
                         href={release.sha256Url}

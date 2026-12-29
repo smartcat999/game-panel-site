@@ -14,6 +14,7 @@ import {
 import { ArrowRight, ArrowUpRight, Check, Copy, Download } from "lucide-react";
 import { useRef, useState, type MouseEvent } from "react";
 import { SITE_LINKS, type AnnouncementMeta } from "@/app/lib/catalog";
+import { useClientOS } from "@/app/lib/detectOS";
 import HeroSeasonalCanvas from "./HeroSeasonalCanvas";
 
 const SPRING = { type: "spring" as const, stiffness: 540, damping: 38 };
@@ -126,10 +127,17 @@ export default function HeroEditorialStage({
   macosUrl: string;
 }) {
   const reduce = useReducedMotion();
+  const clientOS = useClientOS();
   const stageRef = useRef<HTMLDivElement>(null);
-  const [activeScreenId, setActiveScreenId] = useState(PRODUCT_SCREENS[0].id);
-  const [installMode, setInstallMode] = useState<"desktop" | "linux">("desktop");
+  const [manualScreenId, setManualScreenId] = useState<string | null>(null);
+  const [manualInstallMode, setManualInstallMode] = useState<"desktop" | "linux" | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const installMode: "desktop" | "linux" =
+    manualInstallMode ?? (clientOS === "linux" ? "linux" : "desktop");
+  const activeScreenId =
+    manualScreenId ?? (installMode === "linux" ? "lite" : PRODUCT_SCREENS[0].id);
+  const setActiveScreenId = (id: string) => setManualScreenId(id);
 
   const rawMouseX = useMotionValue(0);
   const rawMouseY = useMotionValue(0);
@@ -189,11 +197,11 @@ export default function HeroEditorialStage({
   }
 
   function switchInstallMode(mode: "desktop" | "linux") {
-    setInstallMode(mode);
+    setManualInstallMode(mode);
     if (mode === "linux") {
-      setActiveScreenId("lite");
+      setManualScreenId("lite");
     } else if (activeScreenId === "lite") {
-      setActiveScreenId("overview");
+      setManualScreenId("overview");
     }
   }
 
@@ -316,20 +324,29 @@ export default function HeroEditorialStage({
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="grid w-full max-w-[360px] grid-cols-2 gap-2.5 sm:inline-flex sm:w-auto sm:max-w-none sm:items-center sm:justify-center sm:gap-3"
                 >
-                  <a
-                    href={windowsUrl}
-                    className={`inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2B3AE8] px-3 text-[13px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(43,58,232,0.75)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#3545F5] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`}
-                  >
-                    <Download className="h-4 w-4 shrink-0" aria-hidden />
-                    <span>下载 Windows 版</span>
-                  </a>
-                  <a
-                    href={macosUrl}
-                    className={`inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--site-btn-secondary-border)] bg-[var(--site-btn-secondary-bg)] px-3 text-[13px] font-semibold text-[var(--site-ink)] shadow-[0_2px_8px_-4px_rgba(4,8,20,0.14)] transition-[transform,border-color,color] duration-150 hover:-translate-y-0.5 hover:border-[var(--site-accent)] hover:text-[var(--site-accent)] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`}
-                  >
-                    <Download className="h-4 w-4 shrink-0" aria-hidden />
-                    <span>下载 macOS 版</span>
-                  </a>
+                  {(clientOS === "macos"
+                    ? [
+                        { id: "macos", href: macosUrl, label: "下载 macOS 版", primary: true },
+                        { id: "windows", href: windowsUrl, label: "下载 Windows 版", primary: false },
+                      ]
+                    : [
+                        { id: "windows", href: windowsUrl, label: "下载 Windows 版", primary: true },
+                        { id: "macos", href: macosUrl, label: "下载 macOS 版", primary: false },
+                      ]
+                  ).map((btn) => (
+                    <a
+                      key={btn.id}
+                      href={btn.href}
+                      className={
+                        btn.primary
+                          ? `inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2B3AE8] px-3 text-[13px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(43,58,232,0.75)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#3545F5] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`
+                          : `inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--site-btn-secondary-border)] bg-[var(--site-btn-secondary-bg)] px-3 text-[13px] font-semibold text-[var(--site-ink)] shadow-[0_2px_8px_-4px_rgba(4,8,20,0.14)] transition-[transform,border-color,color] duration-150 hover:-translate-y-0.5 hover:border-[var(--site-accent)] hover:text-[var(--site-accent)] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`
+                      }
+                    >
+                      <Download className="h-4 w-4 shrink-0" aria-hidden />
+                      <span>{btn.label}</span>
+                    </a>
+                  ))}
                 </motion.div>
               ) : (
                 <motion.div

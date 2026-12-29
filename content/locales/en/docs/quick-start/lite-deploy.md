@@ -1,78 +1,78 @@
 ---
-title: Linux / NAS Self-Hosted Deploy
-description: Deploy GamePanel Lite on Ubuntu, Debian, or NAS with Docker Compose using the lightweight 3-container architecture.
+title: Docker & NAS
+description: Deploy GamePanel Lite on Linux, Ubuntu, Debian, or NAS devices using a lightweight 3-container Docker Compose stack.
 ---
 
-GamePanel Lite is an open-source self-hosted web panel built for Linux VPS instances, home servers, and NAS devices. Since **`v2.3.0`**, it runs as a lightweight **3-container stack** with no separate Redis, NATS, MinIO, or Prometheus containers required.
+GamePanel Lite is a self-hosted web panel for Linux VPS hosts, home servers, and NAS devices. Starting with **`v2.3.0`**, the entire stack runs in **3 containers**—no separate Redis, NATS, MinIO, or Prometheus services required.
 
-## 1. Lightweight 3-Container Architecture
+## Architecture
 
-- **`gamepanel-lite`**: Single Go binary combining API server, controllers, local node agent, artifact syncer, in-memory cache, embedded NATS JetStream, embedded local object storage, and 7-day metrics store.
-- **`web`**: Next.js management console.
+- **`gamepanel-lite`**: Single Go binary bundling the API server, reconciliation controllers, local node agent, artifact syncer, in-memory cache, embedded NATS JetStream, embedded S3 object storage, and 7-day metrics store.
+- **`web`**: Next.js web console.
 - **`postgres:16-alpine`**: PostgreSQL metadata store (~40 MB idle RAM).
 
-| Resource | Link | Notes |
+| Resource | Link | Details |
 |---|---|---|
-| **One-Line Installer** | [gamepanel.site/install.sh](https://gamepanel.site/install.sh) | Generates random secrets, avoids port conflicts, and starts the 3-container stack |
-| **Live Read-Only Demo** | [dev.gamepanel.site](https://dev.gamepanel.site) | Explore the web console right in your browser |
-| **GitHub Repository** | [smartcat999/game-panel-lite](https://github.com/smartcat999/game-panel-lite) | Source code, Compose files, and issue tracker |
+| **Install Script** | [gamepanel.site/install.sh](https://gamepanel.site/install.sh) | Generates secrets, avoids port conflicts, and starts the 3-container stack |
+| **Live Demo** | [dev.gamepanel.site](https://dev.gamepanel.site) | Read-only demo of the web console |
+| **GitHub** | [smartcat999/game-panel-lite](https://github.com/smartcat999/game-panel-lite) | Source code, Compose files, and issue tracker |
 | **Releases** | [GitHub Releases](https://github.com/smartcat999/game-panel-lite/releases/latest) | Release notes and build artifacts |
 
-## 2. Prerequisites
+## Prerequisites
 
-- **OS / Arch**: Linux (`x86_64`) with **Docker 24+** and **Docker Compose v2**.
-- **Hardware**: At least 2 GB RAM and 30 GB free disk space (8 GB+ RAM recommended for Palworld, Don't Starve Together Master+Caves, or modded Minecraft).
+- **OS / Architecture**: Linux (`x86_64`) with **Docker 24+** and **Docker Compose v2**.
+- **Hardware**: Minimum 2 GB RAM and 30 GB free disk space. Allocate 8 GB+ RAM for Palworld, Don't Starve Together (Master + Caves), or modded Minecraft.
 
-Install Docker if it is not yet available on your host:
+Install Docker if it is not already present on the host:
 
 ```bash
 curl -fsSL https://get.docker.com | bash
 systemctl enable --now docker
 ```
 
-## 3. One-Line Installation
+## Quick install
 
-Run the installer on your server:
+Run the installer on your host:
 
 ```bash
 curl -fsSL https://gamepanel.site/install.sh | bash
 ```
 
-The script downloads the Compose stack, generates a strong random admin password and signing secrets, checks whether port `3000` is free, and brings up all 3 containers. When finished, it prints the panel URL and initial admin credentials.
+The script pulls the Compose configuration, generates a random admin password and signing secrets, verifies that port `3000` is available, and starts all three containers. Once ready, it prints the panel URL and initial credentials.
 
-To customize the install directory or web port:
+To override the install directory or web port:
 
 ```bash
 GP_INSTALL_DIR=/opt/gamepanel GP_WEB_PORT=8080 \
   curl -fsSL https://gamepanel.site/install.sh | bash
 ```
 
-## 4. Console Tour
+## Console overview
 
 ![GamePanel Lite dashboard showing multiple self-hosted game servers](/docs/screenshots/lite-servers-home.png)
 
-Click **+ New Server** to pick from 42 built-in game templates with pre-wired ports, config schemas, and mod sources:
+Click **+ New Server** to choose from 42 built-in game templates with preconfigured ports, settings schemas, and mod sources:
 
 ![GamePanel Lite server creation catalog](/docs/screenshots/lite-new-server.png)
 
-Each server page includes live console streaming, an online file manager, one-click mod installation, scheduled backups, and resource limits:
+Each server view provides a live console, file manager, mod browser, scheduled backups, and container resource limits:
 
 ![GamePanel Lite live server console](/docs/screenshots/lite-server-console.png)
 
-## 5. Firewall & Cloud Security Group Ports
+## Firewall ports
 
-| Port | Purpose | Public Exposure |
+| Port | Purpose | Exposure |
 |---|---|---|
-| `3000` | Web management console | Open (put behind Nginx / Caddy for HTTPS in production) |
-| `20000-29999` | Dynamic game server port pool (TCP & UDP) | Open both **TCP** and **UDP** in your cloud security group / firewall |
+| `3000` | Web management console | Open (place behind Nginx or Caddy for HTTPS in production) |
+| `20000-29999` | Dynamic game server port pool (TCP & UDP) | Allow both **TCP** and **UDP** in your host firewall or cloud security group |
 
-## 6. Upgrading Safely
+## Upgrading
 
-To update to the latest version, run inside your install directory:
+Run the following inside your install directory to pull the latest release:
 
 ```bash
 docker compose pull && docker compose up -d
 ```
 
 > [!WARNING]
-> Never run `docker compose down -v` in a live installation directory—it removes the PostgreSQL volume and stored backup data.
+> Do not run `docker compose down -v` on a production install—it deletes the PostgreSQL data volume and stored backups.

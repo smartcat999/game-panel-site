@@ -1,38 +1,38 @@
 ---
-title: Desktop vs Lite Edition
-description: Compare GamePanel Desktop (zero-Docker PC hosting) and GamePanel Lite (self-hosted Linux / NAS Docker panel) to pick the right setup.
+title: Desktop vs. Lite
+description: Compare GamePanel Desktop for local Windows and macOS hosting with GamePanel Lite for always-on Linux and NAS servers.
 ---
 
-GamePanel ships in two editions tailored to different hosting styles. Both share the same game templates, mod ecosystems, and save backup formats—so you can always migrate worlds between them later—while offering interfaces optimized for either a personal PC or a 24/7 server.
+GamePanel ships in two editions built for different hosting setups. Both share the same game templates, mod sources, and backup archive format—so you can move worlds between them at any time—while giving you an interface tailored to either a personal PC or an always-on server.
 
-## 1. Edition Comparison
+## Edition comparison
 
-| Dimension | GamePanel Desktop (PC App) | GamePanel Lite (Web Panel) |
+| | GamePanel Desktop | GamePanel Lite |
 |---|---|---|
-| **Best for** | Gaming PCs running Windows or macOS | Linux VPS, home servers, NAS (Synology, fnOS, Unraid), Ubuntu / Debian |
-| **Runtime** | Native local processes—no Docker or CLI required | 3-container Docker Compose stack with isolated server containers |
-| **Account** | No account or login required—double-click and host | Self-hosted admin login in your browser, with multi-user RBAC |
-| **Typical usage** | Play with friends on demand, shut down when done | Always-on 24/7 multiplayer servers, multiple worlds & admins |
-| **Networking** | LAN, Tailscale, EasyTier, ZeroTier, Radmin VPN, IPv6, port forward, or Public Relay | Direct server IP / domain or mesh VPN |
+| **Best for** | Windows and macOS gaming PCs | Linux VPS, home servers, and NAS (Synology, fnOS, Unraid, Ubuntu, Debian) |
+| **Runtime** | Native local processes—no Docker or CLI required | 3-container Docker Compose stack with isolated game containers |
+| **Access** | No account or sign-in required | Self-hosted web console with multi-user RBAC |
+| **Hosting style** | Start a room when friends are online, stop it when you're done | 24/7 servers with multiple worlds and administrators |
+| **Networking** | LAN, Tailscale, EasyTier, ZeroTier, Radmin VPN, IPv6, port forwarding, or Public Relay | Direct server IP / domain or mesh VPN |
 
-## 2. Interface Differences
+## Feature layout
 
-| Feature | GamePanel Desktop | GamePanel Lite |
+| Capability | GamePanel Desktop | GamePanel Lite |
 |---|---|---|
-| **Game settings** | Sidebar room → **Settings** tab (form controls & presets) | Workspace → Server → **Settings → Game Config** |
-| **Resource limits** | Runs natively on host hardware | Server → **Settings → Resources** (CPU / RAM / disk) |
-| **Join address & ports** | Room **Overview** auto-detects multi-NIC addresses & one-click Windows Firewall allow | Server **Overview** shows dynamic host-port pool endpoints |
-| **Mods & versions** | Room **Mods** tab installs directly from Modrinth / Steam Workshop | Platform **Registry** caches game builds & mods for all servers |
-| **Save backups** | Room **Backups** tab (including one-click local Steam save import) | Server **Backups** & **Schedules** backed by built-in or S3 storage |
+| **Game configuration** | Room → **Settings** (visual form and presets) | Workspace → Server → **Settings → Game Config** |
+| **Resource limits** | Uses host CPU, RAM, and disk directly | Server → **Settings → Resources** (CPU, RAM, and disk limits) |
+| **Join address & firewall** | **Overview** auto-detects network interfaces and manages Windows Firewall rules | **Overview** displays dynamic host-port pool endpoints |
+| **Mods & game builds** | **Mods** tab installs directly from Modrinth and Steam Workshop | **Platform → Registry** caches builds and mods across all servers |
+| **Backups** | **Backups** tab with local snapshots and Steam save import | **Backups** and **Schedules** backed by built-in or external S3 storage |
 
 ![GamePanel Desktop rooms overview for quick local hosting](/docs/screenshots/desktop-rooms-latest.jpg)
 
 ![GamePanel Lite web dashboard managing multiple self-hosted game servers](/docs/screenshots/lite-servers-home.png)
 
-## 3. Recommended Starting Points
+## Where to start
 
-1. **Host directly on your own PC**: Follow [Host on PC (Desktop)](/en/docs/quick-start/desktop) to install the app, then check [Choosing Connection Mode](/en/docs/networking/overview) to invite friends.
-2. **Run 24/7 on Linux or a NAS**: Follow [Linux / NAS Deploy](/en/docs/quick-start/lite-deploy) to spin up the 3-container Lite stack in one command.
+1. **Hosting on your own PC**: Install the [Desktop App](/en/docs/quick-start/desktop), then pick a network setup in [Connection Modes](/en/docs/networking/overview).
+2. **Running 24/7 on Linux or a NAS**: Deploy the 3-container stack with the [Docker & NAS](/en/docs/quick-start/lite-deploy) guide.
 
 > [!TIP]
-> You can start on Desktop with zero server cost and later move your world to a 24/7 Lite server: export a backup archive from Desktop and restore it in Lite's **Backups** tab to keep all progress intact.
+> Start locally on Desktop for free and move to a 24/7 Lite host later: export a backup archive from Desktop and restore it in Lite's **Backups** tab to keep your world intact.

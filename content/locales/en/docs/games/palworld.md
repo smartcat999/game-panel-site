@@ -1,32 +1,32 @@
 ---
 title: Palworld
-description: Hardware recommendations, visual multiplier presets, scheduled backups, and daily restarts for stable Palworld dedicated servers.
+description: Hardware sizing, visual gameplay presets, automated backups, and scheduled restarts for stable Palworld dedicated servers.
 ---
 
-Palworld dedicated servers are memory-intensive and benefit from regular maintenance. GamePanel provides visual multiplier presets (`PalWorldSettings.ini`), automatic snapshots, and scheduled restarts out of the box.
+Palworld dedicated servers use substantial memory and benefit from periodic restarts. GamePanel includes visual multiplier presets (`PalWorldSettings.ini`), automatic snapshots, and scheduled restarts out of the box.
 
-## 1. Hardware & Port Requirements
+## Hardware and ports
 
-- **RAM**: At least **8 GB** for up to 4 players; **16 GB** recommended for 8+ players or late-game multi-base worlds.
-- **Default port**: `8211 (UDP)`. Make sure your cloud security group or router forwards **UDP**.
+- **RAM**: Minimum **8 GB** for up to 4 players; **16 GB** recommended for 8+ players or late-game multi-base worlds.
+- **Default port**: `8211 (UDP)`. Make sure your firewall, router, or cloud security group allows **UDP** traffic on this port.
 
-## 2. Visual Settings & Presets
+## Visual settings and presets
 
-No need to edit raw `PalWorldSettings.ini` files manually:
+You do not need to edit raw `PalWorldSettings.ini` files by hand:
 
-- **Desktop**: Open the room's **Settings** tab to switch presets (Standard / Casual / Hard) and tweak multipliers, then save and restart.
-- **Lite**: Adjust gameplay presets under **Settings → Game Config** and raise container memory (8 GB+) under **Settings → Resources**.
+- **Desktop**: Open the room's **Settings** tab to choose a preset (Standard, Casual, or Hard) and adjust multipliers, then save and restart.
+- **Lite**: Edit gameplay presets under **Settings → Game Config** and allocate at least 8 GB of container memory under **Settings → Resources**.
 
 ![GamePanel Desktop Palworld settings panel with presets and multipliers](/docs/screenshots/desktop-palworld-config.jpg)
 
 ![GamePanel Lite Palworld visual configuration form](/docs/screenshots/lite-palworld-settings.png)
 
-Popular tweaks:
-- **XP, Capture & Hatching**: Adjust XP rate, Pal capture rate, gather multipliers, and egg incubation time (set huge egg hatch time to `1` or `0` for casual co-op).
-- **Death penalty**: Switch to **No drop** or **Drop items only** for a relaxed multiplayer session.
-- **Base & Pal caps**: Keep base counts reasonable relative to your host RAM to prevent late-game tick drops.
+Common adjustments:
+- **XP, capture, and hatching**: Tune XP gain, Pal capture rate, gathering multipliers, and egg incubation time (set huge egg hatch time to `1` or `0` for casual co-op).
+- **Death penalty**: Switch to **No drop** or **Drop items only** for relaxed multiplayer sessions.
+- **Base and Pal caps**: Keep maximum bases proportional to host RAM to prevent late-game tick drops.
 
-## 3. Keeping Worlds Safe & Stable
+## Keeping servers stable
 
-1. **Enable scheduled backups**: Set up automatic snapshots every 4–6 hours (keeping the latest 10) under **Backups** so game updates never risk world corruption.
-2. **Schedule a daily off-peak restart (Lite)**: Configure a daily early-morning restart under **Schedules** to reclaim memory growth on 24/7 servers.
+1. **Schedule regular backups**: Configure automatic snapshots every 4–6 hours (retaining the latest 10) under **Backups** so game updates never jeopardize world data.
+2. **Schedule a daily restart (Lite)**: Add an off-peak daily restart under **Schedules** to reclaim memory growth on 24/7 servers.

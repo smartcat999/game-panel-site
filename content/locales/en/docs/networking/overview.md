@@ -1,28 +1,26 @@
 ---
-title: Choosing Connection Mode
-description: Compare LAN, Mesh VPN (Tailscale / EasyTier / ZeroTier), Direct IPv6 / Port Forwarding, and Cloud Hosting to connect friends to your server.
+title: Connection Modes
+description: Compare LAN hosting, Mesh VPN (Tailscale, EasyTier, ZeroTier), direct IPv6, port forwarding, and self-hosted VPS options for multiplayer.
 ---
 
-Getting friends into your game server comes down to one thing: **making your server's game port reachable from their PC**. Depending on your network environment, pick one of the four approaches below.
+Letting friends join your game server comes down to one requirement: **their game client must be able to reach your server's game port**. Pick the option below that best matches your network.
 
-## Connection Modes Compared
+## Comparison
 
-| Mode | Best For | Extra Software for Friends? | Latency & Experience |
+| Mode | Best for | Extra client software | Latency & reliability |
 |---|---|---|---|
-| **LAN Direct** | Same home Wi-Fi, router, or dorm network | No | Ultra-low (< 1 ms) |
-| **Mesh VPN** | Free remote play from a home PC (`Tailscale`, `EasyTier`, `ZeroTier`, `Radmin VPN`) | Yes (same VPN tool) | Low (direct P2P when NAT allows) |
-| **Direct IPv6 / Port Forward** | Home ISP with public IPv6 or router IPv4 port forwarding | No | Low (direct ISP routing) |
-| **Self-Hosted VPS (Lite)** | 24/7 dedicated cloud server running [GamePanel Lite](/en/docs/quick-start/lite-deploy) | No | Stable public IP / domain |
+| **LAN** | Same home Wi-Fi, router, or local network | None | Sub-millisecond (< 1 ms) |
+| **Mesh VPN** | Free remote play from a home PC (`Tailscale`, `EasyTier`, `ZeroTier`, `Radmin VPN`) | Yes (same VPN client) | Low (direct P2P when NAT allows) |
+| **Direct IPv6 / Port Forwarding** | Home ISP with public IPv6 or router IPv4 port forwarding | None | Low (direct ISP routing) |
+| **Cloud VPS (Lite)** | 24/7 dedicated server running [GamePanel Lite](/en/docs/quick-start/lite-deploy) | None | Stable public IP or domain |
 
-## Quick Decision Guide
+## Choosing the right option
 
-1. **Playing on the same Wi-Fi / LAN**:
-   Start your room in GamePanel Desktop, copy the LAN address shown in **Overview**, and make sure Windows Firewall allows the game port (Desktop offers a one-click **Allow Port** button when needed).
-2. **Hosting on your own PC for friends over the internet (free)**:
-   Use a **Mesh VPN** such as **Tailscale**, **EasyTier**, **ZeroTier**, or **Radmin VPN**. Have everyone join the same virtual network—GamePanel Desktop automatically detects the virtual adapter IP in the **Overview** network dropdown so you can copy it directly.
-3. **Friends shouldn't install any VPN tool**:
-   - Check if both sides have public **IPv6** (GamePanel Desktop shows your global IPv6 address automatically when available), or configure router port forwarding if your ISP provides a public IPv4 address.
-   - Or deploy [GamePanel Lite](/en/docs/quick-start/lite-deploy) on any Linux VPS so players connect directly to your public IP or domain 24/7.
+1. **Same Wi-Fi or local network**: Start your room in GamePanel Desktop, copy the LAN address from **Overview**, and click **Allow Port** if prompted so Windows Firewall permits inbound connections. See [LAN Hosting](/en/docs/networking/lan-firewall).
+2. **Hosting from a home PC for remote friends**: Use a free **Mesh VPN** such as **Tailscale**, **EasyTier**, **ZeroTier**, or **Radmin VPN**. Once everyone joins the same virtual network, Desktop detects the virtual adapter IP automatically in the **Overview** network menu. See [Remote Play (Mesh VPN)](/en/docs/networking/mesh-vpn).
+3. **No VPN software for friends**:
+   - Check whether both sides have public **IPv6** (Desktop lists your global IPv6 address automatically when available), or configure IPv4 port forwarding on your router if your ISP assigns a public IPv4 address. See [Direct IPv6](/en/docs/networking/ipv6-port-forward).
+   - Or deploy [GamePanel Lite](/en/docs/quick-start/lite-deploy) on a Linux VPS so players connect directly to a public IP or domain 24/7.
 
 > [!TIP]
-> For games with an official server browser like **Don't Starve Together**, once you provide a valid Klei cluster token, friends can simply search your server name in-game without typing any IP address.
+> For games with an official server browser like **Don't Starve Together**, adding a valid Klei cluster token lets friends search for your server name in-game without entering an IP address at all.

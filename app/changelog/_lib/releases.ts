@@ -95,7 +95,7 @@ export function loadProductReleases(
     const effectiveBody = overlay && overlay.body.trim().length > 0 ? overlay.body : body;
 
     const version = meta.version || file.replace(/\.md$/, "");
-    const parsed = parseMarkdown(effectiveBody);
+    const parsed = parseMarkdown(effectiveBody, locale);
     return {
       id: `${product}-${version}`,
       product,

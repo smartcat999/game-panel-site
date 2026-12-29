@@ -50,7 +50,10 @@ export function DocArticleView({
         )}
 
         <div className="mt-7">
-          <MarkdownRenderer blocks={doc.blocks} />
+          <MarkdownRenderer
+            blocks={doc.blocks}
+            locale={doc.isFallbackLocale ? DEFAULT_LOCALE : locale}
+          />
         </div>
 
         <DocFeedbackBar docTitle={doc.title} locale={locale} />

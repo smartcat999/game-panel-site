@@ -187,8 +187,8 @@ export function DocsSearchModal({
             </div>
 
             <div className="flex items-center justify-between border-t border-[var(--docs-border-subtle)] bg-[var(--docs-bg-modal-footer)] px-4 py-2 text-[11.5px] text-[var(--docs-ink-subtle)]">
-              <span>↑↓ 选择 · Enter 打开</span>
-              <span>Esc 关闭</span>
+              <span>{locale === "en" ? "↑↓ Navigate · Enter to open" : "↑↓ 选择 · Enter 打开"}</span>
+              <span>{locale === "en" ? "Esc to close" : "Esc 关闭"}</span>
             </div>
           </motion.div>
         </motion.div>

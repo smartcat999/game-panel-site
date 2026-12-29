@@ -4,6 +4,8 @@ export interface TocEntry {
   level: 2 | 3;
 }
 
+import type { SiteLocale } from "@/app/lib/i18n/config";
+
 export type MarkdownBlock =
   | { type: "heading"; level: 2 | 3; id: string; text: string }
   | { type: "paragraph"; text: string }
@@ -79,7 +81,7 @@ function splitListItem(raw: string): { title?: string; body: string } {
   return { body: raw.trim() };
 }
 
-export function parseMarkdown(source: string): ParsedMarkdown {
+export function parseMarkdown(source: string, locale: SiteLocale = "zh"): ParsedMarkdown {
   const { meta, body } = parseFrontmatter(source);
   const lines = body.split("\n");
   const blocks: MarkdownBlock[] = [];
@@ -156,20 +158,24 @@ export function parseMarkdown(source: string): ParsedMarkdown {
         i++;
       }
       let tone: "tip" | "note" | "warning" = "note";
-      let title = "提示";
+      const isEn = locale === "en";
+      let title = isEn ? "Tip" : "提示";
       const first = quoteLines[0] || "";
       const marker = first.match(/^\[!(TIP|NOTE|WARNING|IMPORTANT)\]\s*(.*)$/i);
       if (marker) {
         const tag = marker[1].toUpperCase();
         if (tag === "TIP") {
           tone = "tip";
-          title = marker[2]?.trim() || "提示";
-        } else if (tag === "WARNING" || tag === "IMPORTANT") {
+          title = marker[2]?.trim() || (isEn ? "Tip" : "提示");
+        } else if (tag === "WARNING") {
           tone = "warning";
-          title = marker[2]?.trim() || "注意";
+          title = marker[2]?.trim() || (isEn ? "Warning" : "注意");
+        } else if (tag === "IMPORTANT") {
+          tone = "warning";
+          title = marker[2]?.trim() || (isEn ? "Important" : "注意");
         } else {
           tone = "note";
-          title = marker[2]?.trim() || "说明";
+          title = marker[2]?.trim() || (isEn ? "Note" : "说明");
         }
         quoteLines.shift();
       }
@@ -247,7 +253,7 @@ export function parseMarkdown(source: string): ParsedMarkdown {
     .trim();
 
   return {
-    title: meta.title || "GamePanel 文档",
+    title: meta.title || (locale === "en" ? "GamePanel Docs" : "GamePanel 文档"),
     description: meta.description || "",
     blocks,
     toc,

@@ -47,7 +47,7 @@ export function getDocBySlug(slug: string[], locale: SiteLocale = DEFAULT_LOCALE
   if (!nav) return null;
   const loaded = readDocFile(slug, locale);
   if (!loaded) return null;
-  const parsed = parseMarkdown(loaded.raw);
+  const parsed = parseMarkdown(loaded.raw, loaded.isFallbackLocale ? DEFAULT_LOCALE : locale);
   return {
     ...parsed,
     slug,
@@ -72,7 +72,7 @@ export function getDocsSearchIndex(locale: SiteLocale = DEFAULT_LOCALE): SearchD
   for (const item of flatDocNavItems(locale)) {
     const loaded = readDocFile(item.slug, locale);
     if (!loaded) continue;
-    const parsed = parseMarkdown(loaded.raw);
+    const parsed = parseMarkdown(loaded.raw, loaded.isFallbackLocale ? DEFAULT_LOCALE : locale);
     entries.push({
       slug: item.slug,
       href: docHref(item.slug, locale),

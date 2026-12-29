@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { AlertTriangle, Info, Lightbulb } from "lucide-react";
 import type { MarkdownBlock } from "../_lib/markdown";
+import { DEFAULT_LOCALE, type SiteLocale } from "@/app/lib/i18n/config";
 import { CodeBlock } from "./CodeBlock";
 
 const INLINE_RE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
@@ -65,7 +66,14 @@ function renderInline(text: string): ReactNode[] {
   });
 }
 
-export function MarkdownRenderer({ blocks }: { blocks: MarkdownBlock[] }) {
+export function MarkdownRenderer({
+  blocks,
+  locale = DEFAULT_LOCALE,
+}: {
+  blocks: MarkdownBlock[];
+  locale?: SiteLocale;
+}) {
+  const colon = locale === "en" ? ": " : "：";
   return (
     <div className="space-y-4 text-[15px] leading-[1.75] text-[var(--docs-ink-body)]">
       {blocks.map((block, idx) => {
@@ -108,7 +116,7 @@ export function MarkdownRenderer({ blocks }: { blocks: MarkdownBlock[] }) {
             );
 
           case "code":
-            return <CodeBlock key={idx} lang={block.lang} code={block.code} />;
+            return <CodeBlock key={idx} lang={block.lang} code={block.code} locale={locale} />;
 
           case "table":
             return (
@@ -182,7 +190,7 @@ export function MarkdownRenderer({ blocks }: { blocks: MarkdownBlock[] }) {
                       {item.title ? (
                         <>
                           <strong className="font-semibold text-[var(--docs-ink)]">
-                            {item.title}：
+                            {item.title}{colon}
                           </strong>
                           {renderInline(item.body)}
                         </>
@@ -235,7 +243,7 @@ export function MarkdownRenderer({ blocks }: { blocks: MarkdownBlock[] }) {
                   aria-hidden
                 />
                 <div className="min-w-0 flex-1">
-                  <span className="font-semibold">{block.title}：</span>
+                  <span className="font-semibold">{block.title}{colon}</span>
                   {renderInline(block.body)}
                 </div>
               </div>

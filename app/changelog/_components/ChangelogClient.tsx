@@ -134,7 +134,14 @@ function CommandStrip({
   );
 }
 
-function ReleaseBody({ blocks }: { blocks: MarkdownBlock[] }) {
+function ReleaseBody({
+  blocks,
+  locale = DEFAULT_LOCALE,
+}: {
+  blocks: MarkdownBlock[];
+  locale?: SiteLocale;
+}) {
+  const colon = locale === "en" ? ": " : "：";
   return (
     <div className="mt-4 space-y-3.5 text-[14.5px] leading-[1.7] text-[var(--docs-ink-body)]">
       {blocks.map((block, idx) => {
@@ -161,7 +168,7 @@ function ReleaseBody({ blocks }: { blocks: MarkdownBlock[] }) {
                     {item.title ? (
                       <>
                         <strong className="font-semibold text-[var(--docs-ink)]">
-                          {item.title}：
+                          {item.title}{colon}
                         </strong>
                         {renderInline(item.body)}
                       </>
@@ -669,7 +676,7 @@ export function ChangelogClient({
                   </p>
                 )}
 
-                <ReleaseBody blocks={release.blocks} />
+                <ReleaseBody blocks={release.blocks} locale={locale} />
 
                 {/* Per-release Action Bar */}
                 <div className="mt-5 space-y-2.5">

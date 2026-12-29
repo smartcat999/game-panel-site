@@ -3,8 +3,18 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+import { DEFAULT_LOCALE, type SiteLocale } from "@/app/lib/i18n/config";
 
-export function CodeBlock({ lang, code }: { lang: string; code: string }) {
+export function CodeBlock({
+  lang,
+  code,
+  locale = DEFAULT_LOCALE,
+}: {
+  lang: string;
+  code: string;
+  locale?: SiteLocale;
+}) {
+  const isEn = locale === "en";
   const reduce = useReducedMotion();
   const [copied, setCopied] = useState(false);
 
@@ -36,12 +46,12 @@ export function CodeBlock({ lang, code }: { lang: string; code: string }) {
               className="inline-flex items-center gap-1.5 text-[#34D399]"
             >
               <Check className="h-3.5 w-3.5" aria-hidden />
-              <span>已复制</span>
+              <span>{isEn ? "Copied" : "已复制"}</span>
             </motion.span>
           ) : (
             <>
               <Copy className="h-3.5 w-3.5" aria-hidden />
-              <span>复制</span>
+              <span>{isEn ? "Copy" : "复制"}</span>
             </>
           )}
         </button>

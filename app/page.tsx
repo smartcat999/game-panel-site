@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
+import LocaleSuggestionBanner from "./components/LocaleSuggestionBanner";
 import HeroEditorialStage from "./components/HeroEditorialStage";
 import GameShowcaseGrid from "./components/GameShowcaseGrid";
 import QuickStartClosing from "./components/QuickStartClosing";
@@ -104,6 +105,7 @@ export default function HomePage() {
       </main>
 
       <SiteFooter />
+      <LocaleSuggestionBanner />
     </div>
   );
 }

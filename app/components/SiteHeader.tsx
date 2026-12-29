@@ -36,6 +36,10 @@ export default function SiteHeader({ locale = DEFAULT_LOCALE }: { locale?: SiteL
   });
 
   useEffect(() => {
+    setScrolled(window.scrollY > 20);
+  }, []);
+
+  useEffect(() => {
     if (mobileOpen) {
       setTheme(getCurrentSiteTheme());
     }
@@ -77,19 +81,19 @@ export default function SiteHeader({ locale = DEFAULT_LOCALE }: { locale?: SiteL
           <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
             <Link
               href={docsHref}
-              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] ${focusRing}`}
+              className={`inline-flex h-8 min-w-[58px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] ${focusRing}`}
             >
               {t.header.docs}
             </Link>
             <Link
               href={changelogHref}
-              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] ${focusRing}`}
+              className={`inline-flex h-8 min-w-[92px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] ${focusRing}`}
             >
               {t.header.changelog}
             </Link>
             <Link
               href="/events"
-              className={`hidden h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] md:inline-flex ${focusRing}`}
+              className={`hidden h-8 min-w-[80px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] md:inline-flex ${focusRing}`}
             >
               {t.header.events}
             </Link>
@@ -126,7 +130,7 @@ export default function SiteHeader({ locale = DEFAULT_LOCALE }: { locale?: SiteL
               target="_blank"
               rel="noopener noreferrer"
               data-umami-event="click-demo"
-              className={`ml-1 inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg bg-[var(--site-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--site-cta-ink)] transition-[transform,background-color] duration-150 hover:bg-[#3545F5] active:scale-[0.97] ${focusRing}`}
+              className={`ml-1 inline-flex h-8 w-[96px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--site-cta-bg)] px-3 text-[13px] font-medium text-[var(--site-cta-ink)] transition-[transform,background-color] duration-150 hover:bg-[#3545F5] active:scale-[0.97] ${focusRing}`}
             >
               {t.header.demo}
             </a>
@@ -139,7 +143,7 @@ export default function SiteHeader({ locale = DEFAULT_LOCALE }: { locale?: SiteL
               target="_blank"
               rel="noopener noreferrer"
               data-umami-event="click-demo"
-              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg bg-[var(--site-cta-bg)] px-3 text-[12.5px] font-medium text-[var(--site-cta-ink)] transition-colors duration-150 hover:bg-[#3545F5] ${focusRing}`}
+              className={`inline-flex h-8 w-[78px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--site-cta-bg)] px-2.5 text-[12.5px] font-medium text-[var(--site-cta-ink)] transition-colors duration-150 hover:bg-[#3545F5] ${focusRing}`}
             >
               {t.header.demoShort}
             </a>

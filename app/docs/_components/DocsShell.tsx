@@ -173,13 +173,13 @@ export function DocsShell({
               <Link
                 href={docsRootHref}
                 aria-current="page"
-                className={`rounded-md bg-[var(--docs-bg-active)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
+                className={`inline-flex min-w-[54px] items-center justify-center rounded-md bg-[var(--docs-bg-active)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
               >
                 {t.docs.docsNav}
               </Link>
               <Link
                 href={changelogHref}
-                className={`rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+                className={`inline-flex min-w-[88px] items-center justify-center rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
               >
                 {t.docs.changelogNav}
               </Link>
@@ -241,7 +241,7 @@ export function DocsShell({
                 href={SITE_LINKS.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex h-8 items-center rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-[transform,background-color,border-color,color] duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white active:scale-[0.97] ${focusRing}`}
+                className={`inline-flex h-8 w-[96px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-[transform,background-color,border-color,color] duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white active:scale-[0.97] ${focusRing}`}
               >
                 {t.header.demo}
               </a>

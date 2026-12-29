@@ -56,7 +56,7 @@ export function DesktopLanguageMenu({
     setOpen(false);
     if (next === locale) return;
     persistLocaleCookie(next);
-    router.push(switchPathnameLocale(pathname, next));
+    router.push(switchPathnameLocale(pathname, next), { scroll: false });
   }
 
   const isDocs = variant === "docs";
@@ -153,7 +153,7 @@ export function MobileLanguageAccordion({
     onSelect?.();
     if (next === locale) return;
     persistLocaleCookie(next);
-    router.push(switchPathnameLocale(pathname, next));
+    router.push(switchPathnameLocale(pathname, next), { scroll: false });
   }
 
   return (

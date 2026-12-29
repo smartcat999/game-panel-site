@@ -276,14 +276,14 @@ export function ChangelogClient({
             <nav aria-label={t.docs.siteNavAria} className="hidden items-center gap-1 sm:flex">
               <Link
                 href={docsHref}
-                className={`rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+                className={`inline-flex min-w-[54px] items-center justify-center rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
               >
                 {t.docs.docsNav}
               </Link>
               <Link
                 href={changelogHref}
                 aria-current="page"
-                className={`rounded-md bg-[var(--docs-bg-active)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
+                className={`inline-flex min-w-[88px] items-center justify-center rounded-md bg-[var(--docs-bg-active)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
               >
                 {t.docs.changelogNav}
               </Link>
@@ -321,7 +321,7 @@ export function ChangelogClient({
               href={SITE_LINKS.demo}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`}
+              className={`inline-flex h-8 w-[96px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`}
             >
               {t.header.demo}
             </a>
@@ -332,7 +332,7 @@ export function ChangelogClient({
               href={SITE_LINKS.demo}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3 text-[12.5px] font-medium text-[var(--docs-cta-ink)] ${focusRing}`}
+              className={`inline-flex h-8 w-[78px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-2.5 text-[12.5px] font-medium text-[var(--docs-cta-ink)] ${focusRing}`}
             >
               {t.header.demoShort}
             </a>

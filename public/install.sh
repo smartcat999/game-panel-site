@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-GP_RELEASE_TAG="${GP_RELEASE_TAG:-v2.3.12}"
+GP_RELEASE_TAG="${GP_RELEASE_TAG:-v2.3.13}"
 REPO_RAW_BASE="${GP_RAW_BASE:-https://gamepanel.site/releases/${GP_RELEASE_TAG}}"
 FALLBACK_RAW_BASE="https://raw.githubusercontent.com/smartcat999/game-panel-lite/${GP_RELEASE_TAG}"
 INSTALL_DIR="${GP_INSTALL_DIR:-game-panel-lite}"

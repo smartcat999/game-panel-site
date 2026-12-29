@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseMarkdown, type MarkdownBlock } from "@/app/docs/_lib/markdown";
+import { DEFAULT_LOCALE, type SiteLocale } from "@/app/lib/i18n/config";
 import { compareAllReleases, compareProductReleases, type ReleaseProductKind } from "./sort";
 
 export type ReleaseProduct = ReleaseProductKind;
@@ -58,7 +59,29 @@ function extractHighlights(body: string): string[] {
   return out;
 }
 
-export function loadProductReleases(product: ReleaseProduct): ReleaseEntry[] {
+function readLocalizedReleaseOverlay(
+  product: ReleaseProduct,
+  file: string,
+  locale: SiteLocale,
+): { meta: Record<string, string>; body: string } | null {
+  if (locale === DEFAULT_LOCALE) return null;
+  const localizedFile = path.join(
+    process.cwd(),
+    "content",
+    "locales",
+    locale,
+    "releases",
+    product,
+    file,
+  );
+  if (!fs.existsSync(localizedFile)) return null;
+  return parseFrontmatter(fs.readFileSync(localizedFile, "utf8"));
+}
+
+export function loadProductReleases(
+  product: ReleaseProduct,
+  locale: SiteLocale = DEFAULT_LOCALE,
+): ReleaseEntry[] {
   const dir = path.join(RELEASES_ROOT, product);
   if (!fs.existsSync(dir)) return [];
 
@@ -66,23 +89,28 @@ export function loadProductReleases(product: ReleaseProduct): ReleaseEntry[] {
   const entries: ReleaseEntry[] = files.map((file): ReleaseEntry => {
     const raw = fs.readFileSync(path.join(dir, file), "utf8");
     const { meta, body } = parseFrontmatter(raw);
+    const overlay = readLocalizedReleaseOverlay(product, file, locale);
+    const effectiveTitle = overlay?.meta.title || meta.title || file.replace(/\.md$/, "");
+    const effectiveSummary = overlay?.meta.summary ?? meta.summary ?? "";
+    const effectiveBody = overlay && overlay.body.trim().length > 0 ? overlay.body : body;
+
     const version = meta.version || file.replace(/\.md$/, "");
-    const parsed = parseMarkdown(body);
+    const parsed = parseMarkdown(effectiveBody);
     return {
       id: `${product}-${version}`,
       product,
       version,
       date: meta.date || "",
-      title: meta.title || version,
-      summary: meta.summary || "",
+      title: effectiveTitle,
+      summary: effectiveSummary,
       isLatestForProduct: false,
       windowsUrl: meta.windowsUrl || undefined,
       macosUrl: meta.macosUrl || undefined,
       sha256Url: meta.sha256Url || undefined,
       upgradeCommand: meta.upgradeCommand || undefined,
       githubUrl: meta.githubUrl || undefined,
-      rawBody: body.trim(),
-      highlights: extractHighlights(body),
+      rawBody: effectiveBody.trim(),
+      highlights: extractHighlights(effectiveBody),
       blocks: parsed.blocks,
     };
   });
@@ -95,18 +123,26 @@ export function loadProductReleases(product: ReleaseProduct): ReleaseEntry[] {
   return entries;
 }
 
-export function getAllReleases(): {
+export function getAllReleases(locale: SiteLocale = DEFAULT_LOCALE): {
   releases: ReleaseEntry[];
   latestDesktop: ReleaseEntry | null;
   latestLite: ReleaseEntry | null;
   liteArchive: ArchivedRelease[];
 } {
-  const desktop = loadProductReleases("desktop");
-  const lite = loadProductReleases("lite");
+  const desktop = loadProductReleases("desktop", locale);
+  const lite = loadProductReleases("lite", locale);
   const releases = [...desktop, ...lite].sort(compareAllReleases);
 
   let liteArchive: ArchivedRelease[] = [];
-  const archiveFile = path.join(RELEASES_ROOT, "lite", "archive-v0.2.json");
+  const localizedArchive =
+    locale !== DEFAULT_LOCALE
+      ? path.join(process.cwd(), "content", "locales", locale, "releases", "lite", "archive-v0.2.json")
+      : null;
+  const archiveFile =
+    localizedArchive && fs.existsSync(localizedArchive)
+      ? localizedArchive
+      : path.join(RELEASES_ROOT, "lite", "archive-v0.2.json");
+
   if (fs.existsSync(archiveFile)) {
     const raw = JSON.parse(fs.readFileSync(archiveFile, "utf8")) as Array<{
       version: string;

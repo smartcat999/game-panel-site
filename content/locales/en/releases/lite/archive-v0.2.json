@@ -1,0 +1,22 @@
+[
+  { "version": "v0.2.19", "date": "2026-10-28", "summary": "Added 7 Days to Die Vanilla and Project Zomboid 42.21 templates with native visual settings" },
+  { "version": "v0.2.18", "date": "2026-10-20", "summary": "Added automatic Steam repair & update recovery for Don't Starve Together" },
+  { "version": "v0.2.17", "date": "2026-10-01", "summary": "Added dedicated Updates tab and official Don't Starve Together character avatars" },
+  { "version": "v0.2.16", "date": "2026-09-14", "summary": "Introduced dedicated Don't Starve Together console and simplified first-run setup" },
+  { "version": "v0.2.15", "date": "2026-09-12", "summary": "Improved runtime image management density and DST restart reliability" },
+  { "version": "v0.2.14", "date": "2026-09-11", "summary": "Hardened DST mod loading reliability and Endless mode world save protection" },
+  { "version": "v0.2.13", "date": "2026-09-02", "summary": "Strengthened lobby privacy protection and cluster operation safety checks" },
+  { "version": "v0.2.12", "date": "2026-09-02", "summary": "Removed duplicate config fields from server details for a cleaner layout" },
+  { "version": "v0.2.11", "date": "2026-09-01", "summary": "Fixed tab navigation jitter while server capabilities finish loading" },
+  { "version": "v0.2.10", "date": "2026-09-01", "summary": "Added seasonal event toggles for Don't Starve Together servers" },
+  { "version": "v0.2.9", "date": "2026-08-31", "summary": "Removed duplicate heading in cluster network topology modal" },
+  { "version": "v0.2.8", "date": "2026-08-30", "summary": "Aligned web console action buttons with fine-grained RBAC policies" },
+  { "version": "v0.2.7", "date": "2026-08-30", "summary": "Fixed brief 502 reverse-proxy responses during container restarts" },
+  { "version": "v0.2.6", "date": "2026-08-30", "summary": "Improved local multi-role collaboration and distributed node lifecycle" },
+  { "version": "v0.2.5", "date": "2026-08-17", "summary": "Polished first-run setup guide and stabilized panel update checks" },
+  { "version": "v0.2.4", "date": "2026-08-17", "summary": "Unified regional runtime image publishing for consistent cross-region deploys" },
+  { "version": "v0.2.3", "date": "2026-08-17", "summary": "Fixed reverse-proxy cutover during in-panel online upgrades" },
+  { "version": "v0.2.2", "date": "2026-08-17", "summary": "Fixed settings navigation layout on narrow and mobile screens" },
+  { "version": "v0.2.1", "date": "2026-08-17", "summary": "Added control-plane operations and HTTPS certificate management in Settings" },
+  { "version": "v0.2.0", "date": "2026-08-17", "summary": "First official GamePanel Lite release establishing the self-hosted panel foundation" }
+]

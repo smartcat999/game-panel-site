@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import LogoMark from "./LogoMark";
 import { SITE_LINKS } from "@/app/lib/catalog";
+import { DEFAULT_LOCALE, type SiteLocale } from "@/app/lib/i18n/config";
 import {
   compressFeedbackImage,
   formatBytes,
@@ -71,7 +72,35 @@ const CATEGORIES: CategoryOption[] = [
   },
 ];
 
+const EN_CATEGORIES: CategoryOption[] = [
+  {
+    id: "event",
+    label: "Content Issue",
+    summaryPlaceholder: "Short summary (optional, e.g. outdated game info)",
+    contentPlaceholder: "Describe the issue or detail to update. You can paste screenshots with Ctrl/Cmd+V...",
+  },
+  {
+    id: "bug",
+    label: "Bug Report",
+    summaryPlaceholder: "Short summary (optional, e.g. port conflict on startup)",
+    contentPlaceholder: "Include reproduction steps or error logs. You can paste screenshots with Ctrl/Cmd+V...",
+  },
+  {
+    id: "feature",
+    label: "Feature Request",
+    summaryPlaceholder: "Short summary (optional, e.g. add a new game template)",
+    contentPlaceholder: "Share your use case or idea. You can paste screenshots with Ctrl/Cmd+V...",
+  },
+  {
+    id: "doc",
+    label: "Docs Issue",
+    summaryPlaceholder: "Short summary (optional, e.g. unclear setup command)",
+    contentPlaceholder: "Let us know which step or command was unclear. Paste screenshots with Ctrl/Cmd+V...",
+  },
+];
+
 const ENV_OPTIONS = ["桌面版 Windows", "桌面版 macOS", "Docker Lite", "官网 / 活动页"];
+const EN_ENV_OPTIONS = ["Desktop Windows", "Desktop macOS", "Docker Lite", "Website / Docs"];
 const MAX_IMAGES = 3;
 const MAX_CONTENT_LEN = 3000;
 
@@ -118,6 +147,7 @@ interface FeedbackModalProps {
   onClose: () => void;
   defaultCategory?: FeedbackCategory;
   defaultPageLabel?: string;
+  locale?: SiteLocale;
 }
 
 export function FeedbackModal({
@@ -125,7 +155,11 @@ export function FeedbackModal({
   onClose,
   defaultCategory = "feature",
   defaultPageLabel,
+  locale = DEFAULT_LOCALE,
 }: FeedbackModalProps) {
+  const isEn = locale !== DEFAULT_LOCALE;
+  const categories = isEn ? EN_CATEGORIES : CATEGORIES;
+  const envOptions = isEn ? EN_ENV_OPTIONS : ENV_OPTIONS;
   const [mounted, setMounted] = useState(false);
   const [category, setCategory] = useState<FeedbackCategory>(defaultCategory);
   const [summary, setSummary] = useState("");
@@ -178,12 +212,16 @@ export function FeedbackModal({
   const addImageFiles = useCallback(async (fileList: File[]) => {
     const incoming = fileList.filter((f) => f.type.startsWith("image/"));
     if (incoming.length === 0) {
-      setError("请选择 PNG / JPG / WebP 格式图片。");
+      setError(isEn ? "Please choose PNG / JPG / WebP images." : "请选择 PNG / JPG / WebP 格式图片。");
       return;
     }
     const available = MAX_IMAGES - imagesRef.current.length;
     if (available <= 0) {
-      setError(`单次反馈最多附带 ${MAX_IMAGES} 张截图。`);
+      setError(
+        isEn
+          ? `Up to ${MAX_IMAGES} screenshots per submission.`
+          : `单次反馈最多附带 ${MAX_IMAGES} 张截图。`,
+      );
       return;
     }
     const batch = incoming.slice(0, available);
@@ -196,14 +234,24 @@ export function FeedbackModal({
       }
       setImages((prev) => [...prev, ...results]);
       if (incoming.length > available) {
-        setError(`已添加前 ${available} 张，最多支持 ${MAX_IMAGES} 张截图。`);
+        setError(
+          isEn
+            ? `Added first ${available} image(s); max ${MAX_IMAGES} allowed.`
+            : `已添加前 ${available} 张，最多支持 ${MAX_IMAGES} 张截图。`,
+        );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "图片压缩失败，请重试。");
+      setError(
+        err instanceof Error
+          ? err.message
+          : isEn
+            ? "Image compression failed. Please retry."
+            : "图片压缩失败，请重试。",
+      );
     } finally {
       setCompressing(false);
     }
-  }, []);
+  }, [isEn]);
 
   const removeImage = useCallback((id: string) => {
     setImages((prev) => {
@@ -252,7 +300,7 @@ export function FeedbackModal({
         error?: string;
       };
       if (!res.ok || !data.ok) {
-        setError(data.error || "发送失败，请稍后重试。");
+        setError(data.error || (isEn ? "Submission failed. Please try again." : "发送失败，请稍后重试。"));
         return;
       }
       setSubmittedTicket(data.ticketId || "GP-OK");
@@ -264,11 +312,12 @@ export function FeedbackModal({
       for (const img of images) URL.revokeObjectURL(img.previewUrl);
       setImages([]);
     } catch {
-      setError("网络请求失败，请检查网络连接后重试。");
+      setError(isEn ? "Network error. Please check your connection and retry." : "网络请求失败，请检查网络连接后重试。");
     } finally {
       setSubmitting(false);
     }
   }, [
+    isEn,
     submitting,
     compressing,
     content,
@@ -341,7 +390,7 @@ export function FeedbackModal({
     if (files.length > 0) void addImageFiles(files);
   };
 
-  const activeCategory = CATEGORIES.find((c) => c.id === category) ?? CATEGORIES[2];
+  const activeCategory = categories.find((c) => c.id === category) ?? categories[2];
   const osBadge = clientInfo.split(" · ")[0] || "";
 
   if (!mounted) return null;
@@ -396,7 +445,7 @@ export function FeedbackModal({
                 <span className="font-medium text-[var(--site-ink-muted)]">GamePanel</span>
                 <span aria-hidden className="text-[var(--site-ink-subtle)]">/</span>
                 <h2 id="gp-feedback-title" className="font-semibold text-[var(--site-ink)]">
-                  提交反馈
+                  {isEn ? "Send Feedback" : "提交反馈"}
                 </h2>
               </div>
 
@@ -408,7 +457,7 @@ export function FeedbackModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="关闭反馈弹窗"
+                  aria-label={isEn ? "Close feedback dialog" : "关闭反馈弹窗"}
                   className={`inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--site-ink-muted)] transition-colors hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] sm:h-6 sm:w-6 ${focusRing}`}
                 >
                   <X className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
@@ -422,15 +471,19 @@ export function FeedbackModal({
                   <CheckCircle2 className="h-5 w-5" />
                 </div>
                 <h3 className="mt-3.5 text-[17px] font-bold text-[var(--site-ink)]">
-                  已收到你的反馈
+                  {isEn ? "Feedback received" : "已收到你的反馈"}
                 </h3>
                 <p className="mt-1.5 text-[13px] text-[var(--site-ink-muted)]">
-                  {submittedImagesCount > 0
-                    ? `反馈内容与 ${submittedImagesCount} 张截图已送达，我们会尽快处理。`
-                    : "反馈内容已送达，我们会尽快排查并迭代更新。"}
+                  {isEn
+                    ? submittedImagesCount > 0
+                      ? `Your feedback and ${submittedImagesCount} screenshot(s) have been submitted.`
+                      : "Thank you! We will review your feedback shortly."
+                    : submittedImagesCount > 0
+                      ? `反馈内容与 ${submittedImagesCount} 张截图已送达，我们会尽快处理。`
+                      : "反馈内容已送达，我们会尽快排查并迭代更新。"}
                 </p>
                 <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-subtle)] px-3 py-1 font-mono text-[12px] text-[var(--site-ink-body)]">
-                  <span className="text-[var(--site-ink-subtle)]">编号</span>
+                  <span className="text-[var(--site-ink-subtle)]">{isEn ? "Ticket" : "编号"}</span>
                   <span className="font-semibold text-[var(--site-ink)]">{submittedTicket}</span>
                 </div>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
@@ -439,15 +492,15 @@ export function FeedbackModal({
                     onClick={onClose}
                     className={`rounded-lg bg-[var(--site-cta-bg)] px-5 py-2 text-[13px] font-semibold text-[var(--site-cta-ink)] transition-opacity hover:opacity-90 ${focusRing}`}
                   >
-                    完成
+                    {isEn ? "Done" : "完成"}
                   </button>
                   <a
-                    href="/join"
+                    href={isEn ? `${SITE_LINKS.github}/discussions` : "/join"}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`inline-flex items-center gap-1 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-subtle)] px-4 py-2 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors hover:border-[var(--site-border-strong)] hover:text-[var(--site-ink)] ${focusRing}`}
                   >
-                    <span>加入玩家交流群</span>
+                    <span>{isEn ? "GitHub Discussions" : "加入玩家交流群"}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                   </a>
                 </div>
@@ -457,10 +510,10 @@ export function FeedbackModal({
                 {/* Underline Category Tabs */}
                 <div
                   role="tablist"
-                  aria-label="反馈类型"
+                  aria-label={isEn ? "Feedback type" : "反馈类型"}
                   className="flex shrink-0 flex-nowrap items-center gap-4 overflow-x-auto border-b border-[var(--site-border-subtle)] px-4 text-[12.5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 sm:px-5"
                 >
-                  {CATEGORIES.map((item) => {
+                  {categories.map((item) => {
                     const active = item.id === category;
                     return (
                       <button
@@ -608,10 +661,16 @@ export function FeedbackModal({
                       )}
                       <span>
                         {compressing
-                          ? "压缩中..."
+                          ? isEn
+                            ? "Compressing..."
+                            : "压缩中..."
                           : images.length > 0
-                            ? `附件 ${images.length}/${MAX_IMAGES}`
-                            : "添加截图"}
+                            ? isEn
+                              ? `Images ${images.length}/${MAX_IMAGES}`
+                              : `附件 ${images.length}/${MAX_IMAGES}`
+                            : isEn
+                              ? "Add screenshot"
+                              : "添加截图"}
                       </span>
                     </button>
 
@@ -620,11 +679,11 @@ export function FeedbackModal({
                     <select
                       value={environment}
                       onChange={(e) => setEnvironment(e.target.value)}
-                      aria-label="运行环境（选填）"
+                      aria-label={isEn ? "Environment (optional)" : "运行环境（选填）"}
                       className="min-w-0 bg-transparent text-[13px] font-medium text-[var(--site-ink-body)] outline-none transition-colors hover:text-[var(--site-ink)] sm:text-[12px]"
                     >
-                      <option value="">环境：未指定</option>
-                      {ENV_OPTIONS.map((opt) => (
+                      <option value="">{isEn ? "Env: Unspecified" : "环境：未指定"}</option>
+                      {envOptions.map((opt) => (
                         <option key={opt} value={opt}>
                           {opt}
                         </option>
@@ -640,8 +699,12 @@ export function FeedbackModal({
                       type="text"
                       value={contact}
                       onChange={(e) => setContact(e.target.value.slice(0, 120))}
-                      placeholder="选填联系方式（QQ / 微信 / 邮箱）"
-                      aria-label="联系方式（选填）"
+                      placeholder={
+                        isEn
+                          ? "Optional contact (Email / GitHub / Discord)"
+                          : "选填联系方式（QQ / 微信 / 邮箱）"
+                      }
+                      aria-label={isEn ? "Contact (optional)" : "联系方式（选填）"}
                       className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--site-ink)] outline-none placeholder:text-[var(--site-ink-subtle)]/75 sm:text-[12px]"
                     />
                   </div>
@@ -671,9 +734,13 @@ export function FeedbackModal({
                       }`}
                     >
                       {trimmedLen === 0
-                        ? `至少 ${minContentLen} 字`
+                        ? isEn
+                          ? `Min ${minContentLen} chars`
+                          : `至少 ${minContentLen} 字`
                         : !isReady
-                          ? `还差 ${minContentLen - trimmedLen} 字`
+                          ? isEn
+                            ? `${minContentLen - trimmedLen} more`
+                            : `还差 ${minContentLen - trimmedLen} 字`
                           : `${trimmedLen}/${MAX_CONTENT_LEN}`}
                     </motion.span>
 
@@ -685,7 +752,15 @@ export function FeedbackModal({
                       } ${focusRing}`}
                     >
                       {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                      <span>{submitting ? "提交中..." : "提交反馈"}</span>
+                      <span>
+                        {submitting
+                          ? isEn
+                            ? "Sending..."
+                            : "提交中..."
+                          : isEn
+                            ? "Submit"
+                            : "提交反馈"}
+                      </span>
                       {!submitting && (
                         <span className="hidden font-mono text-[10px] opacity-65 sm:inline">⌘↵</span>
                       )}
@@ -723,6 +798,7 @@ interface FeedbackButtonProps {
   defaultPageLabel?: string;
   variant?: "link" | "outline";
   className?: string;
+  locale?: SiteLocale;
 }
 
 export function FeedbackButton({
@@ -731,6 +807,7 @@ export function FeedbackButton({
   defaultPageLabel,
   variant = "link",
   className = "",
+  locale = DEFAULT_LOCALE,
 }: FeedbackButtonProps) {
   const [open, setOpen] = useState(false);
 
@@ -754,12 +831,20 @@ export function FeedbackButton({
         onClose={() => setOpen(false)}
         defaultCategory={defaultCategory}
         defaultPageLabel={defaultPageLabel}
+        locale={locale}
       />
     </>
   );
 }
 
-export function DocFeedbackBar({ docTitle }: { docTitle: string }) {
+export function DocFeedbackBar({
+  docTitle,
+  locale = DEFAULT_LOCALE,
+}: {
+  docTitle: string;
+  locale?: SiteLocale;
+}) {
+  const isEn = locale !== DEFAULT_LOCALE;
   const [helpful, setHelpful] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -767,14 +852,14 @@ export function DocFeedbackBar({ docTitle }: { docTitle: string }) {
     <>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] px-4 py-3">
         <span className="text-[13.5px] font-medium text-[var(--docs-ink-body)]">
-          这篇文档有帮助吗？
+          {isEn ? "Was this page helpful?" : "这篇文档有帮助吗？"}
         </span>
 
         <div className="flex items-center gap-2">
           {helpful ? (
             <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-emerald-500">
               <CheckCircle2 className="h-4 w-4" aria-hidden />
-              <span>感谢反馈</span>
+              <span>{isEn ? "Thanks for your feedback" : "感谢反馈"}</span>
             </span>
           ) : (
             <button
@@ -783,7 +868,7 @@ export function DocFeedbackBar({ docTitle }: { docTitle: string }) {
               className={`inline-flex items-center gap-1.5 rounded-lg border border-[var(--docs-border)] bg-[var(--docs-bg)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--docs-ink-body)] transition-colors hover:border-[var(--docs-border-strong)] hover:text-[var(--docs-ink)] ${focusRing}`}
             >
               <ThumbsUp className="h-3.5 w-3.5" aria-hidden />
-              <span>有帮助</span>
+              <span>{isEn ? "Yes" : "有帮助"}</span>
             </button>
           )}
 
@@ -793,7 +878,7 @@ export function DocFeedbackBar({ docTitle }: { docTitle: string }) {
             className={`inline-flex items-center gap-1.5 rounded-lg border border-[var(--docs-border)] bg-[var(--docs-bg)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--docs-ink-body)] transition-colors hover:border-[var(--docs-border-strong)] hover:text-[var(--docs-ink)] ${focusRing}`}
           >
             <ThumbsDown className="h-3.5 w-3.5" aria-hidden />
-            <span>反馈问题</span>
+            <span>{isEn ? "Report issue" : "反馈问题"}</span>
           </button>
         </div>
       </div>
@@ -803,6 +888,7 @@ export function DocFeedbackBar({ docTitle }: { docTitle: string }) {
         onClose={() => setModalOpen(false)}
         defaultCategory="doc"
         defaultPageLabel={docTitle}
+        locale={locale}
       />
     </>
   );

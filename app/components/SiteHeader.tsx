@@ -91,12 +91,14 @@ export default function SiteHeader({ locale = DEFAULT_LOCALE }: { locale?: SiteL
             >
               {t.header.changelog}
             </Link>
-            <Link
-              href="/events"
-              className={`hidden h-8 min-w-[80px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] md:inline-flex ${focusRing}`}
-            >
-              {t.header.events}
-            </Link>
+            {locale === DEFAULT_LOCALE && (
+              <Link
+                href="/events"
+                className={`hidden h-8 min-w-[80px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] md:inline-flex ${focusRing}`}
+              >
+                {t.header.events}
+              </Link>
+            )}
 
             <span aria-hidden className="mx-1 h-4 w-px bg-[var(--site-border)]" />
 
@@ -186,7 +188,7 @@ export default function SiteHeader({ locale = DEFAULT_LOCALE }: { locale?: SiteL
                 {[
                   { href: docsHref, label: t.header.docs },
                   { href: changelogHref, label: t.header.changelog },
-                  { href: "/events", label: t.header.events },
+                  ...(locale === DEFAULT_LOCALE ? [{ href: "/events", label: t.header.events }] : []),
                 ].map((item) => (
                   <Link
                     key={item.href}

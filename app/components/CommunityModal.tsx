@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, Copy, Loader2, Users, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Loader2, MessageSquare, Users, X } from "lucide-react";
 import LogoMark from "./LogoMark";
+import { SITE_LINKS } from "@/app/lib/catalog";
+import { DEFAULT_LOCALE, type SiteLocale } from "@/app/lib/i18n/config";
 
 interface QQGroupInfo {
   name: string;
@@ -37,10 +39,13 @@ let cachedCommunity: CommunityPayload | null = null;
 export function CommunityModal({
   open,
   onClose,
+  locale = DEFAULT_LOCALE,
 }: {
   open: boolean;
   onClose: () => void;
+  locale?: SiteLocale;
 }) {
+  const isEn = locale !== DEFAULT_LOCALE;
   const [mounted, setMounted] = useState(false);
   const [data, setData] = useState<CommunityPayload | null>(cachedCommunity);
   const [loading, setLoading] = useState(false);
@@ -52,7 +57,7 @@ export function CommunityModal({
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || isEn) return;
     setCopied(false);
     if (cachedCommunity) {
       setData(cachedCommunity);
@@ -76,7 +81,7 @@ export function CommunityModal({
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, isEn]);
 
   useEffect(() => {
     if (!open) return;
@@ -161,19 +166,53 @@ export function CommunityModal({
                 <span className="font-medium text-[var(--site-ink-muted)]">GamePanel</span>
                 <span aria-hidden className="text-[var(--site-ink-subtle)]">/</span>
                 <h2 id="gp-community-title" className="font-semibold text-[var(--site-ink)]">
-                  加入玩家交流群
+                  {isEn ? "Community" : "加入玩家交流群"}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="关闭交流群弹窗"
+                aria-label={isEn ? "Close community modal" : "关闭交流群弹窗"}
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--site-ink-muted)] transition-colors hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] sm:h-6 sm:w-6 ${focusRing}`}
               >
                 <X className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               </button>
             </div>
 
+            {isEn ? (
+              <div className="px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center sm:py-6">
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--site-accent-soft)] text-[var(--site-accent)]">
+                  <MessageSquare className="h-5 w-5" aria-hidden />
+                </div>
+                <div className="mt-3.5 text-[16px] font-bold tracking-tight text-[var(--site-ink)]">
+                  Join GamePanel on GitHub
+                </div>
+                <p className="mt-1.5 text-[13px] leading-[1.6] text-[var(--site-ink-muted)]">
+                  Ask questions, request new game templates, share mod tips, or report bugs directly with the maintainers.
+                </p>
+                <div className="mt-5 flex flex-col gap-2.5">
+                  <a
+                    href={`${SITE_LINKS.github}/discussions`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#2b3ae8] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#2432cf] ${focusRing}`}
+                  >
+                    <span>GitHub Discussions</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
+                  <a
+                    href={`${SITE_LINKS.github}/issues`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-subtle)] px-4 py-2.5 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors hover:border-[var(--site-border-strong)] hover:text-[var(--site-ink)] ${focusRing}`}
+                  >
+                    <span>GitHub Issues</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
+                </div>
+              </div>
+            ) : (
+            <>
             {hasBoth && (
               <div className="flex items-center gap-4 border-b border-[var(--site-border-subtle)] px-5 text-[12.5px]">
                 <button
@@ -306,6 +345,8 @@ export function CommunityModal({
                 </p>
               )}
             </div>
+            </>
+            )}
           </motion.div>
         </div>
       )}
@@ -319,11 +360,13 @@ export function CommunityButton({
   variant = "link",
   className = "",
   onOpen,
+  locale = DEFAULT_LOCALE,
 }: {
   label?: string;
   variant?: "link" | "drawer";
   className?: string;
   onOpen?: () => void;
+  locale?: SiteLocale;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -345,7 +388,7 @@ export function CommunityButton({
         {variant === "drawer" && <Users className="h-3.5 w-3.5 shrink-0" aria-hidden />}
         <span>{label}</span>
       </button>
-      <CommunityModal open={open} onClose={() => setOpen(false)} />
+      <CommunityModal open={open} onClose={() => setOpen(false)} locale={locale} />
     </>
   );
 }

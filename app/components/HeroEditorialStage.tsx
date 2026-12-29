@@ -249,19 +249,19 @@ export default function HeroEditorialStage({
             <motion.div {...intro(0.02)} className="mb-3.5 flex justify-center sm:mb-5">
               <Link
                 href={locale === DEFAULT_LOCALE && announcement ? announcement.href : localizePath("/changelog", locale)}
-                className={`group inline-flex items-center gap-2.5 rounded-md px-2 py-1 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:text-[var(--site-accent)] ${focusRing}`}
+                className={`group inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]/80 px-3 py-1 text-[12.5px] font-medium text-[var(--site-ink-body)] backdrop-blur-sm transition-colors duration-150 hover:border-[var(--site-border-strong)] hover:text-[var(--site-accent)] sm:gap-2.5 sm:px-3.5 sm:text-[13px] ${focusRing}`}
               >
-                <span className="relative flex h-2 w-2">
+                <span className="relative flex h-2 w-2 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--site-accent)]/60" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--site-accent)]" />
                 </span>
-                <span className="text-[var(--site-ink-muted)]">{t.hero.seasonalEvent}</span>
-                <span className="h-3 w-px bg-[var(--site-border)]" aria-hidden />
-                <span className="text-[var(--site-ink)] group-hover:text-[var(--site-accent)]">
+                <span className="shrink-0 font-semibold text-[var(--site-ink-muted)]">{t.hero.seasonalEvent}</span>
+                <span className="h-3 w-px shrink-0 bg-[var(--site-border)]" aria-hidden />
+                <span className="min-w-0 truncate text-[var(--site-ink)] group-hover:text-[var(--site-accent)]">
                   {locale === DEFAULT_LOCALE && announcement ? announcement.label : t.hero.enAnnouncementLabel}
                 </span>
                 <ArrowRight
-                  className="h-3.5 w-3.5 text-[var(--site-accent)] transition-transform duration-150 group-hover:translate-x-0.5"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--site-accent)] transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden
                 />
               </Link>
@@ -353,8 +353,8 @@ export default function HeroEditorialStage({
                       href={btn.href}
                       className={
                         btn.primary
-                          ? `inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2B3AE8] px-3 text-[13px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(43,58,232,0.75)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#3545F5] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`
-                          : `inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--site-btn-secondary-border)] bg-[var(--site-btn-secondary-bg)] px-3 text-[13px] font-semibold text-[var(--site-ink)] shadow-[0_2px_8px_-4px_rgba(4,8,20,0.14)] transition-[transform,border-color,color] duration-150 hover:-translate-y-0.5 hover:border-[var(--site-accent)] hover:text-[var(--site-accent)] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`
+                          ? `inline-flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2B3AE8] px-2.5 text-[12.5px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(43,58,232,0.75)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#3545F5] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`
+                          : `inline-flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--site-btn-secondary-border)] bg-[var(--site-btn-secondary-bg)] px-2.5 text-[12.5px] font-semibold text-[var(--site-ink)] shadow-[0_2px_8px_-4px_rgba(4,8,20,0.14)] transition-[transform,border-color,color] duration-150 hover:-translate-y-0.5 hover:border-[var(--site-accent)] hover:text-[var(--site-accent)] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`
                       }
                     >
                       <Download className="h-4 w-4 shrink-0" aria-hidden />

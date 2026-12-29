@@ -84,7 +84,7 @@ export default async function LocalizedHomePage({
   if (!isNonDefaultLocale(locale)) notFound();
 
   const announcement = getAnnouncementMeta();
-  const { latestDesktop, latestLite } = getAllReleases();
+  const { latestDesktop, latestLite } = getAllReleases(locale);
   const t = getMessages(locale);
   const spec = getLocaleSpec(locale);
   const pageUrl = `${SITE_ORIGIN}${localizePath("/", locale)}`;

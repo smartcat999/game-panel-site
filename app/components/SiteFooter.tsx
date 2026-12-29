@@ -23,14 +23,16 @@ export default function SiteFooter({ locale = DEFAULT_LOCALE }: { locale?: SiteL
           >
             {t.footer.changelog}
           </Link>
-          <Link
-            href="/events"
-            className="transition-colors hover:text-[var(--site-ink)] md:hidden"
-          >
-            {t.footer.events}
-          </Link>
-          <CommunityButton label={t.footer.community} />
-          <FeedbackButton label={t.footer.feedback} defaultCategory="feature" />
+          {locale === DEFAULT_LOCALE && (
+            <Link
+              href="/events"
+              className="transition-colors hover:text-[var(--site-ink)] md:hidden"
+            >
+              {t.footer.events}
+            </Link>
+          )}
+          <CommunityButton label={t.footer.community} locale={locale} />
+          <FeedbackButton label={t.footer.feedback} defaultCategory="feature" locale={locale} />
           <a
             href={SITE_LINKS.github}
             target="_blank"

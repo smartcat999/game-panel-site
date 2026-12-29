@@ -53,7 +53,7 @@ export function DocArticleView({
           <MarkdownRenderer blocks={doc.blocks} />
         </div>
 
-        {locale === DEFAULT_LOCALE && <DocFeedbackBar docTitle={doc.title} />}
+        <DocFeedbackBar docTitle={doc.title} locale={locale} />
 
         {(prev || next) && (
           <nav

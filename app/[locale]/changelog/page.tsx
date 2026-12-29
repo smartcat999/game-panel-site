@@ -11,7 +11,7 @@ export default async function LocalizedChangelogPage({
   const { locale } = await params;
   if (!isNonDefaultLocale(locale)) notFound();
 
-  const { releases, latestDesktop, latestLite, liteArchive } = getAllReleases();
+  const { releases, latestDesktop, latestLite, liteArchive } = getAllReleases(locale);
   return (
     <ChangelogClient
       releases={releases}

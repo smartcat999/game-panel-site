@@ -437,8 +437,8 @@ const enMessages: SiteMessages = {
     closeMenu: "Close navigation menu",
   },
   hero: {
-    seasonalEvent: "Latest",
-    enAnnouncementLabel: "v2.3.19 — Counter-Strike 1.6 & 42 Games Ready",
+    seasonalEvent: "v2.3.19",
+    enAnnouncementLabel: "Counter-Strike 1.6 & 42 Games",
     h1: "Host game servers effortlessly",
     subtitle:
       "Open-source panel for 42 popular multiplayer games. Double-click to host on PC, or deploy on Linux & NAS in one command.",
@@ -607,8 +607,6 @@ const enMessages: SiteMessages = {
     expandArchive: "Show legacy archive",
     collapseArchive: "Hide legacy archive",
     viewOnGithub: "View on GitHub",
-    zhNotesHint:
-      "Detailed historical changelog entries below are published in Chinese; latest installers and SHA256 checksums above work globally.",
   },
   docs: {
     docsNav: "Docs",

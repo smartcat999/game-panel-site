@@ -376,6 +376,7 @@ export function DocsShell({
       <CommunityModal
         open={communityOpen}
         onClose={() => setCommunityOpen(false)}
+        locale={locale}
       />
     </div>
   );

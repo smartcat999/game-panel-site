@@ -5,16 +5,21 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, FileText, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { SearchDocEntry } from "../_lib/docs";
+import { DEFAULT_LOCALE, type SiteLocale } from "@/app/lib/i18n/config";
+import { getMessages } from "@/app/lib/i18n/messages";
 
 export function DocsSearchModal({
   open,
   onClose,
   docs,
+  locale = DEFAULT_LOCALE,
 }: {
   open: boolean;
   onClose: () => void;
   docs: SearchDocEntry[];
+  locale?: SiteLocale;
 }) {
+  const t = getMessages(locale);
   const router = useRouter();
   const reduce = useReducedMotion();
   const [query, setQuery] = useState("");
@@ -79,7 +84,7 @@ export function DocsSearchModal({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="搜索文档"
+          aria-label={t.docs.searchAria}
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduce ? undefined : { opacity: 0 }}
@@ -103,13 +108,13 @@ export function DocsSearchModal({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="搜索文档、联机方式、游戏攻略或报错..."
+                placeholder={t.docs.searchModalPlaceholder}
                 className="min-w-0 flex-1 bg-transparent text-[14px] text-[var(--docs-ink)] placeholder:text-[var(--docs-ink-subtle)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="关闭搜索"
+                aria-label={t.docs.closeSearchAria}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--docs-ink-subtle)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.94]"
               >
                 <X className="h-4 w-4" aria-hidden />
@@ -119,7 +124,9 @@ export function DocsSearchModal({
             <div className="max-h-[380px] overflow-y-auto p-2">
               {results.length === 0 ? (
                 <div className="px-4 py-10 text-center text-sm text-[var(--docs-ink-subtle)]">
-                  没有找到与「{query}」匹配的文档
+                  {t.docs.noResultsPrefix}
+                  {query}
+                  {t.docs.noResultsSuffix}
                 </div>
               ) : (
                 <ul className="space-y-0.5">

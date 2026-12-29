@@ -3,8 +3,12 @@ import LogoMark from "./LogoMark";
 import { FeedbackButton } from "./FeedbackModal";
 import { CommunityButton } from "./CommunityModal";
 import { SITE_LINKS } from "@/app/lib/catalog";
+import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
+import { getMessages } from "@/app/lib/i18n/messages";
 
-export default function SiteFooter() {
+export default function SiteFooter({ locale = DEFAULT_LOCALE }: { locale?: SiteLocale }) {
+  const t = getMessages(locale);
+
   return (
     <footer className="border-t border-[var(--site-border-subtle)] bg-[var(--site-bg)] text-[var(--site-ink-muted)] transition-colors duration-200">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm sm:px-6">
@@ -14,26 +18,26 @@ export default function SiteFooter() {
         </div>
         <div className="flex flex-wrap items-center gap-6">
           <Link
-            href={SITE_LINKS.changelog}
+            href={localizePath("/changelog", locale)}
             className="transition-colors hover:text-[var(--site-ink)] sm:hidden"
           >
-            更新日志
+            {t.footer.changelog}
           </Link>
           <Link
             href="/events"
             className="transition-colors hover:text-[var(--site-ink)] md:hidden"
           >
-            玩家活动
+            {t.footer.events}
           </Link>
-          <CommunityButton label="交流群" />
-          <FeedbackButton label="反馈与纠错" defaultCategory="feature" />
+          <CommunityButton label={t.footer.community} />
+          <FeedbackButton label={t.footer.feedback} defaultCategory="feature" />
           <a
             href={SITE_LINKS.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden transition-colors hover:text-[var(--site-ink)] sm:inline"
+            className="transition-colors hover:text-[var(--site-ink)]"
           >
-            GitHub
+            {t.footer.github}
           </a>
         </div>
       </div>

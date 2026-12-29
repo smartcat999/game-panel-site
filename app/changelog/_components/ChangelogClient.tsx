@@ -3,19 +3,27 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  ArrowRight,
+  ArrowUpRight,
   Check,
   ChevronDown,
   Copy,
   Download,
   ExternalLink,
+  Globe,
+  Menu,
   Moon,
   Sun,
+  X,
 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import LogoMark from "@/app/components/LogoMark";
+import { DesktopLanguageMenu, MobileLanguageAccordion } from "@/app/components/LanguageSwitcher";
 import { SITE_LINKS } from "@/app/lib/catalog";
 import { useClientOS } from "@/app/lib/detectOS";
-import { syncSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
+import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
+import { getMessages } from "@/app/lib/i18n/messages";
+import { getCurrentSiteTheme, setSiteTheme, syncSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
 import type { MarkdownBlock } from "@/app/docs/_lib/markdown";
 import type { ArchivedRelease, ReleaseEntry, ReleaseProduct } from "../_lib/releases";
 
@@ -79,7 +87,15 @@ function renderInline(text: string): ReactNode[] {
   });
 }
 
-function CommandStrip({ command }: { command: string }) {
+function CommandStrip({
+  command,
+  copyLabel,
+  copiedLabel,
+}: {
+  command: string;
+  copyLabel: string;
+  copiedLabel: string;
+}) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -105,12 +121,12 @@ function CommandStrip({ command }: { command: string }) {
         {copied ? (
           <>
             <Check className="h-3.5 w-3.5 text-[#34D399]" aria-hidden />
-            <span className="text-[#34D399]">已复制</span>
+            <span className="text-[#34D399]">{copiedLabel}</span>
           </>
         ) : (
           <>
             <Copy className="h-3.5 w-3.5" aria-hidden />
-            <span>复制</span>
+            <span>{copyLabel}</span>
           </>
         )}
       </button>
@@ -176,18 +192,24 @@ export function ChangelogClient({
   latestDesktop,
   latestLite,
   liteArchive,
+  locale = DEFAULT_LOCALE,
 }: {
   releases: ReleaseEntry[];
   latestDesktop: ReleaseEntry | null;
   latestLite: ReleaseEntry | null;
   liteArchive: ArchivedRelease[];
+  locale?: SiteLocale;
 }) {
+  const t = getMessages(locale);
   const reduce = useReducedMotion();
   const [filter, setFilter] = useState<ProductFilter>("all");
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     syncSiteTheme();
+    setTheme(getCurrentSiteTheme());
 
     const params = new URLSearchParams(window.location.search);
     const p = params.get("product");
@@ -195,6 +217,10 @@ export function ChangelogClient({
       setFilter(p);
     }
   }, []);
+
+  useEffect(() => {
+    if (mobileOpen) setTheme(getCurrentSiteTheme());
+  }, [mobileOpen]);
 
   function updateFilter(next: ProductFilter) {
     setFilter(next);
@@ -209,10 +235,6 @@ export function ChangelogClient({
     } catch {
       /* ignore history restriction */
     }
-  }
-
-  function toggleTheme() {
-    toggleSiteTheme();
   }
 
   const desktopCount = useMemo(
@@ -233,51 +255,49 @@ export function ChangelogClient({
 
   const showArchive = (filter === "all" || filter === "lite") && liteArchive.length > 0;
 
+  const homeHref = localizePath("/", locale);
+  const docsHref = localizePath("/docs", locale);
+  const changelogHref = localizePath("/changelog", locale);
+
   return (
     <div className="docs-root min-h-[100dvh] bg-[var(--docs-bg)] text-[var(--docs-ink)] transition-colors duration-200">
-      {/* Shared Direction 1 56px Header */}
       <header className="sticky top-0 z-40 h-14 border-b border-[var(--docs-border)] bg-[var(--docs-bg-header)] backdrop-blur-md transition-colors duration-200">
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3.5 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 shrink-0 items-center gap-2">
             <Link
-              href="/"
-              title="返回 GamePanel 官网首页"
+              href={homeHref}
+              title={t.header.homeTitle}
               className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg text-[15px] font-semibold tracking-tight text-[var(--docs-ink)] transition-opacity duration-150 hover:opacity-85 ${focusRing}`}
             >
               <LogoMark />
               <span>GamePanel</span>
             </Link>
             <span className="hidden h-4 w-px bg-[var(--docs-border)] sm:block" aria-hidden />
-            <nav aria-label="站内导航" className="hidden items-center gap-1 sm:flex">
+            <nav aria-label={t.docs.siteNavAria} className="hidden items-center gap-1 sm:flex">
               <Link
-                href="/docs"
+                href={docsHref}
                 className={`rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
               >
-                文档
+                {t.docs.docsNav}
               </Link>
               <Link
-                href="/changelog"
+                href={changelogHref}
                 aria-current="page"
                 className={`rounded-md bg-[var(--docs-bg-active)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
               >
-                更新日志
+                {t.docs.changelogNav}
               </Link>
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <Link
-              href="/docs"
-              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] sm:hidden ${focusRing}`}
-            >
-              文档
-            </Link>
+          <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+            <DesktopLanguageMenu locale={locale} variant="docs" />
 
             <button
               type="button"
-              onClick={toggleTheme}
-              aria-label="切换浅色或深色主题"
-              title="切换浅色 / 深色主题"
+              onClick={() => setTheme(toggleSiteTheme())}
+              aria-label={t.header.themeAria}
+              title={t.header.themeAria}
               className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
             >
               <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
@@ -288,41 +308,147 @@ export function ChangelogClient({
               href={SITE_LINKS.github}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="GitHub 开源仓库"
-              title="GitHub 开源仓库"
-              className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] sm:inline-flex ${focusRing}`}
+              aria-label={t.header.githubAria}
+              title={t.header.githubAria}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
             >
               <GitHubIcon />
             </a>
 
-            <span aria-hidden className="mx-1 hidden h-4 w-px bg-[var(--docs-border)] sm:block" />
+            <span aria-hidden className="mx-1 h-4 w-px bg-[var(--docs-border)]" />
 
             <a
               href={SITE_LINKS.demo}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white sm:px-3.5 ${focusRing}`}
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`}
             >
-              在线演示
+              {t.header.demo}
             </a>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 sm:hidden">
+            <a
+              href={SITE_LINKS.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3 text-[12.5px] font-medium text-[var(--docs-cta-ink)] ${focusRing}`}
+            >
+              {t.header.demoShort}
+            </a>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? t.header.closeMenu : t.header.openMenu}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink)] transition-colors hover:bg-[var(--docs-bg-hover)] ${focusRing}`}
+            >
+              {mobileOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
+            </button>
           </div>
         </div>
       </header>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduce ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 top-14 z-30 bg-[var(--docs-backdrop)] sm:hidden"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setMobileOpen(false);
+            }}
+          >
+            <motion.div
+              initial={reduce ? false : { y: -12, opacity: 0.92 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={reduce ? undefined : { y: -10, opacity: 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="border-b border-[var(--docs-border)] bg-[var(--docs-bg)] px-4 pb-5 pt-3 shadow-[0_24px_48px_-16px_rgba(4,8,20,0.45)]"
+            >
+              <nav className="space-y-1">
+                {[
+                  { href: docsHref, label: t.header.docs },
+                  { href: changelogHref, label: t.header.changelog },
+                  { href: "/events", label: t.header.events },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex h-11 items-center justify-between rounded-xl px-3 text-[15px] font-medium text-[var(--docs-ink)] transition-colors hover:bg-[var(--docs-bg-hover)] ${focusRing}`}
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight className="h-4 w-4 text-[var(--docs-ink-subtle)]" aria-hidden />
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="my-3 h-px bg-[var(--docs-border-subtle)]" />
+
+              <div className="space-y-2 px-1">
+                <MobileLanguageAccordion
+                  locale={locale}
+                  variant="docs"
+                  onSelect={() => setMobileOpen(false)}
+                />
+                <div className="flex items-center justify-between py-1">
+                  <span className="text-[13px] font-medium text-[var(--docs-ink-muted)]">
+                    {t.header.appearance}
+                  </span>
+                  <div className="inline-flex rounded-lg border border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] p-0.5 text-[12px]">
+                    {(["light", "dark"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setTheme(setSiteTheme(mode))}
+                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                          theme === mode
+                            ? "bg-[var(--docs-accent)] text-white"
+                            : "text-[var(--docs-ink-muted)]"
+                        }`}
+                      >
+                        {mode === "light" ? t.header.light : t.header.dark}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <a
+                href={SITE_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className={`mt-3 flex h-10 items-center justify-between rounded-xl border border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] px-3 text-[13px] font-medium text-[var(--docs-ink-body)] ${focusRing}`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <GitHubIcon className="h-4 w-4" />
+                  <span>{t.header.githubRepo}</span>
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--docs-ink-subtle)]" aria-hidden />
+              </a>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <main className="mx-auto max-w-[980px] px-5 py-10 sm:px-8 sm:py-12">
         {/* Heading */}
         <div>
           <h1 className="text-[28px] font-bold leading-[1.2] tracking-[-0.025em] text-[var(--docs-ink)] sm:text-[34px]">
-            版本与更新日志
+            {t.changelog.title}
           </h1>
           <p className="mt-2.5 max-w-[62ch] text-[15px] leading-[1.65] text-[var(--docs-ink-muted)]">
-            获取最新桌面端国内直链安装包与 Lite 服务器一键部署脚本，浏览完整版本演进记录。
+            {t.changelog.subtitle}
           </p>
         </div>
 
         {/* Direction 2 Top Latest Downloads Strip */}
         <section
-          aria-label="最新版本快速获取"
+          aria-label={t.changelog.quickDownloadAria}
           className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2"
         >
           {latestDesktop && (
@@ -330,14 +456,14 @@ export function ChangelogClient({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-[16px] font-semibold text-[var(--docs-ink)]">
-                    GamePanel 桌面端
+                    {t.changelog.desktopTitle}
                   </h2>
                   <span className="font-mono text-[12.5px] font-medium tabular-nums text-[var(--docs-accent)]">
                     {latestDesktop.version}
                   </span>
                 </div>
                 <p className="mt-1 text-[13.5px] text-[var(--docs-ink-muted)]">
-                  Windows / macOS 免登录本地开服，官网国内高速直链
+                  {t.changelog.desktopDesc}
                 </p>
               </div>
 
@@ -376,16 +502,16 @@ export function ChangelogClient({
                         href={latestDesktop.sha256Url}
                         className="transition-colors duration-150 hover:text-[var(--docs-accent)]"
                       >
-                        SHA256 校验
+                        {t.changelog.sha256}
                       </a>
                       <span aria-hidden>·</span>
                     </>
                   )}
                   <Link
-                    href="/docs/quick-start/desktop"
+                    href={localizePath("/docs/quick-start/desktop", locale)}
                     className="transition-colors duration-150 hover:text-[var(--docs-accent)]"
                   >
-                    桌面端安装教程
+                    {t.changelog.desktopGuide}
                   </Link>
                 </div>
               </div>
@@ -397,25 +523,25 @@ export function ChangelogClient({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-[16px] font-semibold text-[var(--docs-ink)]">
-                    GamePanel Lite 服务器版
+                    {t.changelog.liteTitle}
                   </h2>
                   <span className="font-mono text-[12.5px] font-medium tabular-nums text-[var(--docs-accent)]">
                     {latestLite.version}
                   </span>
                 </div>
                 <p className="mt-1 text-[13.5px] text-[var(--docs-ink-muted)]">
-                  Linux / NAS 一键容器部署，内置 42 款游戏与阿里云国内镜像
+                  {t.changelog.liteDesc}
                 </p>
               </div>
 
               <div className="mt-4 space-y-2.5">
-                <CommandStrip command={INSTALL_COMMAND} />
+                <CommandStrip command={INSTALL_COMMAND} copyLabel={t.changelog.copy} copiedLabel={t.changelog.copied} />
                 <div className="flex items-center justify-end gap-3 text-[12.5px] text-[var(--docs-ink-muted)]">
                   <Link
-                    href="/docs/quick-start/lite-deploy"
+                    href={localizePath("/docs/quick-start/lite-deploy", locale)}
                     className="transition-colors duration-150 hover:text-[var(--docs-accent)]"
                   >
-                    服务器部署文档
+                    {t.changelog.liteGuide}
                   </Link>
                   <span aria-hidden>·</span>
                   <a
@@ -433,17 +559,24 @@ export function ChangelogClient({
           )}
         </section>
 
+        {t.changelog.zhNotesHint && (
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] px-4 py-3 text-[13px] leading-[1.6] text-[var(--docs-ink-muted)]">
+            <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[var(--docs-accent)]" aria-hidden />
+            <span>{t.changelog.zhNotesHint}</span>
+          </div>
+        )}
+
         {/* Minimal Underline Filter Tabs */}
         <div
           role="tablist"
-          aria-label="按产品线筛选更新日志"
+          aria-label={t.changelog.filterAria}
           className="mt-10 flex items-center gap-6 border-b border-[var(--docs-border)]"
         >
           {(
             [
-              { id: "all", label: "全部", count: releases.length },
-              { id: "desktop", label: "桌面端", count: desktopCount },
-              { id: "lite", label: "服务器版 Lite", count: liteCount },
+              { id: "all", label: t.changelog.filterAll, count: releases.length },
+              { id: "desktop", label: t.changelog.filterDesktop, count: desktopCount },
+              { id: "lite", label: t.changelog.filterLite, count: liteCount },
             ] as const
           ).map((tab) => {
             const active = filter === tab.id;
@@ -507,12 +640,12 @@ export function ChangelogClient({
                   </span>
                   {release.isLatestForProduct && (
                     <span className="rounded-md bg-[var(--docs-bg-active)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--docs-accent)]">
-                      最新
+                      {t.changelog.latestBadge}
                     </span>
                   )}
                 </div>
                 <div className="mt-1 text-[13px] font-medium text-[var(--docs-ink-muted)]">
-                  {release.product === "desktop" ? "桌面端（Desktop）" : "服务器版 Lite"}
+                  {release.product === "desktop" ? t.changelog.productDesktop : t.changelog.productLite}
                 </div>
               </div>
 
@@ -540,7 +673,13 @@ export function ChangelogClient({
 
                 {/* Per-release Action Bar */}
                 <div className="mt-5 space-y-2.5">
-                  {release.upgradeCommand && <CommandStrip command={release.upgradeCommand} />}
+                  {release.upgradeCommand && (
+                    <CommandStrip
+                      command={release.upgradeCommand}
+                      copyLabel={t.changelog.copy}
+                      copiedLabel={t.changelog.copied}
+                    />
+                  )}
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
                     {(isMac
@@ -569,7 +708,7 @@ export function ChangelogClient({
                         href={release.sha256Url}
                         className="text-[var(--docs-ink-muted)] transition-colors duration-150 hover:text-[var(--docs-ink)]"
                       >
-                        SHA256 校验
+                        {t.changelog.sha256}
                       </a>
                     )}
                     {release.githubUrl && (
@@ -601,7 +740,7 @@ export function ChangelogClient({
               className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.995] ${focusRing}`}
             >
               <span>
-                查看早期历史版本（Lite v0.2.0 – v0.2.19，共 {liteArchive.length} 个归档版本）
+                {t.changelog.archiveTitle} ({liteArchive.length})
               </span>
               <ChevronDown
                 className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
@@ -625,13 +764,13 @@ export function ChangelogClient({
                       <thead>
                         <tr className="border-b border-[var(--docs-border)] text-[var(--docs-ink-subtle)]">
                           <th scope="col" className="py-2 pr-4 font-semibold">
-                            版本
+                            {t.changelog.archiveColVersion}
                           </th>
                           <th scope="col" className="py-2 pr-4 font-semibold">
-                            发布日期
+                            {t.changelog.archiveColDate}
                           </th>
                           <th scope="col" className="py-2 pr-4 font-semibold">
-                            核心变更
+                            {t.changelog.archiveColSummary}
                           </th>
                         </tr>
                       </thead>

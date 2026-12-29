@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { SITE_THEME_INIT_SCRIPT } from "./lib/theme";
+import { buildLocaleAlternates, DEFAULT_LOCALE } from "./lib/i18n/config";
 
 export const metadata: Metadata = {
   title: "GamePanel — 开源多人联机游戏服务器面板",
@@ -20,9 +21,7 @@ export const metadata: Metadata = {
     "1Panel游戏服",
   ],
   metadataBase: new URL("https://gamepanel.site"),
-  alternates: {
-    canonical: "/",
-  },
+  alternates: buildLocaleAlternates("/", DEFAULT_LOCALE),
   openGraph: {
     type: "website",
     locale: "zh_CN",

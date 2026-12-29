@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useMotionValueEvent, useScroll } from "motion/react";
-import { Moon, Sun } from "lucide-react";
-import { useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import LogoMark from "./LogoMark";
+import { DesktopLanguageMenu, MobileLanguageAccordion } from "./LanguageSwitcher";
 import { SITE_LINKS } from "@/app/lib/catalog";
-import { toggleSiteTheme } from "@/app/lib/theme";
+import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
+import { getMessages } from "@/app/lib/i18n/messages";
+import { getCurrentSiteTheme, setSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--site-ring-offset)]";
@@ -19,87 +22,229 @@ function GitHubIcon({ className = "h-[17px] w-[17px]" }: { className?: string })
   );
 }
 
-export default function SiteHeader() {
+export default function SiteHeader({ locale = DEFAULT_LOCALE }: { locale?: SiteLocale }) {
   const { scrollY } = useScroll();
+  const reduce = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const t = getMessages(locale);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const next = latest > 20;
     if (next !== scrolled) setScrolled(next);
   });
 
+  useEffect(() => {
+    if (mobileOpen) {
+      setTheme(getCurrentSiteTheme());
+    }
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
+  const homeHref = localizePath("/", locale);
+  const docsHref = localizePath("/docs", locale);
+  const changelogHref = localizePath("/changelog", locale);
+
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-200 ${
-        scrolled
-          ? "border-b border-[var(--site-border-subtle)] bg-[var(--site-header-scrolled)] shadow-[0_6px_24px_-18px_rgba(4,8,20,0.28)] backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-6">
-        <Link
-          href="/"
-          className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg text-[15.5px] font-semibold tracking-tight text-[var(--site-ink)] transition-opacity duration-150 hover:opacity-80 ${focusRing}`}
-        >
-          <LogoMark />
-          <span>GamePanel</span>
-        </Link>
-
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-200 ${
+          scrolled || mobileOpen
+            ? "border-b border-[var(--site-border-subtle)] bg-[var(--site-header-scrolled)] shadow-[0_6px_24px_-18px_rgba(4,8,20,0.28)] backdrop-blur-xl"
+            : "border-b border-transparent bg-transparent"
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link
-            href={SITE_LINKS.docs}
-            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] ${focusRing}`}
+            href={homeHref}
+            title={t.header.homeTitle}
+            className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg text-[15.5px] font-semibold tracking-tight text-[var(--site-ink)] transition-opacity duration-150 hover:opacity-80 ${focusRing}`}
           >
-            文档
-          </Link>
-          <Link
-            href={SITE_LINKS.changelog}
-            className={`hidden h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] sm:inline-flex ${focusRing}`}
-          >
-            更新日志
-          </Link>
-          <Link
-            href="/events"
-            className={`hidden h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] md:inline-flex ${focusRing}`}
-          >
-            玩家活动
+            <LogoMark />
+            <span>GamePanel</span>
           </Link>
 
-          <span aria-hidden className="mx-1 hidden h-4 w-px bg-[var(--site-border)] sm:block" />
+          {/* Desktop nav & uniform 3-icon utility group */}
+          <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+            <Link
+              href={docsHref}
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] ${focusRing}`}
+            >
+              {t.header.docs}
+            </Link>
+            <Link
+              href={changelogHref}
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] ${focusRing}`}
+            >
+              {t.header.changelog}
+            </Link>
+            <Link
+              href="/events"
+              className={`hidden h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13.5px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] md:inline-flex ${focusRing}`}
+            >
+              {t.header.events}
+            </Link>
 
-          <button
-            type="button"
-            onClick={() => toggleSiteTheme()}
-            aria-label="切换浅色或深色主题"
-            title="切换浅色 / 深色主题"
-            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--site-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] active:scale-[0.92] ${focusRing}`}
-          >
-            <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
-            <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
-          </button>
+            <span aria-hidden className="mx-1 h-4 w-px bg-[var(--site-border)]" />
 
-          <a
-            href={SITE_LINKS.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-umami-event="click-github"
-            aria-label="GitHub 开源仓库"
-            title="GitHub 开源仓库"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--site-ink-muted)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] active:scale-[0.95] ${focusRing}`}
-          >
-            <GitHubIcon />
-          </a>
-          <a
-            href={SITE_LINKS.demo}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-umami-event="click-demo"
-            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg bg-[var(--site-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--site-cta-ink)] transition-[transform,background-color] duration-150 hover:bg-[#3545F5] active:scale-[0.97] ${focusRing}`}
-          >
-            在线演示
-          </a>
+            <DesktopLanguageMenu locale={locale} variant="site" />
+
+            <button
+              type="button"
+              onClick={() => setTheme(toggleSiteTheme())}
+              aria-label={t.header.themeAria}
+              title={t.header.themeAria}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--site-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] active:scale-[0.92] ${focusRing}`}
+            >
+              <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
+              <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
+            </button>
+
+            <a
+              href={SITE_LINKS.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="click-github"
+              aria-label={t.header.githubAria}
+              title={t.header.githubAria}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--site-ink-muted)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] active:scale-[0.95] ${focusRing}`}
+            >
+              <GitHubIcon />
+            </a>
+
+            <a
+              href={SITE_LINKS.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="click-demo"
+              className={`ml-1 inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg bg-[var(--site-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--site-cta-ink)] transition-[transform,background-color] duration-150 hover:bg-[#3545F5] active:scale-[0.97] ${focusRing}`}
+            >
+              {t.header.demo}
+            </a>
+          </div>
+
+          {/* Mobile (<640px): clean Logo + Primary CTA + Menu trigger */}
+          <div className="flex shrink-0 items-center gap-2 sm:hidden">
+            <a
+              href={SITE_LINKS.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="click-demo"
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg bg-[var(--site-cta-bg)] px-3 text-[12.5px] font-medium text-[var(--site-cta-ink)] transition-colors duration-150 hover:bg-[#3545F5] ${focusRing}`}
+            >
+              {t.header.demoShort}
+            </a>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? t.header.closeMenu : t.header.openMenu}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--site-ink)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] active:scale-[0.94] ${focusRing} ${
+                mobileOpen ? "bg-[var(--site-surface-hover)]" : ""
+              }`}
+            >
+              {mobileOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Mobile slide-down menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduce ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 top-16 z-30 bg-black/35 backdrop-blur-[2px] sm:hidden"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setMobileOpen(false);
+            }}
+          >
+            <motion.div
+              initial={reduce ? false : { y: -12, opacity: 0.92 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={reduce ? undefined : { y: -10, opacity: 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="border-b border-[var(--site-border)] bg-[var(--site-surface)] px-4 pb-5 pt-3 shadow-[0_24px_48px_-16px_rgba(4,8,20,0.45)]"
+            >
+              <nav className="space-y-1">
+                {[
+                  { href: docsHref, label: t.header.docs },
+                  { href: changelogHref, label: t.header.changelog },
+                  { href: "/events", label: t.header.events },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex h-11 items-center justify-between rounded-xl px-3 text-[15px] font-medium text-[var(--site-ink)] transition-colors hover:bg-[var(--site-surface-hover)] ${focusRing}`}
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight className="h-4 w-4 text-[var(--site-ink-subtle)]" aria-hidden />
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="my-3 h-px bg-[var(--site-border-subtle)]" />
+
+              <div className="space-y-2 px-1">
+                <MobileLanguageAccordion
+                  locale={locale}
+                  variant="site"
+                  onSelect={() => setMobileOpen(false)}
+                />
+
+                <div className="flex items-center justify-between py-1">
+                  <span className="text-[13px] font-medium text-[var(--site-ink-muted)]">
+                    {t.header.appearance}
+                  </span>
+                  <div className="inline-flex rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-subtle)] p-0.5 text-[12px]">
+                    {(["light", "dark"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setTheme(setSiteTheme(mode))}
+                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                          theme === mode
+                            ? "bg-[var(--site-accent)] text-white"
+                            : "text-[var(--site-ink-muted)]"
+                        }`}
+                      >
+                        {mode === "light" ? t.header.light : t.header.dark}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <a
+                href={SITE_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className={`mt-3 flex h-10 items-center justify-between rounded-xl border border-[var(--site-border)] bg-[var(--site-surface-subtle)] px-3 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors hover:border-[var(--site-border-strong)] hover:text-[var(--site-ink)] ${focusRing}`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <GitHubIcon className="h-4 w-4" />
+                  <span>{t.header.githubRepo}</span>
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--site-ink-subtle)]" aria-hidden />
+              </a>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

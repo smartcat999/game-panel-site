@@ -15,6 +15,8 @@ import { ArrowRight, ArrowUpRight, Check, Copy, Download } from "lucide-react";
 import { useRef, useState, type MouseEvent } from "react";
 import { SITE_LINKS, type AnnouncementMeta } from "@/app/lib/catalog";
 import { useClientOS } from "@/app/lib/detectOS";
+import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
+import { getMessages } from "@/app/lib/i18n/messages";
 import HeroSeasonalCanvas from "./HeroSeasonalCanvas";
 
 const SPRING = { type: "spring" as const, stiffness: 540, damping: 38 };
@@ -121,11 +123,23 @@ export default function HeroEditorialStage({
   announcement,
   windowsUrl,
   macosUrl,
+  locale = DEFAULT_LOCALE,
 }: {
   announcement: AnnouncementMeta | null;
   windowsUrl: string;
   macosUrl: string;
+  locale?: SiteLocale;
 }) {
+  const t = getMessages(locale);
+  const screens = PRODUCT_SCREENS.map((s) => {
+    const localized = t.hero.screens.find((item) => item.id === s.id);
+    return localized ? { ...s, ...localized } : s;
+  });
+  const orbitCards = ORBIT_CARDS.map((card) => ({
+    ...card,
+    name: t.hero.orbitNames[card.id] || card.name,
+    href: localizePath(card.href, locale),
+  }));
   const reduce = useReducedMotion();
   const clientOS = useClientOS();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -170,7 +184,7 @@ export default function HeroEditorialStage({
   ];
 
   const activeScreen =
-    PRODUCT_SCREENS.find((s) => s.id === activeScreenId) ?? PRODUCT_SCREENS[0];
+    screens.find((s) => s.id === activeScreenId) ?? screens[0];
 
   function handleMouseMove(e: MouseEvent<HTMLElement>) {
     if (reduce) return;
@@ -231,20 +245,20 @@ export default function HeroEditorialStage({
 
       <div className="relative z-10 mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="mx-auto max-w-[780px] text-center">
-          {announcement && (
+          {(announcement || locale !== DEFAULT_LOCALE) && (
             <motion.div {...intro(0.02)} className="mb-3.5 flex justify-center sm:mb-5">
               <Link
-                href={announcement.href}
+                href={locale === DEFAULT_LOCALE && announcement ? announcement.href : localizePath("/changelog", locale)}
                 className={`group inline-flex items-center gap-2.5 rounded-md px-2 py-1 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:text-[var(--site-accent)] ${focusRing}`}
               >
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--site-accent)]/60" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--site-accent)]" />
                 </span>
-                <span className="text-[var(--site-ink-muted)]">当季活动</span>
+                <span className="text-[var(--site-ink-muted)]">{t.hero.seasonalEvent}</span>
                 <span className="h-3 w-px bg-[var(--site-border)]" aria-hidden />
                 <span className="text-[var(--site-ink)] group-hover:text-[var(--site-accent)]">
-                  {announcement.label}
+                  {locale === DEFAULT_LOCALE && announcement ? announcement.label : t.hero.enAnnouncementLabel}
                 </span>
                 <ArrowRight
                   className="h-3.5 w-3.5 text-[var(--site-accent)] transition-transform duration-150 group-hover:translate-x-0.5"
@@ -258,27 +272,27 @@ export default function HeroEditorialStage({
             {...intro(0.08)}
             className="text-[34px] font-bold leading-[1.1] tracking-[-0.035em] text-[var(--site-ink)] sm:text-[60px] sm:leading-[1.08] lg:text-[72px] [text-wrap:balance]"
           >
-            轻松建服，随时开黑
+            {t.hero.h1}
           </motion.h1>
 
           <motion.p
             {...intro(0.15)}
             className="mx-auto mt-3.5 max-w-[54ch] text-[15px] leading-[1.65] text-[var(--site-ink-body)] sm:mt-5 sm:text-[18px] sm:leading-[1.68]"
           >
-            支持 42 款热门联机游戏，个人电脑双击开房，或 NAS 与云服务器一键托管。
+            {t.hero.subtitle}
           </motion.p>
 
           {/* Hairline Underline Mode Switcher */}
           <motion.div
             {...intro(0.2)}
             role="tablist"
-            aria-label="选择安装形态"
+            aria-label={t.hero.modeAria}
             className="mt-6 inline-flex items-center gap-7 border-b border-[var(--site-border-subtle)] text-[13.5px] sm:mt-7"
           >
             {(
               [
-                { id: "desktop", label: "桌面版" },
-                { id: "linux", label: "Linux / NAS" },
+                { id: "desktop", label: t.hero.desktopTab },
+                { id: "linux", label: t.hero.linuxTab },
               ] as const
             ).map((item) => {
               const active = installMode === item.id;
@@ -326,12 +340,12 @@ export default function HeroEditorialStage({
                 >
                   {(clientOS === "macos"
                     ? [
-                        { id: "macos", href: macosUrl, label: "下载 macOS 版", primary: true },
-                        { id: "windows", href: windowsUrl, label: "下载 Windows 版", primary: false },
+                        { id: "macos", href: macosUrl, label: t.hero.downloadMac, primary: true },
+                        { id: "windows", href: windowsUrl, label: t.hero.downloadWin, primary: false },
                       ]
                     : [
-                        { id: "windows", href: windowsUrl, label: "下载 Windows 版", primary: true },
-                        { id: "macos", href: macosUrl, label: "下载 macOS 版", primary: false },
+                        { id: "windows", href: windowsUrl, label: t.hero.downloadWin, primary: true },
+                        { id: "macos", href: macosUrl, label: t.hero.downloadMac, primary: false },
                       ]
                   ).map((btn) => (
                     <a
@@ -369,8 +383,8 @@ export default function HeroEditorialStage({
                     <button
                       type="button"
                       onClick={() => void handleCopyInstall()}
-                      title={copied ? "已复制安装命令" : "复制安装命令"}
-                      aria-label={copied ? "已复制安装命令" : "复制安装命令"}
+                      title={copied ? t.hero.copiedCmd : t.hero.copyCmd}
+                      aria-label={copied ? t.hero.copiedCmd : t.hero.copyCmd}
                       className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-150 active:scale-[0.94] ${focusRing} ${
                         copied
                           ? "bg-emerald-500/12 text-emerald-500"
@@ -381,10 +395,10 @@ export default function HeroEditorialStage({
                     </button>
                     <span className="h-3.5 w-px bg-[var(--site-border)]" aria-hidden />
                     <Link
-                      href="/docs/quick-start/lite-deploy"
+                      href={localizePath("/docs/quick-start/lite-deploy", locale)}
                       className={`inline-flex items-center gap-0.5 whitespace-nowrap rounded-md px-1 py-0.5 text-[12.5px] font-medium text-[var(--site-accent)] transition-opacity hover:opacity-80 ${focusRing}`}
                     >
-                      <span>文档</span>
+                      <span>{t.hero.docsLink}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                     </Link>
                   </div>
@@ -400,7 +414,7 @@ export default function HeroEditorialStage({
           className="relative mx-auto mt-9 max-w-[1080px] sm:mt-16"
           style={{ perspective: "1400px" }}
         >
-          {ORBIT_CARDS.map((card, idx) => (
+          {orbitCards.map((card, idx) => (
             <motion.div
               key={card.id}
               initial={reduce ? false : { opacity: 0, scale: 0.9, y: 24 }}
@@ -423,7 +437,7 @@ export default function HeroEditorialStage({
             >
               <Link
                 href={card.href}
-                title={`查看 ${card.name} 开服教程`}
+                title={`${t.hero.orbitTitlePrefix}${card.name}${t.hero.orbitTitleSuffix}`}
                 className={`group block overflow-hidden rounded-2xl border border-[var(--site-bezel-border)] bg-[var(--site-bezel-bg)] p-1.5 shadow-[0_26px_54px_-18px_rgba(4,8,20,0.45),0_8px_20px_-10px_rgba(43,58,232,0.18)] transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-[1.06] ${focusRing}`}
               >
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[10px] bg-[#1D2542]">
@@ -473,7 +487,7 @@ export default function HeroEditorialStage({
                 rel="noopener noreferrer"
                 className="hidden shrink-0 items-center gap-1 text-[12px] font-semibold text-[var(--site-accent)] hover:underline sm:inline-flex"
               >
-                <span>在线体验</span>
+                <span>{t.hero.liveDemo}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </a>
             </div>
@@ -504,10 +518,10 @@ export default function HeroEditorialStage({
           <div className="mx-auto mt-6 flex max-w-[900px] flex-col items-center justify-between gap-3 sm:flex-row">
             <div
               role="tablist"
-              aria-label="切换真实产品界面预览"
+              aria-label={t.hero.previewTabsAria}
               className="no-scrollbar flex max-w-full items-center gap-5 overflow-x-auto border-b border-[var(--site-border-subtle)]"
             >
-              {PRODUCT_SCREENS.map((screen) => {
+              {screens.map((screen) => {
                 const active = screen.id === activeScreenId;
                 return (
                   <button

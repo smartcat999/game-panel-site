@@ -22,14 +22,22 @@ export function syncSiteTheme(): void {
   }
 }
 
-export function toggleSiteTheme(): "light" | "dark" {
-  const current = document.documentElement.getAttribute("data-docs-theme");
-  const next: "light" | "dark" = current === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-docs-theme", next);
+export function getCurrentSiteTheme(): "light" | "dark" {
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.getAttribute("data-docs-theme") === "dark" ? "dark" : "light";
+}
+
+export function setSiteTheme(theme: "light" | "dark"): "light" | "dark" {
+  document.documentElement.setAttribute("data-docs-theme", theme);
   try {
-    window.localStorage.setItem(SITE_THEME_STORAGE_KEY, next);
+    window.localStorage.setItem(SITE_THEME_STORAGE_KEY, theme);
   } catch {
     /* ignore storage restrictions */
   }
-  return next;
+  return theme;
+}
+
+export function toggleSiteTheme(): "light" | "dark" {
+  const next: "light" | "dark" = getCurrentSiteTheme() === "dark" ? "light" : "dark";
+  return setSiteTheme(next);
 }

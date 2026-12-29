@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocArticleView } from "../_components/DocArticleView";
 import { getAllDocSlugs, getDocBySlug } from "../_lib/docs";
+import { buildLocaleAlternates, DEFAULT_LOCALE } from "@/app/lib/i18n/config";
 
 export const dynamicParams = false;
 
@@ -21,9 +22,7 @@ export async function generateMetadata({
   return {
     title: doc.title,
     description: doc.description || undefined,
-    alternates: {
-      canonical: canonicalPath,
-    },
+    alternates: buildLocaleAlternates(canonicalPath, DEFAULT_LOCALE),
     openGraph: {
       type: "article",
       locale: "zh_CN",

@@ -6,6 +6,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ChevronDown, Search } from "lucide-react";
 import { useMemo, useState, type MouseEvent } from "react";
 import { FEATURED_GAMES, SITE_LINKS, type FeaturedGamePoster } from "@/app/lib/catalog";
+import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
+import { getMessages } from "@/app/lib/i18n/messages";
 import {
   ALL_SUPPORTED_GAMES,
   SUPPORTED_GAME_CATEGORIES,
@@ -35,14 +37,19 @@ function DepthGameCard({
   game,
   idx,
   reduce,
+  locale,
 }: {
   game: FeaturedGamePoster;
   idx: number;
   reduce: boolean | null;
+  locale: SiteLocale;
 }) {
+  const t = getMessages(locale);
   const colIdx = idx % 5;
   const rest = restingPose(colIdx);
-  const href = game.docHref || SITE_LINKS.docs;
+  const href = localizePath(game.docHref || SITE_LINKS.docs, locale);
+  const displayName = t.games.featuredNames[game.id] || game.name;
+  const displayTag = t.games.featuredTags[game.id] || game.tag;
 
   const [hover, setHover] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 35 });
@@ -102,7 +109,7 @@ function DepthGameCard({
         <div className="relative aspect-[3/4] overflow-hidden rounded-[12px] bg-[#1D2542]">
           <Image
             src={game.cover}
-            alt={game.name}
+            alt={displayName}
             fill
             sizes="(min-width: 1024px) 240px, (min-width: 640px) 42vw, 45vw"
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
@@ -124,16 +131,16 @@ function DepthGameCard({
           <div className="absolute inset-x-0 bottom-0 p-2.5 text-white sm:p-3.5">
             <div className="mb-2 hidden items-center gap-1.5 rounded-md border border-white/15 bg-[#0C0F1A]/65 px-2 py-0.5 text-[11px] font-medium text-white/95 backdrop-blur-md sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span>开箱即玩</span>
+              <span>{t.games.readyBadge}</span>
             </div>
             <div className="truncate text-[14px] font-bold leading-snug tracking-tight sm:text-[16px]">
-              {game.name}
+              {displayName}
             </div>
             <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] text-white/75 sm:text-[12px]">
-              <span className="truncate">{game.tag}</span>
+              <span className="truncate">{displayTag}</span>
               {game.docHref && (
                 <span className="hidden items-center gap-0.5 font-medium text-[#A5B4FC] opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:inline-flex">
-                  教程
+                  {t.games.guideLink}
                   <ArrowRight className="h-3 w-3" aria-hidden />
                 </span>
               )}
@@ -145,7 +152,9 @@ function DepthGameCard({
   );
 }
 
-export default function GameShowcaseGrid() {
+export default function GameShowcaseGrid({ locale = DEFAULT_LOCALE }: { locale?: SiteLocale }) {
+  const t = getMessages(locale);
+  const isEn = locale !== DEFAULT_LOCALE;
   const reduce = useReducedMotion();
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [showAllInTab, setShowAllInTab] = useState(false);
@@ -194,10 +203,10 @@ export default function GameShowcaseGrid() {
         >
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-[var(--site-ink)] sm:text-4xl">
-              42 款热门游戏，开箱即玩
+              {t.games.heading}
             </h2>
             <p className="mt-2 text-[15px] text-[var(--site-ink-muted)]">
-              31 款内置 Modrinth 与创意工坊一键模组，另支持任意自定义 Docker 镜像
+              {t.games.subtitle}
             </p>
           </div>
 
@@ -213,8 +222,8 @@ export default function GameShowcaseGrid() {
                 setQuery(e.target.value);
                 if (e.target.value.trim().length > 0) setCatalogOpen(true);
               }}
-              placeholder="搜游戏名，如 饥荒 / 帕鲁 / 七日杀..."
-              aria-label="搜索支持的游戏"
+              placeholder={t.games.searchPlaceholder}
+              aria-label={t.games.searchAria}
               className={`h-9 w-full rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] pl-9 pr-3 text-[13.5px] text-[var(--site-ink)] placeholder:text-[var(--site-ink-subtle)] transition-colors focus:border-[var(--site-accent)] ${focusRing}`}
             />
           </div>
@@ -223,7 +232,7 @@ export default function GameShowcaseGrid() {
         {/* Keep featured covers permanently mounted so tab bar never jumps vertically */}
         <div className="-mx-5 mt-6 grid snap-x snap-mandatory auto-cols-[45%] grid-flow-col gap-3 overflow-x-auto px-5 pb-4 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-10 sm:auto-cols-[42%] sm:gap-5 sm:pb-6 sm:pt-3 lg:mx-0 lg:grid-flow-row lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 lg:overflow-visible lg:px-0">
           {FEATURED_GAMES.map((game, idx) => (
-            <DepthGameCard key={game.id} game={game} idx={idx} reduce={reduce} />
+            <DepthGameCard key={game.id} game={game} idx={idx} reduce={reduce} locale={locale} />
           ))}
         </div>
 
@@ -231,7 +240,7 @@ export default function GameShowcaseGrid() {
           <div className="flex flex-col sm:min-h-[44px] sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-3 sm:border-b sm:border-[var(--site-border-subtle)] sm:pb-2.5">
             <div
               role="tablist"
-              aria-label="按游戏类型筛选"
+              aria-label={t.games.categoryAria}
               className="-mx-5 flex flex-nowrap items-center gap-5 overflow-x-auto border-b border-[var(--site-border-subtle)] px-5 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:border-b-0 sm:px-0 sm:pb-0"
             >
               {SUPPORTED_GAME_CATEGORIES.map((cat) => {
@@ -253,7 +262,7 @@ export default function GameShowcaseGrid() {
                         : "font-medium text-[var(--site-ink-muted)] hover:text-[var(--site-ink)]"
                     }`}
                   >
-                    <span>{cat.label}</span>
+                    <span>{t.games.categories[cat.id]}</span>
                     {active && (
                       <motion.span
                         layoutId="games-cat-line"
@@ -270,11 +279,13 @@ export default function GameShowcaseGrid() {
             <div className="mt-2.5 flex h-7 w-full items-center justify-between gap-3 sm:mt-0 sm:w-auto sm:justify-end">
               {showFullList ? (
                 <span className="text-[12.5px] tabular-nums text-[var(--site-ink-subtle)]">
-                  共 {filteredGames.length} 款
+                  {t.games.countPrefix}
+                  {filteredGames.length}
+                  {t.games.countSuffix}
                 </span>
               ) : (
                 <span className="text-[12.5px] text-[var(--site-ink-subtle)] sm:hidden">
-                  全部支持清单
+                  {t.games.allListMobile}
                 </span>
               )}
               {isFiltering ? (
@@ -287,7 +298,7 @@ export default function GameShowcaseGrid() {
                   }}
                   className={`inline-flex h-7 items-center rounded-lg px-2.5 text-[13px] font-medium text-[var(--site-ink-muted)] transition-colors hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] ${focusRing}`}
                 >
-                  重置筛选
+                  {t.games.resetFilter}
                 </button>
               ) : (
                 <button
@@ -299,7 +310,7 @@ export default function GameShowcaseGrid() {
                   aria-expanded={showFullList}
                   className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold text-[var(--site-accent)] transition-colors hover:bg-[var(--site-accent-soft)] sm:px-2.5 ${focusRing}`}
                 >
-                  <span>{showFullList ? "收起完整清单" : "展开全部 42 款支持清单"}</span>
+                  <span>{showFullList ? t.games.collapseAll : t.games.expandAll}</span>
                   <ChevronDown
                     className={`h-4 w-4 transition-transform duration-200 ${showFullList ? "rotate-180" : ""}`}
                     aria-hidden
@@ -320,26 +331,30 @@ export default function GameShowcaseGrid() {
               >
                 {filteredGames.length === 0 ? (
                   <div className="flex min-h-[280px] items-center justify-center text-center text-[14px] text-[var(--site-ink-muted)]">
-                    暂未找到「{query}」，也可以在 Lite 面板中直接通过「自定义容器镜像」运行任意专用服务端。
+                    {t.games.emptyPrefix}
+                    {query}
+                    {t.games.emptySuffix}
                   </div>
                 ) : (
                   <>
                     <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:grid-cols-3 lg:grid-cols-4">
                       {visibleGames.map((game) => {
+                        const primaryTitle = isEn ? game.enName : game.name;
+                        const secondaryTitle = isEn ? t.games.categories[game.category] : game.enName;
                         const inner = (
                           <div className="flex items-center justify-between gap-1.5 rounded-xl border border-[var(--site-border-subtle)] bg-[var(--site-surface)] px-2.5 py-2 transition-colors duration-150 hover:border-[var(--site-border-strong)] hover:bg-[var(--site-surface-subtle)] sm:gap-2 sm:px-3.5 sm:py-2.5">
                             <div className="min-w-0">
                               <div className="truncate text-[12.5px] font-semibold text-[var(--site-ink)] sm:text-[13.5px]">
-                                {game.name}
+                                {primaryTitle}
                               </div>
                               <div className="hidden truncate text-[11.5px] text-[var(--site-ink-subtle)] sm:block">
-                                {game.enName}
+                                {secondaryTitle}
                               </div>
                             </div>
                             <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
                               {game.hasMods && (
                                 <span className="rounded bg-[var(--site-accent-soft)] px-1 py-0.5 text-[10px] font-medium text-[var(--site-accent)] sm:px-1.5 sm:text-[11px]">
-                                  模组
+                                  {t.games.modsBadge}
                                 </span>
                               )}
                               {game.docHref && (
@@ -350,7 +365,7 @@ export default function GameShowcaseGrid() {
                         );
 
                         return game.docHref ? (
-                          <Link key={game.id} href={game.docHref} className={focusRing}>
+                          <Link key={game.id} href={localizePath(game.docHref, locale)} className={focusRing}>
                             {inner}
                           </Link>
                         ) : (
@@ -366,7 +381,11 @@ export default function GameShowcaseGrid() {
                           onClick={() => setShowAllInTab(true)}
                           className={`inline-flex items-center gap-1.5 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] px-4 py-1.5 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors hover:border-[var(--site-border-strong)] hover:text-[var(--site-ink)] ${focusRing}`}
                         >
-                          <span>显示其余 {remainingCount} 款游戏</span>
+                          <span>
+                            {t.games.showRemainingPrefix}
+                            {remainingCount}
+                            {t.games.showRemainingSuffix}
+                          </span>
                           <ChevronDown className="h-3.5 w-3.5" aria-hidden />
                         </button>
                       </div>

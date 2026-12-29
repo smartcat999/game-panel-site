@@ -1,3 +1,6 @@
+import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
+import { getMessages } from "@/app/lib/i18n/messages";
+
 export interface DocNavItem {
   slug: string[];
   title: string;
@@ -64,25 +67,34 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
   },
 ];
 
-export function docHref(slug: string[]): string {
-  if (slug.join("/") === DEFAULT_DOC_SLUG.join("/")) {
-    return "/docs";
-  }
-  return `/docs/${slug.join("/")}`;
+export function docHref(slug: string[], locale: SiteLocale = DEFAULT_LOCALE): string {
+  const basePath =
+    slug.join("/") === DEFAULT_DOC_SLUG.join("/") ? "/docs" : `/docs/${slug.join("/")}`;
+  return localizePath(basePath, locale);
 }
 
-export function flatDocNavItems(): Array<DocNavItem & { groupTitle: string; href: string }> {
+export function flatDocNavItems(
+  locale: SiteLocale = DEFAULT_LOCALE,
+): Array<DocNavItem & { groupTitle: string; href: string }> {
+  const t = getMessages(locale);
   const out: Array<DocNavItem & { groupTitle: string; href: string }> = [];
   for (const group of DOC_NAV_GROUPS) {
+    const groupTitle = t.docs.navGroups[group.id] || group.title;
     for (const item of group.items) {
-      out.push({ ...item, groupTitle: group.title, href: docHref(item.slug) });
+      const slugKey = item.slug.join("/");
+      out.push({
+        ...item,
+        title: t.docs.navItems[slugKey] || item.title,
+        groupTitle,
+        href: docHref(item.slug, locale),
+      });
     }
   }
   return out;
 }
 
-export function getPrevNextDocs(slug: string[]) {
-  const flat = flatDocNavItems();
+export function getPrevNextDocs(slug: string[], locale: SiteLocale = DEFAULT_LOCALE) {
+  const flat = flatDocNavItems(locale);
   const key = slug.join("/");
   const idx = flat.findIndex((item) => item.slug.join("/") === key);
   if (idx === -1) return { prev: null, next: null };
@@ -92,6 +104,13 @@ export function getPrevNextDocs(slug: string[]) {
   };
 }
 
-export function githubEditUrl(slug: string[]): string {
+export function githubEditUrl(
+  slug: string[],
+  locale: SiteLocale = DEFAULT_LOCALE,
+  hasLocalizedFile = false,
+): string {
+  if (locale !== DEFAULT_LOCALE && hasLocalizedFile) {
+    return `https://github.com/smartcat999/game-panel-site/edit/main/content/locales/${locale}/docs/${slug.join("/")}.md`;
+  }
   return `https://github.com/smartcat999/game-panel-site/edit/main/content/docs/${slug.join("/")}.md`;
 }

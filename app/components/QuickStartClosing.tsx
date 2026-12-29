@@ -4,13 +4,16 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, Copy } from "lucide-react";
 import { useState } from "react";
+import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
+import { getMessages } from "@/app/lib/i18n/messages";
 
 const SAMPLE_ADDRESS = "10.144.0.3:10999";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--site-ring-offset)]";
 
-export default function QuickStartClosing() {
+export default function QuickStartClosing({ locale = DEFAULT_LOCALE }: { locale?: SiteLocale }) {
+  const t = getMessages(locale);
   const reduce = useReducedMotion();
   const [copied, setCopied] = useState(false);
 
@@ -35,13 +38,13 @@ export default function QuickStartClosing() {
       >
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-2xl font-bold tracking-tight text-[var(--site-ink)] sm:text-3xl">
-            开好服，朋友三步直连
+            {t.quickStart.heading}
           </h2>
           <Link
-            href="/docs/networking/overview"
+            href={localizePath("/docs/networking/overview", locale)}
             className={`inline-flex items-center gap-1 text-sm font-semibold text-[var(--site-accent)] hover:underline ${focusRing}`}
           >
-            <span>查看完整联机教程</span>
+            <span>{t.quickStart.fullGuide}</span>
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
@@ -73,10 +76,10 @@ export default function QuickStartClosing() {
             </div>
 
             <h3 className="mt-3.5 text-[17px] font-bold tracking-[-0.015em] text-[var(--site-ink)]">
-              选游戏，一键建房
+              {t.quickStart.step1Title}
             </h3>
             <p className="mt-2 text-[14px] leading-[1.68] text-[var(--site-ink-muted)]">
-              桌面版双击开房，或 NAS 与云服务器一行命令常驻托管，无需手写启动脚本与繁琐配置。
+              {t.quickStart.step1Desc}
             </p>
 
             <div className="mt-auto pt-4">
@@ -85,7 +88,7 @@ export default function QuickStartClosing() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/65" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                 </span>
-                <span>饥荒联机版 · 运行中</span>
+                <span>{t.quickStart.runningBadge}</span>
               </span>
             </div>
           </motion.div>
@@ -116,24 +119,24 @@ export default function QuickStartClosing() {
             </div>
 
             <h3 className="mt-3.5 text-[17px] font-bold tracking-[-0.015em] text-[var(--site-ink)]">
-              自动识别联机地址
+              {t.quickStart.step2Title}
             </h3>
             <p className="mt-2 text-[14px] leading-[1.68] text-[var(--site-ink-muted)]">
-              自动检测局域网、EasyTier、Tailscale 与公网 IPv6 地址，支持一键放行系统防火墙端口。
+              {t.quickStart.step2Desc}
             </p>
 
             <div className="mt-auto pt-4">
               <button
                 type="button"
                 onClick={handleCopy}
-                aria-label="复制示例联机地址"
+                aria-label={t.quickStart.copyAria}
                 className={`inline-flex items-center gap-2.5 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] px-3 py-1.5 font-mono text-[12.5px] text-[var(--site-ink-body)] transition-colors hover:border-[var(--site-border-strong)] hover:text-[var(--site-ink)] active:scale-[0.98] ${focusRing}`}
               >
                 <span>{SAMPLE_ADDRESS}</span>
                 {copied ? (
                   <span className="inline-flex items-center gap-1 font-sans text-[11.5px] font-medium text-emerald-500">
                     <Check className="h-3.5 w-3.5" aria-hidden />
-                    已复制
+                    {t.quickStart.copied}
                   </span>
                 ) : (
                   <Copy className="h-3.5 w-3.5 text-[var(--site-ink-subtle)]" aria-hidden />
@@ -157,18 +160,18 @@ export default function QuickStartClosing() {
             </div>
 
             <h3 className="mt-3.5 text-[17px] font-bold tracking-[-0.015em] text-[var(--site-ink)]">
-              好友复制即进服
+              {t.quickStart.step3Title}
             </h3>
             <p className="mt-2 text-[14px] leading-[1.68] text-[var(--site-ink-muted)]">
-              把地址发给群友，粘贴直连即可开黑；世界存档支持定时自动备份与一键回档防崩档。
+              {t.quickStart.step3Desc}
             </p>
 
             <div className="mt-auto pt-4">
               <Link
-                href="/docs/games/dst"
+                href={localizePath("/docs/games/dst", locale)}
                 className={`inline-flex items-center gap-1 text-[13.5px] font-semibold text-[var(--site-accent)] transition-colors hover:underline ${focusRing}`}
               >
-                <span>看《饥荒》图文联机示例</span>
+                <span>{t.quickStart.dstExample}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
             </div>

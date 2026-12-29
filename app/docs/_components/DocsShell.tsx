@@ -7,8 +7,11 @@ import { ArrowUpRight, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import LogoMark from "@/app/components/LogoMark";
 import { CommunityModal } from "@/app/components/CommunityModal";
+import { DesktopLanguageMenu, MobileLanguageAccordion } from "@/app/components/LanguageSwitcher";
 import { SITE_LINKS } from "@/app/lib/catalog";
-import { syncSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
+import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
+import { getMessages } from "@/app/lib/i18n/messages";
+import { getCurrentSiteTheme, setSiteTheme, syncSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
 import type { SearchDocEntry } from "../_lib/docs";
 import { DOC_NAV_GROUPS, docHref } from "../_lib/nav";
 import { DocsSearchModal } from "./DocsSearchModal";
@@ -28,26 +31,32 @@ function GitHubIcon({ className = "h-[17px] w-[17px]" }: { className?: string })
 
 function SidebarNav({
   pathname,
+  locale,
   layoutPrefix,
   reduce,
   onNavigate,
 }: {
   pathname: string;
+  locale: SiteLocale;
   layoutPrefix: string;
   reduce: boolean | null;
   onNavigate?: () => void;
 }) {
+  const t = getMessages(locale);
+
   return (
-    <nav aria-label="文档目录" className="space-y-6">
+    <nav aria-label={t.docs.sidebarAria} className="space-y-6">
       {DOC_NAV_GROUPS.map((group) => (
         <div key={group.id}>
           <div className="mb-2 px-2.5 text-[12px] font-semibold text-[var(--docs-ink-subtle)]">
-            {group.title}
+            {t.docs.navGroups[group.id] || group.title}
           </div>
           <ul className="space-y-0.5">
             {group.items.map((item) => {
-              const href = docHref(item.slug);
+              const slugKey = item.slug.join("/");
+              const href = docHref(item.slug, locale);
               const active = pathname === href;
+              const label = t.docs.navItems[slugKey] || item.title;
               return (
                 <li key={href}>
                   <Link
@@ -74,7 +83,7 @@ function SidebarNav({
                         className="relative z-10 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--docs-accent)]"
                       />
                     )}
-                    <span className="relative z-10 truncate">{item.title}</span>
+                    <span className="relative z-10 truncate">{label}</span>
                   </Link>
                 </li>
               );
@@ -88,16 +97,21 @@ function SidebarNav({
 
 export function DocsShell({
   searchDocs,
+  locale = DEFAULT_LOCALE,
   children,
 }: {
   searchDocs: SearchDocEntry[];
+  locale?: SiteLocale;
   children: ReactNode;
 }) {
-  const pathname = usePathname() || "/docs";
+  const pathname = usePathname() || localizePath("/docs", locale);
   const reduce = useReducedMotion();
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [communityOpen, setCommunityOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const t = getMessages(locale);
+
   const { scrollYProgress } = useScroll();
   const readingScaleX = useSpring(scrollYProgress, {
     stiffness: 320,
@@ -107,7 +121,12 @@ export function DocsShell({
 
   useEffect(() => {
     syncSiteTheme();
+    setTheme(getCurrentSiteTheme());
   }, []);
+
+  useEffect(() => {
+    if (drawerOpen) setTheme(getCurrentSiteTheme());
+  }, [drawerOpen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -124,46 +143,45 @@ export function DocsShell({
     setDrawerOpen(false);
   }, [pathname]);
 
-  function toggleTheme() {
-    toggleSiteTheme();
-  }
+  const homeHref = localizePath("/", locale);
+  const docsRootHref = localizePath("/docs", locale);
+  const changelogHref = localizePath("/changelog", locale);
 
   return (
     <div className="docs-root min-h-[100dvh] overflow-x-clip bg-[var(--docs-bg)] text-[var(--docs-ink)] transition-colors duration-200">
-      {/* Sticky 56px Direction 1 Header */}
       <header className="sticky top-0 z-40 h-14 border-b border-[var(--docs-border)] bg-[var(--docs-bg-header)] backdrop-blur-md transition-colors duration-200">
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3.5 sm:gap-3 sm:px-6">
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setDrawerOpen((v) => !v)}
-              aria-label="打开文档目录"
+              aria-label={t.docs.openDrawerAria}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-body)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] active:scale-[0.95] lg:hidden ${focusRing}`}
             >
               {drawerOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
             </button>
             <Link
-              href="/"
-              title="返回 GamePanel 官网首页"
+              href={homeHref}
+              title={t.header.homeTitle}
               className={`inline-flex items-center gap-2 rounded-lg text-[15px] font-semibold tracking-tight text-[var(--docs-ink)] transition-opacity duration-150 hover:opacity-85 ${focusRing}`}
             >
               <LogoMark />
               <span>GamePanel</span>
             </Link>
             <span className="hidden h-4 w-px bg-[var(--docs-border)] sm:block" aria-hidden />
-            <nav aria-label="站内导航" className="hidden items-center gap-1 sm:flex">
+            <nav aria-label={t.docs.siteNavAria} className="hidden items-center gap-1 sm:flex">
               <Link
-                href="/docs"
+                href={docsRootHref}
                 aria-current="page"
                 className={`rounded-md bg-[var(--docs-bg-active)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
               >
-                文档
+                {t.docs.docsNav}
               </Link>
               <Link
-                href="/changelog"
+                href={changelogHref}
                 className={`rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
               >
-                更新日志
+                {t.docs.changelogNav}
               </Link>
             </nav>
           </div>
@@ -175,7 +193,7 @@ export function DocsShell({
           >
             <span className="inline-flex min-w-0 items-center gap-2 truncate">
               <Search className="h-3.5 w-3.5 shrink-0 text-[var(--docs-ink-subtle)]" aria-hidden />
-              <span className="truncate">搜索文档、游戏攻略或联机问题...</span>
+              <span className="truncate">{t.docs.searchPlaceholder}</span>
             </span>
             <kbd className="shrink-0 rounded border border-[var(--docs-border)] bg-[var(--docs-bg-kbd)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--docs-ink-subtle)]">
               ⌘K
@@ -186,51 +204,51 @@ export function DocsShell({
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="搜索文档"
+              aria-label={t.docs.searchAria}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.95] sm:hidden ${focusRing}`}
             >
               <Search className="h-4 w-4" />
             </button>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="切换浅色或深色主题"
-              title="切换浅色 / 深色主题"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.92] ${focusRing}`}
-            >
-              <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
-              <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
-            </button>
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <DesktopLanguageMenu locale={locale} variant="docs" />
 
-            <a
-              href={SITE_LINKS.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub 开源仓库"
-              title="GitHub 开源仓库"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.94] ${focusRing}`}
-            >
-              <GitHubIcon />
-            </a>
+              <button
+                type="button"
+                onClick={() => setTheme(toggleSiteTheme())}
+                aria-label={t.header.themeAria}
+                title={t.header.themeAria}
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.92] ${focusRing}`}
+              >
+                <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
+                <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
+              </button>
 
-            <span
-              aria-hidden
-              className="mx-1 hidden h-4 w-px bg-[var(--docs-border)] sm:block"
-            />
+              <a
+                href={SITE_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.header.githubAria}
+                title={t.header.githubAria}
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.94] ${focusRing}`}
+              >
+                <GitHubIcon />
+              </a>
 
-            <a
-              href={SITE_LINKS.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`hidden h-8 items-center rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-[transform,background-color,border-color,color] duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white active:scale-[0.97] sm:inline-flex ${focusRing}`}
-            >
-              在线演示
-            </a>
+              <span aria-hidden className="mx-1 h-4 w-px bg-[var(--docs-border)]" />
+
+              <a
+                href={SITE_LINKS.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex h-8 items-center rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3.5 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-[transform,background-color,border-color,color] duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white active:scale-[0.97] ${focusRing}`}
+              >
+                {t.header.demo}
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* 2px Top Reading Progress Bar */}
         {!reduce && (
           <motion.div
             aria-hidden
@@ -258,40 +276,81 @@ export function DocsShell({
               animate={{ x: 0, opacity: 1 }}
               exit={reduce ? undefined : { x: -24, opacity: 0 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full w-[272px] overflow-y-auto border-r border-[var(--docs-border-subtle)] bg-[var(--docs-bg)] px-4 py-6"
+              className="flex h-full w-[284px] flex-col border-r border-[var(--docs-border-subtle)] bg-[var(--docs-bg)]"
             >
-              <SidebarNav
-                pathname={pathname}
-                layoutPrefix="docs-mobile"
-                reduce={reduce}
-                onNavigate={() => setDrawerOpen(false)}
-              />
-              <div className="mt-8 space-y-1 border-t border-[var(--docs-border-subtle)] pt-4 text-[13px]">
-                <a
-                  href={SITE_LINKS.demo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`mb-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-[#2b3ae8] px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#2432cf] ${focusRing}`}
-                >
-                  <span>进入在线演示</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                </a>
-                <Link
-                  href="/changelog"
-                  className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
-                >
-                  版本与更新日志
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    setCommunityOpen(true);
-                  }}
-                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
-                >
-                  加入玩家交流群
-                </button>
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+                <SidebarNav
+                  pathname={pathname}
+                  locale={locale}
+                  layoutPrefix="docs-mobile"
+                  reduce={reduce}
+                  onNavigate={() => setDrawerOpen(false)}
+                />
+                <div className="mt-8 space-y-1 border-t border-[var(--docs-border-subtle)] pt-4 text-[13px]">
+                  <a
+                    href={SITE_LINKS.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mb-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-[#2b3ae8] px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#2432cf] ${focusRing}`}
+                  >
+                    <span>{t.docs.enterDemo}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
+                  <Link
+                    href={changelogHref}
+                    className="block rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+                  >
+                    {t.docs.versionChangelog}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      setCommunityOpen(true);
+                    }}
+                    className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+                  >
+                    {t.docs.joinCommunity}
+                  </button>
+                  <a
+                    href={SITE_LINKS.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)]"
+                  >
+                    <span>{t.header.githubRepo}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
+                </div>
+              </div>
+
+              <div className="shrink-0 space-y-2 border-t border-[var(--docs-border-subtle)] bg-[var(--docs-bg-subtle)] px-4 py-3.5">
+                <MobileLanguageAccordion
+                  locale={locale}
+                  variant="docs"
+                  onSelect={() => setDrawerOpen(false)}
+                />
+                <div className="flex items-center justify-between py-0.5">
+                  <span className="text-[13px] font-medium text-[var(--docs-ink-muted)]">
+                    {t.header.appearance}
+                  </span>
+                  <div className="inline-flex rounded-lg border border-[var(--docs-border)] bg-[var(--docs-bg)] p-0.5 text-[12px]">
+                    {(["light", "dark"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setTheme(setSiteTheme(mode))}
+                        className={`rounded-md px-2.5 py-0.5 font-medium transition-colors ${
+                          theme === mode
+                            ? "bg-[var(--docs-accent)] text-white"
+                            : "text-[var(--docs-ink-muted)]"
+                        }`}
+                      >
+                        {mode === "light" ? t.header.light : t.header.dark}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </motion.div>
           </motion.div>
@@ -301,7 +360,7 @@ export function DocsShell({
       {/* Three-column body */}
       <div className="mx-auto flex max-w-[1440px] items-start">
         <aside className="sticky top-14 hidden h-[calc(100dvh-56px)] w-[248px] shrink-0 overflow-y-auto border-r border-[var(--docs-border-subtle)] px-4 py-7 lg:block">
-          <SidebarNav pathname={pathname} layoutPrefix="docs-desktop" reduce={reduce} />
+          <SidebarNav pathname={pathname} locale={locale} layoutPrefix="docs-desktop" reduce={reduce} />
         </aside>
 
         <div className="min-w-0 flex-1">{children}</div>
@@ -311,6 +370,7 @@ export function DocsShell({
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         docs={searchDocs}
+        locale={locale}
       />
 
       <CommunityModal

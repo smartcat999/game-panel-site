@@ -33,7 +33,7 @@ export default function HomePage() {
       url: "https://gamepanel.site",
       inLanguage: "zh-CN",
       description:
-        "开源多人联机游戏服务器管理面板，支持 41 款热门联机游戏开服、模组直装与存档备份。",
+        "开源多人联机游戏服务器管理面板，支持 42 款热门联机游戏开服、模组直装与存档备份。",
     },
     {
       "@context": "https://schema.org",
@@ -52,7 +52,7 @@ export default function HomePage() {
         priceCurrency: "CNY",
       },
       description:
-        "支持幻兽帕鲁、饥荒联机版、Minecraft、泰拉瑞亚等 41 款热门游戏的开源联机开服面板，提供桌面直连版（Desktop）与 3 容器自托管版（Lite）。",
+        "支持幻兽帕鲁、饥荒联机版、Minecraft、泰拉瑞亚等 42 款热门游戏的开源联机开服面板，提供桌面直连版（Desktop）与 3 容器自托管版（Lite）。",
     },
   ];
 

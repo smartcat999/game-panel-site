@@ -194,7 +194,7 @@ export default function GameShowcaseGrid() {
         >
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-[var(--site-ink)] sm:text-4xl">
-              41 款热门游戏，开箱即玩
+              42 款热门游戏，开箱即玩
             </h2>
             <p className="mt-2 text-[15px] text-[var(--site-ink-muted)]">
               31 款内置 Modrinth 与创意工坊一键模组，另支持任意自定义 Docker 镜像
@@ -299,7 +299,7 @@ export default function GameShowcaseGrid() {
                   aria-expanded={showFullList}
                   className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold text-[var(--site-accent)] transition-colors hover:bg-[var(--site-accent-soft)] sm:px-2.5 ${focusRing}`}
                 >
-                  <span>{showFullList ? "收起完整清单" : "展开全部 41 款支持清单"}</span>
+                  <span>{showFullList ? "收起完整清单" : "展开全部 42 款支持清单"}</span>
                   <ChevronDown
                     className={`h-4 w-4 transition-transform duration-200 ${showFullList ? "rotate-180" : ""}`}
                     aria-hidden

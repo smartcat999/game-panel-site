@@ -40,6 +40,7 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
       { slug: ["games", "minecraft"], title: "Minecraft（我的世界）" },
       { slug: ["games", "terraria-tmodloader"], title: "泰拉瑞亚 / tModLoader" },
       { slug: ["games", "palworld"], title: "幻兽帕鲁" },
+      { slug: ["games", "counter-strike-16"], title: "反恐精英 1.6（CS 1.6）" },
     ],
   },
   {

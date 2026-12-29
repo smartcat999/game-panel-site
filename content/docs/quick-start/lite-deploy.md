@@ -11,7 +11,7 @@ GamePanel Lite 是面向云服务器、NAS 与独立 Linux 主机的开源自托
 - **`web`**：Next.js 控制台界面。
 - **`postgres:16-alpine`**：唯一外部数据库（空载仅约 40 MB 内存）。
 
-全部核心镜像与 41 款游戏运行环境均默认托管于 **阿里云杭州容器镜像服务**（`registry.cn-hangzhou.aliyuncs.com/gamepanel-lite`），国内主机全程无需访问 GitHub 或配置 Docker Hub 加速源：
+全部核心镜像与 42 款游戏运行环境均默认托管于 **阿里云杭州容器镜像服务**（`registry.cn-hangzhou.aliyuncs.com/gamepanel-lite`），国内主机全程无需访问 GitHub 或配置 Docker Hub 加速源：
 
 | 资源 | 入口 | 说明 |
 |---|---|---|
@@ -61,7 +61,7 @@ GP_INSTALL_DIR=/opt/gamepanel GP_WEB_PORT=8080 \
 
 ![GamePanel Lite 网页端「我的服务器」总览页，集中管理多款游戏服务器状态与资源配额](/docs/screenshots/lite-servers-home.png)
 
-点击右上角 **「+ 新建服务器」** 即可从 41 款内置游戏模板中快速选定游戏与默认参数：
+点击右上角 **「+ 新建服务器」** 即可从 42 款内置游戏模板中快速选定游戏与默认参数：
 
 ![GamePanel Lite 新建服务器向导，内置多款热门游戏服务端模板与分类筛选](/docs/screenshots/lite-new-server.png)
 

@@ -6,7 +6,7 @@ import { SITE_THEME_INIT_SCRIPT } from "./lib/theme";
 export const metadata: Metadata = {
   title: "GamePanel — 开源多人联机游戏服务器面板",
   description:
-    "支持 41 款热门联机游戏的开源开服面板，个人电脑双击开房或 NAS / 云服务器一键托管，内置创意工坊模组直装、自动备份与图文文档。",
+    "支持 42 款热门联机游戏的开源开服面板，个人电脑双击开房或 NAS / 云服务器一键托管，内置创意工坊模组直装、自动备份与图文文档。",
   keywords: [
     "GamePanel",
     "游戏服务器面板",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     siteName: "GamePanel",
     title: "GamePanel — 开源多人联机游戏服务器面板",
     description:
-      "支持 41 款热门联机游戏的开源开服面板，提供免 Docker 桌面端（Desktop）与 3 容器自托管（Lite），支持创意工坊模组直装与自动备份。",
+      "支持 42 款热门联机游戏的开源开服面板，提供免 Docker 桌面端（Desktop）与 3 容器自托管（Lite），支持创意工坊模组直装与自动备份。",
     images: [
       {
         url: "/docs/screenshots/desktop-overview.png",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "GamePanel — 开源多人联机游戏服务器面板",
     description:
-      "支持 41 款热门联机游戏的开源开服面板，电脑双击开房或 NAS / 云服务器一键托管。",
+      "支持 42 款热门联机游戏的开源开服面板，电脑双击开房或 NAS / 云服务器一键托管。",
     images: ["/docs/screenshots/desktop-overview.png"],
   },
   robots: {

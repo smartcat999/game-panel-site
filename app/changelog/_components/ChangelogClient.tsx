@@ -404,7 +404,7 @@ export function ChangelogClient({
                   </span>
                 </div>
                 <p className="mt-1 text-[13.5px] text-[var(--docs-ink-muted)]">
-                  Linux / NAS 一键容器部署，内置 41 款游戏与阿里云国内镜像
+                  Linux / NAS 一键容器部署，内置 42 款游戏与阿里云国内镜像
                 </p>
               </div>
 

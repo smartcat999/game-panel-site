@@ -265,7 +265,7 @@ export default function HeroEditorialStage({
             {...intro(0.15)}
             className="mx-auto mt-3.5 max-w-[54ch] text-[15px] leading-[1.65] text-[var(--site-ink-body)] sm:mt-5 sm:text-[18px] sm:leading-[1.68]"
           >
-            支持 41 款热门联机游戏，个人电脑双击开房，或 NAS 与云服务器一键托管。
+            支持 42 款热门联机游戏，个人电脑双击开房，或 NAS 与云服务器一键托管。
           </motion.p>
 
           {/* Hairline Underline Mode Switcher */}

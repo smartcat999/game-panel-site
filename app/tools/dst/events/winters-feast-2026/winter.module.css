@@ -1,0 +1,87 @@
+.theatre {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  color: #fff3d7;
+  background: #140e09;
+  text-shadow: 0 2px 6px #130c05;
+}
+.theatre::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(#100c09bd, transparent 36%, transparent 61%, #100c09ed);
+}
+.title, .dock {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+}
+.title {margin: clamp(0px, 2vh, 24px) auto auto}
+.title h1 {font-size: clamp(32px, 6dvh, 64px); line-height: 1.25}
+.title p {font-size: clamp(13px, 1.8dvh, 17px); margin: 5px 0}
+.dock {width: min(640px, 96%); margin: auto auto max(12px, env(safe-area-inset-bottom))}
+.controls, .news > div {display: flex; align-items: center; justify-content: space-between}
+.controls {gap: 10px; margin: 0 auto 8px; font-size: 13px; color: #f8e6c7}
+.dock button {cursor: pointer; pointer-events: auto; color: #d7c29e}
+.controls button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e6be7860;
+  border-radius: 50%;
+  background: #1b130de6;
+}
+.news {
+  pointer-events: auto;
+  border: 1px solid #e6be784d;
+  background: #140e0aeb;
+  border-radius: 16px;
+  padding: 5px 9px 10px;
+}
+.news button {
+  flex: 1;
+  min-height: 38px;
+  font-size: clamp(12px, 2.7vw, 16px);
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+.news button[aria-pressed=true] {border-color: #e6be78; color: #ffd68a}
+.dock button:hover {color: #fff4db}
+.news p {margin-top: 9px; font-size: 14px; line-height: 21px; min-height: 21px; text-wrap: pretty}
+@media (max-width: 639px) {
+  .news p {min-height: 40px; font-size: 13px; line-height: 20px}
+  .controls span {font-size: 12px}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .news p {animation: reveal .22s ease-out}
+  .title {animation: reveal .5s ease-out}
+  .dock button:active {transform: scale(.96)}
+}
+@keyframes reveal {from {opacity: 0; transform: translateY(5px)}}
+.stage {
+  position: fixed;
+  inset: 0;
+  transform: translateZ(0);
+  touch-action: none;
+}
+@media (max-aspect-ratio: 3/4) {
+  .stage {height: 118dvh}
+}
+@media (max-height: 640px) {
+  .title {margin-top: 0}
+  .title h1 {font-size: 27px}
+  .controls {margin-bottom: 2px}
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .title {margin: 0 0 auto 6%}
+  .dock {margin-bottom: 4px}
+  .news {padding: 0 5px 4px}
+  .news p {margin-top: 2px}
+}

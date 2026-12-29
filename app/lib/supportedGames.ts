@@ -10,7 +10,7 @@ export interface SupportedGameItem {
 }
 
 export const SUPPORTED_GAME_CATEGORIES: Array<{ id: GameCategory; label: string }> = [
-  { id: "all", label: "全部 41 款" },
+  { id: "all", label: "全部 42 款" },
   { id: "survival", label: "生存合作" },
   { id: "sandbox", label: "沙盒建造" },
   { id: "fps", label: "射击竞技" },
@@ -34,6 +34,7 @@ export const ALL_SUPPORTED_GAMES: SupportedGameItem[] = [
   { id: "satisfactory-dedicated", name: "幸福工厂", enName: "Satisfactory", category: "sandbox", hasMods: true },
   { id: "left-4-dead-2", name: "求生之路 2", enName: "Left 4 Dead 2", category: "survival", hasMods: true },
   { id: "counter-strike-2", name: "反恐精英 2", enName: "Counter-Strike 2", category: "fps", hasMods: true },
+  { id: "counter-strike-16", name: "反恐精英 1.6", enName: "Counter-Strike 1.6", category: "fps", hasMods: true, docHref: "/docs/games/counter-strike-16" },
   { id: "rust-dedicated", name: "腐蚀 Rust", enName: "Rust", category: "survival", hasMods: true },
   { id: "factorio-dedicated", name: "异星工厂", enName: "Factorio", category: "sandbox", hasMods: true },
   { id: "ark-survival-evolved", name: "方舟：生存进化", enName: "ARK: Survival Evolved", category: "survival", hasMods: true },

@@ -249,13 +249,13 @@ export default function HeroEditorialStage({
             <motion.div {...intro(0.02)} className="mb-3.5 flex justify-center sm:mb-5">
               <Link
                 href={locale === DEFAULT_LOCALE && announcement ? announcement.href : localizePath("/changelog", locale)}
-                className={`group inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]/80 px-3 py-1 text-[12.5px] font-medium text-[var(--site-ink-body)] backdrop-blur-sm transition-colors duration-150 hover:border-[var(--site-border-strong)] hover:text-[var(--site-accent)] sm:gap-2.5 sm:px-3.5 sm:text-[13px] ${focusRing}`}
+                className={`group inline-flex max-w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:text-[var(--site-accent)] sm:gap-2.5 ${focusRing}`}
               >
                 <span className="relative flex h-2 w-2 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--site-accent)]/60" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--site-accent)]" />
                 </span>
-                <span className="shrink-0 font-semibold text-[var(--site-ink-muted)]">{t.hero.seasonalEvent}</span>
+                <span className="shrink-0 text-[var(--site-ink-muted)]">{t.hero.seasonalEvent}</span>
                 <span className="h-3 w-px shrink-0 bg-[var(--site-border)]" aria-hidden />
                 <span className="min-w-0 truncate text-[var(--site-ink)] group-hover:text-[var(--site-accent)]">
                   {locale === DEFAULT_LOCALE && announcement ? announcement.label : t.hero.enAnnouncementLabel}

@@ -33,7 +33,7 @@ GamePanel Desktop 专为普通玩家设计：不需要安装 Docker、不需要�
 
 ![点击「添加游戏」自动扫描本机 Steam 目录，也支持从文件夹手动选择](/docs/screenshots/desktop-add-game-scan.jpg)
 
-3. **三步新建联机房间**：回到「我的房间」点击右上角 **「+ 新建房间」**，按「选择游戏 → 存档与配置 → 启动设置」三步即可开服。
+3. **三步新建联机房间**：回到「我的房间」点击右上角 **「+ 新建房间」**，按「选择游戏 → 存档与配置 → 启动设置」三步即可开服；如果想把电脑里原有的单机存档带进房间，可查看 [导入本机存档教程](/docs/operations/import-local-save)。
 
 ![GamePanel Desktop 新建房间向导，三步完成游戏选择、存档配置与启动设置](/docs/screenshots/desktop-create-room.jpg)
 

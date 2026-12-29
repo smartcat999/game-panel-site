@@ -55,6 +55,7 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
     id: "operations",
     title: "存档与帮助",
     items: [
+      { slug: ["operations", "import-local-save"], title: "导入本机存档" },
       { slug: ["operations", "saves-backup"], title: "存档备份与迁移" },
       { slug: ["operations", "mail-setup"], title: "邮箱发信与找回密码" },
       { slug: ["operations", "faq"], title: "连不上与常见问题" },

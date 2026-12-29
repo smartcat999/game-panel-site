@@ -143,58 +143,37 @@ export function MobileLanguageAccordion({
 }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const [expanded, setExpanded] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const current = getLocaleSpec(locale);
   const t = getMessages(locale);
   const isDocs = variant === "docs";
 
   function handleSelect(next: SiteLocale) {
-    setExpanded(false);
+    setSheetOpen(false);
     onSelect?.();
     if (next === locale) return;
     persistLocaleCookie(next);
     router.push(switchPathnameLocale(pathname, next), { scroll: false });
   }
 
-  return (
-    <div>
-      <div className="flex items-center justify-between py-1">
+  // <= 3 locales: static 1-tap segmented control matching the Appearance row (zero folding, zero jitter)
+  if (SUPPORTED_LOCALES.length <= 3) {
+    return (
+      <div className="flex items-center justify-between gap-2 py-1">
         <span
-          className={`text-[13px] font-medium ${
+          className={`shrink-0 text-[13px] font-medium ${
             isDocs ? "text-[var(--docs-ink-muted)]" : "text-[var(--site-ink-muted)]"
           }`}
         >
           {t.header.language}
         </span>
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((v) => !v)}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-medium transition-colors duration-150 ${
-            isDocs
-              ? expanded
-                ? "border-[var(--docs-accent)] bg-[var(--docs-bg-active)] text-[var(--docs-accent)]"
-                : "border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] text-[var(--docs-ink)]"
-              : expanded
-                ? "border-[var(--site-accent)] bg-[var(--site-accent-soft)] text-[var(--site-accent)]"
-                : "border-[var(--site-border)] bg-[var(--site-surface-subtle)] text-[var(--site-ink)]"
-          }`}
-        >
-          <Languages className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span>{current.label}</span>
-          <ChevronDown
-            className={`h-3.5 w-3.5 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`}
-            aria-hidden
-          />
-        </button>
-      </div>
-
-      {expanded && (
         <div
-          className={`mt-1.5 grid grid-cols-2 gap-1.5 rounded-xl border p-1.5 ${
+          role="radiogroup"
+          aria-label={t.header.langAria}
+          className={`inline-flex shrink-0 rounded-lg border p-0.5 text-[12px] ${
             isDocs
-              ? "border-[var(--docs-border-subtle)] bg-[var(--docs-bg-subtle)]"
-              : "border-[var(--site-border-subtle)] bg-[var(--site-surface-subtle)]"
+              ? "border-[var(--docs-border)] bg-[var(--docs-bg-subtle)]"
+              : "border-[var(--site-border)] bg-[var(--site-surface-subtle)]"
           }`}
         >
           {SUPPORTED_LOCALES.map((spec) => {
@@ -203,24 +182,108 @@ export function MobileLanguageAccordion({
               <button
                 key={spec.code}
                 type="button"
+                role="radio"
+                aria-checked={active}
                 onClick={() => handleSelect(spec.code)}
-                className={`flex h-8 items-center justify-between rounded-lg px-2.5 text-[12.5px] transition-colors ${
+                className={`whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors duration-150 ${
                   isDocs
                     ? active
-                      ? "bg-[var(--docs-bg-active)] font-semibold text-[var(--docs-accent)]"
-                      : "font-medium text-[var(--docs-ink-body)] hover:bg-[var(--docs-bg-hover)]"
+                      ? "bg-[var(--docs-accent)] text-white"
+                      : "text-[var(--docs-ink-muted)] hover:text-[var(--docs-ink)]"
                     : active
-                      ? "bg-[var(--site-accent)] font-semibold text-white"
-                      : "font-medium text-[var(--site-ink-body)] hover:bg-[var(--site-surface-hover)]"
+                      ? "bg-[var(--site-accent)] text-white"
+                      : "text-[var(--site-ink-muted)] hover:text-[var(--site-ink)]"
                 }`}
               >
-                <span className="truncate">{spec.label}</span>
-                {active && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />}
+                {spec.label}
               </button>
             );
           })}
         </div>
+      </div>
+    );
+  }
+
+  // >= 4 locales: compact trigger + fixed bottom action sheet (zero drawer layout shift)
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2 py-1">
+        <span
+          className={`shrink-0 text-[13px] font-medium ${
+            isDocs ? "text-[var(--docs-ink-muted)]" : "text-[var(--site-ink-muted)]"
+          }`}
+        >
+          {t.header.language}
+        </span>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={sheetOpen}
+          onClick={() => setSheetOpen(true)}
+          className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-medium transition-colors duration-150 ${
+            isDocs
+              ? "border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] text-[var(--docs-ink)]"
+              : "border-[var(--site-border)] bg-[var(--site-surface-subtle)] text-[var(--site-ink)]"
+          }`}
+        >
+          <Languages className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>{current.label}</span>
+          <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        </button>
+      </div>
+
+      {sheetOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.header.langAria}
+          className="fixed inset-0 z-50 flex items-end bg-black/45 backdrop-blur-[2px]"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setSheetOpen(false);
+          }}
+        >
+          <div
+            className={`w-full rounded-t-2xl border-t px-4 pb-6 pt-3 shadow-2xl ${
+              isDocs
+                ? "border-[var(--docs-border)] bg-[var(--docs-bg-modal)]"
+                : "border-[var(--site-border)] bg-[var(--site-surface)]"
+            }`}
+          >
+            <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-current opacity-20" />
+            <div
+              className={`mb-2 px-1 text-[13px] font-semibold ${
+                isDocs ? "text-[var(--docs-ink-muted)]" : "text-[var(--site-ink-muted)]"
+              }`}
+            >
+              {t.header.language}
+            </div>
+            <div className="space-y-1">
+              {SUPPORTED_LOCALES.map((spec) => {
+                const active = spec.code === locale;
+                return (
+                  <button
+                    key={spec.code}
+                    type="button"
+                    onClick={() => handleSelect(spec.code)}
+                    className={`flex h-10 w-full items-center justify-between rounded-xl px-3 text-[14px] transition-colors ${
+                      isDocs
+                        ? active
+                          ? "bg-[var(--docs-bg-active)] font-semibold text-[var(--docs-accent)]"
+                          : "font-medium text-[var(--docs-ink-body)] hover:bg-[var(--docs-bg-hover)]"
+                        : active
+                          ? "bg-[var(--site-accent-soft)] font-semibold text-[var(--site-accent)]"
+                          : "font-medium text-[var(--site-ink-body)] hover:bg-[var(--site-surface-hover)]"
+                    }`}
+                  >
+                    <span>{spec.label}</span>
+                    {active && <Check className="h-4 w-4 shrink-0" aria-hidden />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
-    </div>
+    </>
   );
 }

@@ -37,6 +37,18 @@ export async function generateMetadata({
   return {
     title: t.seo.siteTitle,
     description: t.seo.siteDesc,
+    keywords: [
+      "GamePanel",
+      "open source game server panel",
+      "multiplayer game server manager",
+      "Palworld dedicated server",
+      "Don't Starve Together server",
+      "Minecraft server panel",
+      "Terraria tModLoader server",
+      "Counter-Strike 1.6 server",
+      "Docker game server",
+      "self-hosted game panel",
+    ],
     alternates: buildLocaleAlternates("/", locale),
     openGraph: {
       type: "website",

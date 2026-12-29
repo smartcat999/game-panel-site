@@ -437,8 +437,8 @@ const enMessages: SiteMessages = {
     closeMenu: "Close menu",
   },
   hero: {
-    seasonalEvent: "v2.3.20",
-    enAnnouncementLabel: "English UI, CS 1.6 & 42 games",
+    seasonalEvent: "v2.3.21",
+    enAnnouncementLabel: "Full English UI, 43 game configs & bilingual emails",
     h1: "Host game servers effortlessly",
     subtitle:
       "Open-source game server panel for 42 multiplayer titles. Host locally on Windows and macOS, or deploy on Linux and NAS with one command.",

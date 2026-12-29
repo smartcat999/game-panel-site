@@ -277,6 +277,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: 4.85,
     camZ: 8.15,
   },
+  {
+    day: 29,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day29-walter.png",
+    height: 1.55,
+    x: -4.65,
+    z: 3.25,
+    camX: -3.65,
+    camZ: 7.95,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

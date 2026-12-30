@@ -3,27 +3,23 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  ArrowRight,
-  ArrowUpRight,
   Check,
   ChevronDown,
   Copy,
   Download,
   ExternalLink,
   Globe,
-  Menu,
   Moon,
   Sun,
-  X,
 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import LogoMark from "@/app/components/LogoMark";
-import { DesktopLanguageMenu, MobileLanguageAccordion } from "@/app/components/LanguageSwitcher";
+import { LanguageToggle } from "@/app/components/LanguageSwitcher";
 import { SITE_LINKS } from "@/app/lib/catalog";
 import { useClientOS } from "@/app/lib/detectOS";
 import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
 import { getMessages } from "@/app/lib/i18n/messages";
-import { getCurrentSiteTheme, setSiteTheme, syncSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
+import { syncSiteTheme, toggleSiteTheme } from "@/app/lib/theme";
 import type { MarkdownBlock } from "@/app/docs/_lib/markdown";
 import type { ArchivedRelease, ReleaseEntry, ReleaseProduct } from "../_lib/releases";
 
@@ -211,12 +207,9 @@ export function ChangelogClient({
   const reduce = useReducedMotion();
   const [filter, setFilter] = useState<ProductFilter>("all");
   const [archiveOpen, setArchiveOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     syncSiteTheme();
-    setTheme(getCurrentSiteTheme());
 
     const params = new URLSearchParams(window.location.search);
     const p = params.get("product");
@@ -224,10 +217,6 @@ export function ChangelogClient({
       setFilter(p);
     }
   }, []);
-
-  useEffect(() => {
-    if (mobileOpen) setTheme(getCurrentSiteTheme());
-  }, [mobileOpen]);
 
   function updateFilter(next: ProductFilter) {
     setFilter(next);
@@ -269,43 +258,51 @@ export function ChangelogClient({
   return (
     <div className="docs-root min-h-[100dvh] bg-[var(--docs-bg)] text-[var(--docs-ink)] transition-colors duration-200">
       <header className="sticky top-0 z-40 h-14 border-b border-[var(--docs-border)] bg-[var(--docs-bg-header)] backdrop-blur-md transition-colors duration-200">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3.5 sm:gap-3 sm:px-6">
+        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 shrink-0 items-center gap-2">
             <Link
               href={homeHref}
               title={t.header.homeTitle}
-              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg text-[15px] font-semibold tracking-tight text-[var(--docs-ink)] transition-opacity duration-150 hover:opacity-85 ${focusRing}`}
+              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg text-[15px] font-semibold tracking-tight text-[var(--docs-ink)] transition-opacity duration-150 hover:opacity-80 sm:gap-2.5 sm:text-[15.5px] ${focusRing}`}
             >
-              <LogoMark />
+              <LogoMark className="h-6 w-6 sm:h-7 sm:w-7" />
               <span>GamePanel</span>
             </Link>
-            <span className="hidden h-4 w-px bg-[var(--docs-border)] sm:block" aria-hidden />
+            <span className="mx-1 hidden h-4 w-px bg-[var(--docs-border)] sm:block" aria-hidden />
             <nav aria-label={t.docs.siteNavAria} className="hidden items-center gap-1 sm:flex">
               <Link
                 href={docsHref}
-                className={`inline-flex min-w-[54px] items-center justify-center rounded-md px-2.5 py-1 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+                className={`inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
               >
                 {t.docs.docsNav}
               </Link>
               <Link
                 href={changelogHref}
                 aria-current="page"
-                className={`inline-flex min-w-[88px] items-center justify-center rounded-md bg-[var(--docs-bg-active)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
+                className={`inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--docs-bg-active)] px-2.5 text-[13.5px] font-semibold text-[var(--docs-accent)] transition-colors duration-150 ${focusRing}`}
               >
                 {t.docs.changelogNav}
               </Link>
+              {locale === DEFAULT_LOCALE && (
+                <Link
+                  href="/events"
+                  className={`hidden h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] md:inline-flex ${focusRing}`}
+                >
+                  {t.header.events}
+                </Link>
+              )}
             </nav>
           </div>
 
           <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
-            <DesktopLanguageMenu locale={locale} variant="docs" />
+            <LanguageToggle locale={locale} variant="docs" />
 
             <button
               type="button"
-              onClick={() => setTheme(toggleSiteTheme())}
+              onClick={() => toggleSiteTheme()}
               aria-label={t.header.themeAria}
               title={t.header.themeAria}
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.92] ${focusRing}`}
             >
               <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
               <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
@@ -317,130 +314,45 @@ export function ChangelogClient({
               rel="noopener noreferrer"
               aria-label={t.header.githubAria}
               title={t.header.githubAria}
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.94] ${focusRing}`}
             >
               <GitHubIcon />
             </a>
-
-            <span aria-hidden className="mx-1 h-4 w-px bg-[var(--docs-border)]" />
 
             <a
               href={SITE_LINKS.demo}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex h-8 w-[96px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-3 text-[13px] font-medium text-[var(--docs-cta-ink)] transition-colors duration-150 hover:border-[var(--docs-cta-hover-border)] hover:bg-[var(--docs-cta-hover-bg)] hover:text-white ${focusRing}`}
+              className={`ml-1.5 inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#2B3AE8] px-3.5 text-[13px] font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[#2330C8] active:scale-[0.97] ${focusRing}`}
             >
               {t.header.demo}
             </a>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:hidden">
+          {/* Mobile (<640px): Option A — zero hamburger drawer, spacious 3-item direct bar */}
+          <div className="flex shrink-0 items-center gap-1 sm:hidden">
+            <Link
+              href={docsHref}
+              className={`inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-[var(--docs-ink-body)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+            >
+              {t.docs.docsNav}
+            </Link>
+
+            <LanguageToggle locale={locale} variant="docs" />
+
             <a
-              href={SITE_LINKS.demo}
+              href={SITE_LINKS.github}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex h-8 w-[78px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-[var(--docs-cta-border)] bg-[var(--docs-cta-bg)] px-2.5 text-[12.5px] font-medium text-[var(--docs-cta-ink)] ${focusRing}`}
+              aria-label={t.header.githubAria}
+              title={t.header.githubAria}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.94] ${focusRing}`}
             >
-              {t.header.demoShort}
+              <GitHubIcon />
             </a>
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-expanded={mobileOpen}
-              aria-label={mobileOpen ? t.header.closeMenu : t.header.openMenu}
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink)] transition-colors hover:bg-[var(--docs-bg-hover)] ${focusRing}`}
-            >
-              {mobileOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
-            </button>
           </div>
         </div>
       </header>
-
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduce ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            className="fixed inset-0 top-14 z-30 bg-[var(--docs-backdrop)] sm:hidden"
-            onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setMobileOpen(false);
-            }}
-          >
-            <motion.div
-              initial={reduce ? false : { y: -12, opacity: 0.92 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={reduce ? undefined : { y: -10, opacity: 0 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="border-b border-[var(--docs-border)] bg-[var(--docs-bg)] px-4 pb-5 pt-3 shadow-[0_24px_48px_-16px_rgba(4,8,20,0.45)]"
-            >
-              <nav className="space-y-1">
-                {[
-                  { href: docsHref, label: t.header.docs },
-                  { href: changelogHref, label: t.header.changelog },
-                  { href: "/events", label: t.header.events },
-                ].map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex h-11 items-center justify-between rounded-xl px-3 text-[15px] font-medium text-[var(--docs-ink)] transition-colors hover:bg-[var(--docs-bg-hover)] ${focusRing}`}
-                  >
-                    <span>{item.label}</span>
-                    <ArrowRight className="h-4 w-4 text-[var(--docs-ink-subtle)]" aria-hidden />
-                  </Link>
-                ))}
-              </nav>
-
-              <div className="my-3 h-px bg-[var(--docs-border-subtle)]" />
-
-              <div className="space-y-2 px-1">
-                <MobileLanguageAccordion
-                  locale={locale}
-                  variant="docs"
-                  onSelect={() => setMobileOpen(false)}
-                />
-                <div className="flex items-center justify-between py-1">
-                  <span className="text-[13px] font-medium text-[var(--docs-ink-muted)]">
-                    {t.header.appearance}
-                  </span>
-                  <div className="inline-flex rounded-lg border border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] p-0.5 text-[12px]">
-                    {(["light", "dark"] as const).map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setTheme(setSiteTheme(mode))}
-                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                          theme === mode
-                            ? "bg-[var(--docs-accent)] text-white"
-                            : "text-[var(--docs-ink-muted)]"
-                        }`}
-                      >
-                        {mode === "light" ? t.header.light : t.header.dark}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <a
-                href={SITE_LINKS.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMobileOpen(false)}
-                className={`mt-3 flex h-10 items-center justify-between rounded-xl border border-[var(--docs-border)] bg-[var(--docs-bg-subtle)] px-3 text-[13px] font-medium text-[var(--docs-ink-body)] ${focusRing}`}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <GitHubIcon className="h-4 w-4" />
-                  <span>{t.header.githubRepo}</span>
-                </span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--docs-ink-subtle)]" aria-hidden />
-              </a>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <main className="mx-auto max-w-[980px] px-5 py-10 sm:px-8 sm:py-12">
         {/* Heading */}
@@ -811,6 +723,27 @@ export function ChangelogClient({
             </AnimatePresence>
           </section>
         )}
+
+        <div className="mt-10 flex items-center justify-between border-t border-[var(--docs-border-subtle)] pt-5 text-[13px] text-[var(--docs-ink-muted)] sm:hidden">
+          <a
+            href={SITE_LINKS.demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[var(--docs-accent)]"
+          >
+            {t.header.demo} ↗
+          </a>
+          <button
+            type="button"
+            onClick={() => toggleSiteTheme()}
+            aria-label={t.header.themeAria}
+            title={t.header.themeAria}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+          >
+            <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
+            <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
+          </button>
+        </div>
       </main>
     </div>
   );

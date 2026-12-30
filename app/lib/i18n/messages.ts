@@ -172,7 +172,7 @@ const zhMessages: SiteMessages = {
     changelog: "更新日志",
     events: "玩家活动",
     demo: "在线演示",
-    demoShort: "在线演示",
+    demoShort: "演示",
     githubAria: "GitHub 开源仓库",
     githubRepo: "GitHub 开源仓库",
     themeAria: "切换浅色或深色主题",

@@ -437,8 +437,8 @@ const enMessages: SiteMessages = {
     closeMenu: "Close menu",
   },
   hero: {
-    seasonalEvent: "v2.3.24",
-    enAnnouncementLabel: "Native Soulmask desktop server, 84 visual settings & IME search polish",
+    seasonalEvent: "v2.3.25",
+    enAnnouncementLabel: "Zero-glitch CSS/SVG seasonal effects, fast macOS .zip OTA & Settings polish",
     h1: "Host game servers effortlessly",
     subtitle:
       "Open-source game server panel for 42 multiplayer titles. Host locally on Windows and macOS, or deploy on Linux and NAS with one command.",

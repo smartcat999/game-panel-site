@@ -41,6 +41,15 @@ export async function GET(request: NextRequest) {
         "darwin/arm64": macosUrl,
         "darwin/amd64": macosUrl,
       },
+      ...(latest.macosZipUrl
+        ? {
+            otaAssets: {
+              "windows/amd64": windowsUrl,
+              "darwin/arm64": latest.macosZipUrl,
+              "darwin/amd64": latest.macosZipUrl,
+            },
+          }
+        : {}),
       highlights: latest.highlights,
       releaseNotes: latest.rawBody,
       recent: releases.slice(0, 6).map((item) => ({

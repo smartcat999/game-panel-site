@@ -16,6 +16,7 @@ export interface ReleaseEntry {
   isLatestForProduct: boolean;
   windowsUrl?: string;
   macosUrl?: string;
+  macosZipUrl?: string;
   sha256Url?: string;
   upgradeCommand?: string;
   githubUrl?: string;
@@ -106,6 +107,7 @@ export function loadProductReleases(
       isLatestForProduct: false,
       windowsUrl: meta.windowsUrl || undefined,
       macosUrl: meta.macosUrl || undefined,
+      macosZipUrl: meta.macosZipUrl || undefined,
       sha256Url: meta.sha256Url || undefined,
       upgradeCommand: meta.upgradeCommand || undefined,
       githubUrl: meta.githubUrl || undefined,

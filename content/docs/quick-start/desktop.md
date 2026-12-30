@@ -55,7 +55,34 @@ GamePanel Desktop 专为普通玩家设计：不需要安装 Docker、不需要�
 
 ![GamePanel Desktop 房间日志与控制台界面，支持日志筛选与直接发送服务端指令](/docs/screenshots/desktop-console.jpg)
 
-## 四、复制联机地址并放行端口
+## 四、桌面端原生支持的游戏矩阵
+
+GamePanel Desktop 原生内置 **17 款** 热门联机游戏的专用服务端支持（持续扩充中），均支持可视化参数表单、官方一键预设、端口冲突检查与 Windows 防火墙一键放行：
+
+| 游戏 | 默认端口 | 支持平台 | 模组生态 | 本地/云存档互通 |
+|---|---|---|---|---|
+| **Minecraft（Paper）** | `25565/TCP` | Windows / macOS | Modrinth 插件商店 | 支持（`level.dat`） |
+| **泰拉瑞亚（Terraria）** | `7777/TCP` | Windows / macOS | — | 支持（`.wld`） |
+| **tModLoader** | `7777/TCP` | Windows / macOS | Steam 创意工坊 | 支持（`.wld` + `.twld`） |
+| **饥荒联机版（DST）** | `10999/UDP` | Windows / macOS | Steam 创意工坊 + 可视化配置 | 支持（`Cluster_x` / 云存档） |
+| **幻兽帕鲁（Palworld）** | `8211/UDP` | Windows | Thunderstore 模组 | 支持（`Level.sav`） |
+| **反恐精英 1.6（CS 1.6）** | `27015/UDP` | Windows / macOS | 云端插件库（Metamod / AMXX） | 配置/插件同步 |
+| **夜族崛起（V Rising）** | `9876/UDP` | Windows | Thunderstore / BepInEx | 支持（`save-data`） |
+| **灵魂面甲（Soulmask）** | `8777/UDP` | Windows | Steam 创意工坊 | 支持（`world.db`） |
+| **英灵神殿（Valheim）** | `2456/UDP` | Windows | Thunderstore / BepInEx | 支持（`.fwl` + `.db`） |
+| **七日杀（7 Days to Die）** | `26900/UDP+TCP` | Windows / macOS | 云端模组库（`userdata/Mods`） | 支持（`main.ttw`） |
+| **僵尸毁灭工程（Project Zomboid）** | `16261–16262/UDP` | Windows / macOS | Steam 创意工坊 | 支持（`Zomboid/Saves`） |
+| **护核纪元（Core Keeper）** | `27015/UDP` | Windows | Thunderstore 模组 | 支持（`.world.gzip`） |
+| **幸福工厂（Satisfactory）** | `7777/UDP+TCP` | Windows | 云端 SML 模组库 | 支持（`.sav`） |
+| **求生之路 2（Left 4 Dead 2）** | `27015/UDP` | Windows | Steam 创意工坊（`.vpk`） | 配置/插件同步 |
+| **腐蚀（Rust）** | `28015/UDP` | Windows | uMod / Oxide 插件 | 支持（`.sav`） |
+| **方舟：生存进化（ARK）** | `7777–7778/UDP` | Windows | Steam 创意工坊 | 支持（`.ark`） |
+| **反恐精英 2（CS2）** | `27015/UDP` | Windows | 云端插件库（Metamod / CSS） | 配置/插件同步 |
+
+> [!TIP]
+> 标为仅限 Windows 的游戏是因为官方 Steam 专用服务端未提供 macOS 原生版本；如在 macOS 或 Linux 上托管这些游戏，推荐使用 [Linux / NAS 部署（GamePanel Lite）](/docs/quick-start/lite-deploy)。
+
+## 五、复制联机地址并放行端口
 
 1. **选择当前网络**：在房间「概览」的「联机地址」行，桌面端会自动识别本机局域网、`EasyTier`、`蒲公英`、`Radmin VPN`、`Tailscale`、`ZeroTier` 及 `公网 IPv6` 地址。
 2. **一键放行 Windows 防火墙**：若地址旁出现黄色「放行端口」按钮，点一下即可自动添加入站放行规则。

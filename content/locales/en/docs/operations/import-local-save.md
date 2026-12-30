@@ -50,3 +50,12 @@ You can move an existing single-player world into a dedicated multiplayer room i
 | **Don't Starve Together** | Entire `Cluster_x` or `Cloud_x` folder | `Documents\Klei\DoNotStarveTogether` | `~/Documents/Klei/DoNotStarveTogether` |
 | **Palworld** | World folder containing `Level.sav` | `%LOCALAPPDATA%\Pal\Saved\SaveGames` | — |
 | **Minecraft** | World folder containing `level.dat` | `%APPDATA%\.minecraft\saves` | `~/Library/Application Support/minecraft/saves` |
+| **V Rising** | Save folder containing `StartDate.json` or `.save.gz` | `%USERPROFILE%\AppData\LocalLow\Stunlock Studios\VRising\CloudSaves` | — |
+| **Soulmask** | World folder containing `world.db` | `%LOCALAPPDATA%\WS` | — |
+| **Valheim** | World `.fwl` file (matching `.db` copied automatically) | `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim\worlds_local` | `~/Library/Application Support/unity.IronGate.Valheim/worlds_local` |
+| **7 Days to Die** | Save folder containing `main.ttw` | `%APPDATA%\7DaysToDie\Saves` | `~/Library/Application Support/7DaysToDie/Saves` |
+| **Project Zomboid** | Save folder containing `map_ver.bin` or `players.db` | `%USERPROFILE%\Zomboid\Saves` | `~/Zomboid/Saves` |
+| **Core Keeper** | World `.world.gzip` file | `%USERPROFILE%\AppData\LocalLow\Pugstorm\Core Keeper\worlds` | — |
+| **Satisfactory** | Factory `.sav` file | `%LOCALAPPDATA%\FactoryGame\Saved\SaveGames` | — |
+| **Rust** | Map `.sav` file | Server install `server\rust` | — |
+| **ARK: Survival Evolved** | Map `.ark` file | Server install `ShooterGame\Saved\SavedArks` | — |

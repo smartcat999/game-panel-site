@@ -52,3 +52,12 @@ description: 演示如何在 GamePanel Desktop 中导入电脑原有的单机存
 | **饥荒联机版（DST）** | 整个 `Cluster_x` 或 `Cloud_x` 文件夹 | `文档\Klei\DoNotStarveTogether`（或 Steam `userdata\<ID>\322330\remote`） | `~/Documents/Klei/DoNotStarveTogether` |
 | **幻兽帕鲁（Palworld）** | 含 `Level.sav` 的世界文件夹 | `%LOCALAPPDATA%\Pal\Saved\SaveGames` | — |
 | **Minecraft（我的世界）** | 含 `level.dat` 的世界文件夹 | `%APPDATA%\.minecraft\saves` | `~/Library/Application Support/minecraft/saves` |
+| **夜族崛起（V Rising）** | 含 `StartDate.json` 或 `.save.gz` 的存档文件夹 | `%USERPROFILE%\AppData\LocalLow\Stunlock Studios\VRising\CloudSaves` | — |
+| **灵魂面甲（Soulmask）** | 含 `world.db` 的世界文件夹 | `%LOCALAPPDATA%\WS` | — |
+| **英灵神殿（Valheim）** | 世界的 `.fwl` 文件（自动带入同名 `.db`） | `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim\worlds_local` | `~/Library/Application Support/unity.IronGate.Valheim/worlds_local` |
+| **七日杀（7 Days to Die）** | 含 `main.ttw` 的存档文件夹 | `%APPDATA%\7DaysToDie\Saves` | `~/Library/Application Support/7DaysToDie/Saves` |
+| **僵尸毁灭工程（Project Zomboid）** | 含 `map_ver.bin` 或 `players.db` 的存档文件夹 | `%USERPROFILE%\Zomboid\Saves` | `~/Zomboid/Saves` |
+| **护核纪元（Core Keeper）** | 世界的 `.world.gzip` 文件 | `%USERPROFILE%\AppData\LocalLow\Pugstorm\Core Keeper\worlds` | — |
+| **幸福工厂（Satisfactory）** | 工厂存档 `.sav` 文件 | `%LOCALAPPDATA%\FactoryGame\Saved\SaveGames` | — |
+| **腐蚀（Rust）** | 地图存档 `.sav` 文件 | 服务端安装目录 `server\rust` | — |
+| **方舟：生存进化（ARK）** | 地图存档 `.ark` 文件 | 服务端安装目录 `ShooterGame\Saved\SavedArks` | — |

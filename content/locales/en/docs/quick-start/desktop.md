@@ -47,6 +47,33 @@ GamePanel Desktop lets you run dedicated game servers directly on your Windows o
 
 ![Room overview with live join address and bottom terminal drawer](/docs/screenshots/desktop-overview-terminal.jpg)
 
+## Supported native desktop games
+
+GamePanel Desktop natively supports **17 popular multiplayer titles** with visual configuration editors, official gameplay presets, port conflict detection, and one-click Windows Firewall setup:
+
+| Game | Default Port | Desktop OS | Mod Ecosystem | Local & Cloud Saves |
+|---|---|---|---|---|
+| **Minecraft (Paper)** | `25565/TCP` | Windows / macOS | Modrinth plugins | Yes (`level.dat`) |
+| **Terraria** | `7777/TCP` | Windows / macOS | — | Yes (`.wld`) |
+| **tModLoader** | `7777/TCP` | Windows / macOS | Steam Workshop | Yes (`.wld` + `.twld`) |
+| **Don't Starve Together** | `10999/UDP` | Windows / macOS | Steam Workshop + visual options | Yes (`Cluster_x` / Steam Cloud) |
+| **Palworld** | `8211/UDP` | Windows | Thunderstore | Yes (`Level.sav`) |
+| **Counter-Strike 1.6** | `27015/UDP` | Windows / macOS | Cloud plugin catalog (Metamod / AMXX) | Config & plugins |
+| **V Rising** | `9876/UDP` | Windows | Thunderstore / BepInEx | Yes (`save-data`) |
+| **Soulmask** | `8777/UDP` | Windows | Steam Workshop | Yes (`world.db`) |
+| **Valheim** | `2456/UDP` | Windows | Thunderstore / BepInEx | Yes (`.fwl` + `.db`) |
+| **7 Days to Die** | `26900/UDP+TCP` | Windows / macOS | Cloud mods (`userdata/Mods`) | Yes (`main.ttw`) |
+| **Project Zomboid** | `16261–16262/UDP` | Windows / macOS | Steam Workshop | Yes (`Zomboid/Saves`) |
+| **Core Keeper** | `27015/UDP` | Windows | Thunderstore | Yes (`.world.gzip`) |
+| **Satisfactory** | `7777/UDP+TCP` | Windows | Cloud SML mods | Yes (`.sav`) |
+| **Left 4 Dead 2** | `27015/UDP` | Windows | Steam Workshop (`.vpk`) | Config & addons |
+| **Rust** | `28015/UDP` | Windows | uMod / Oxide plugins | Yes (`.sav`) |
+| **ARK: Survival Evolved** | `7777–7778/UDP` | Windows | Steam Workshop | Yes (`.ark`) |
+| **Counter-Strike 2** | `27015/UDP` | Windows | Cloud plugins (Metamod / CSS) | Config & plugins |
+
+> [!TIP]
+> Games listed as Windows-only do not ship an official macOS dedicated server binary from their publishers. To host them from a Linux server or NAS, use [Linux / NAS (GamePanel Lite)](/en/docs/quick-start/lite-deploy).
+
 ## Share the join address
 
 1. **Select a network interface**: On the **Overview** tab, Desktop detects your LAN IP, `Tailscale`, `EasyTier`, `ZeroTier`, `Radmin VPN`, and public `IPv6` addresses automatically.

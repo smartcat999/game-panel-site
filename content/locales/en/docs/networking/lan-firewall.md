@@ -48,6 +48,21 @@ If the room has a password, pass it as the third argument: `c_connect("192.168.2
 2. Enter `IP:Port` (for example `192.168.2.8:8211`) in the bottom direct-connect box.
 3. If the server requires a password, check **Enter Password** before clicking **Connect**.
 
+### Other supported games
+
+| Game | Default Port | How friends join |
+|---|---|---|
+| **Valheim** | `2456/UDP` | Join Game → Add Server → enter `IP:2456` |
+| **V Rising** | `9876/UDP` | Play → Online Play → Direct Connect to `IP:9876` |
+| **Soulmask** | `8777/UDP` | Online Game → Direct Connect to `IP:8777` |
+| **7 Days to Die** | `26900/UDP+TCP` | Join a Game → Connect to IP → enter IP and port `26900` |
+| **Project Zomboid** | `16261/UDP` | Join → fill IP, port `16261`, username & password → Save & Join |
+| **Satisfactory** | `7777/UDP+TCP` | Server Manager → Add Server → enter IP and port `7777` |
+| **Core Keeper** | `27015/UDP` | Join Game → enter the Game ID from `GameInfo.txt` or direct IP |
+| **CS 1.6 / CS2 / Left 4 Dead 2** | `27015/UDP` | Press `~` and run `connect IP:27015` copied from GamePanel |
+| **Rust** | `28015/UDP` | Press `F1` and run `client.connect IP:28015` |
+| **ARK: Survival Evolved** | `7777/UDP` (query `27015`) | Steam → View → Game Servers → Favorites → add `IP:27015` |
+
 ## Troubleshooting LAN connections
 
 If friends still cannot connect, check these four items in order:

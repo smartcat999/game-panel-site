@@ -437,8 +437,8 @@ const enMessages: SiteMessages = {
     closeMenu: "Close menu",
   },
   hero: {
-    seasonalEvent: "v2.3.26",
-    enAnnouncementLabel: "6 new native Desktop games: Valheim, 7DTD, Zomboid, Core Keeper, Satisfactory & L4D2",
+    seasonalEvent: "v2.3.27",
+    enAnnouncementLabel: "17 native Desktop games (Rust / ARK / CS2), queued mod UX & confetti loop fix",
     h1: "Host game servers effortlessly",
     subtitle:
       "Open-source game server panel for 42 multiplayer titles. Host locally on Windows and macOS, or deploy on Linux and NAS with one command.",

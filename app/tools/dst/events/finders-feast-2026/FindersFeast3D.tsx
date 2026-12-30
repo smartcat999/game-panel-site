@@ -286,6 +286,15 @@ const LANDMARK_SPECS: LandmarkSpec[] = [
     camX: -3.65,
     camZ: 7.95,
   },
+  {
+    day: 30,
+    src: "/images/tools/dst/events/finders-feast-2026/items/day30-wanda.png",
+    height: 1.55,
+    x: 1.65,
+    z: 3.95,
+    camX: 2.55,
+    camZ: 8.45,
+  },
 ];
 
 const FLAME_VERTEX_SHADER = `

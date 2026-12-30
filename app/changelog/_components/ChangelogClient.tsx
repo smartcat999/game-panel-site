@@ -329,7 +329,7 @@ export function ChangelogClient({
             </a>
           </div>
 
-          {/* Mobile (<640px): Option A — zero hamburger drawer, spacious 3-item direct bar */}
+          {/* Mobile (<640px): unified 3-item bar matching Docs & Home (Docs + Lang + Theme) */}
           <div className="flex shrink-0 items-center gap-1 sm:hidden">
             <Link
               href={docsHref}
@@ -340,16 +340,16 @@ export function ChangelogClient({
 
             <LanguageToggle locale={locale} variant="docs" />
 
-            <a
-              href={SITE_LINKS.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t.header.githubAria}
-              title={t.header.githubAria}
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.94] ${focusRing}`}
+            <button
+              type="button"
+              onClick={() => toggleSiteTheme()}
+              aria-label={t.header.themeAria}
+              title={t.header.themeAria}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] active:scale-[0.92] ${focusRing}`}
             >
-              <GitHubIcon />
-            </a>
+              <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
+              <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
+            </button>
           </div>
         </div>
       </header>
@@ -733,16 +733,15 @@ export function ChangelogClient({
           >
             {t.header.demo} ↗
           </a>
-          <button
-            type="button"
-            onClick={() => toggleSiteTheme()}
-            aria-label={t.header.themeAria}
-            title={t.header.themeAria}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--docs-ink-muted)] transition-colors hover:bg-[var(--docs-bg-hover)] hover:text-[var(--docs-ink)] ${focusRing}`}
+          <a
+            href={SITE_LINKS.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--docs-ink)]"
           >
-            <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
-            <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
-          </button>
+            <GitHubIcon className="h-4 w-4" />
+            <span>{t.footer.github}</span>
+          </a>
         </div>
       </main>
     </div>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import LogoMark from "./LogoMark";
 import { FeedbackButton } from "./FeedbackModal";
 import { CommunityButton } from "./CommunityModal";
-import { SiteThemeButton } from "./SiteThemeButton";
 import { SITE_LINKS } from "@/app/lib/catalog";
 import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
 import { getMessages } from "@/app/lib/i18n/messages";
@@ -42,7 +41,6 @@ export default function SiteFooter({ locale = DEFAULT_LOCALE }: { locale?: SiteL
           >
             {t.footer.github}
           </a>
-          <SiteThemeButton ariaLabel={t.header.themeAria} className="sm:hidden" />
         </div>
       </div>
     </footer>

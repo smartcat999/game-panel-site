@@ -134,7 +134,7 @@ export default function SiteHeader({ locale = DEFAULT_LOCALE }: { locale?: SiteL
           </a>
         </div>
 
-        {/* Mobile (<640px): Option A — zero hamburger drawer, spacious 3-item direct bar */}
+        {/* Mobile (<640px): zero hamburger drawer, unified 3-item bar matching Docs (Docs + Lang + Theme) */}
         <div className="flex shrink-0 items-center gap-1 sm:hidden">
           <Link
             href={docsHref}
@@ -145,17 +145,16 @@ export default function SiteHeader({ locale = DEFAULT_LOCALE }: { locale?: SiteL
 
           <LanguageToggle locale={locale} variant="site" />
 
-          <a
-            href={SITE_LINKS.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-umami-event="click-github"
-            aria-label={t.header.githubAria}
-            title={t.header.githubAria}
-            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--site-ink-muted)] transition-colors duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] active:scale-[0.94] ${focusRing}`}
+          <button
+            type="button"
+            onClick={() => toggleSiteTheme()}
+            aria-label={t.header.themeAria}
+            title={t.header.themeAria}
+            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--site-ink-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--site-surface-hover)] hover:text-[var(--site-ink)] active:scale-[0.92] ${focusRing}`}
           >
-            <GitHubIcon />
-          </a>
+            <Moon className="docs-theme-icon-moon h-[17px] w-[17px]" aria-hidden />
+            <Sun className="docs-theme-icon-sun h-[17px] w-[17px]" aria-hidden />
+          </button>
         </div>
       </div>
     </header>

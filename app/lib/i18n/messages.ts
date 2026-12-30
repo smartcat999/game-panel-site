@@ -437,7 +437,7 @@ const enMessages: SiteMessages = {
     closeMenu: "Close menu",
   },
   hero: {
-    seasonalEvent: "v2.3.28",
+    seasonalEvent: "v2.3.29",
     enAnnouncementLabel: "Built-in SteamCMD server installer & Soulmask Windows AppID 3017310 fix",
     h1: "Host game servers effortlessly",
     subtitle:

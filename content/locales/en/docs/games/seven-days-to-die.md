@@ -32,7 +32,7 @@ The official **7 Days to Die Dedicated Server** (AppID `294420`) is completely f
 > [!IMPORTANT]
 > **Steam/LAN mode vs. Epic EOS Crossplay**
 > Modern 7 Days to Die builds attempt an Epic Online Services (`api.epicgames.dev`) handshake on boot, which can fail with `NoLoginTicket` on rate-limited proxies or restricted networks.
-> - **Default (Allow Crossplay off)**: GamePanel Desktop automatically launches in **Steam + LAN mode** (`-crossplatform=None -serverplatforms=Steam,LAN -EACEnabled=false`), skipping Epic EOS so PC/Steam friends connect reliably.
+> - **Default (Allow Crossplay off)**: GamePanel Desktop automatically launches in **Steam + LAN mode**, bypassing Epic EOS and EAC so PC/Steam friends connect reliably.
 > - **Console crossplay (PS5 / Xbox)**: Turn on **Allow Crossplay** and **EAC** under **Settings**, keep **Max Players ≤ 8**, and ensure your network can reach `api.epicgames.dev`.
 
 ## Mods and safe shutdown

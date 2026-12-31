@@ -33,9 +33,11 @@
   --docs-callout-info-bg: #f5f7fd;
   --docs-callout-info-border: #dce3ff;
   --docs-callout-info-ink: #283152;
+  --docs-callout-info-code-bg: rgba(43, 58, 232, 0.08);
   --docs-callout-warn-bg: #fffbeb;
   --docs-callout-warn-border: #fde6b6;
   --docs-callout-warn-ink: #78350f;
+  --docs-callout-warn-code-bg: rgba(180, 83, 9, 0.1);
   --docs-callout-warn-icon: #d97706;
 
   --docs-cta-bg: #ffffff;
@@ -81,9 +83,11 @@ html[data-docs-theme="dark"] .docs-root {
   --docs-callout-info-bg: rgba(123, 141, 255, 0.1);
   --docs-callout-info-border: rgba(123, 141, 255, 0.24);
   --docs-callout-info-ink: #d4dcf7;
+  --docs-callout-info-code-bg: rgba(123, 141, 255, 0.18);
   --docs-callout-warn-bg: rgba(245, 158, 11, 0.1);
   --docs-callout-warn-border: rgba(245, 158, 11, 0.28);
   --docs-callout-warn-ink: #fcd690;
+  --docs-callout-warn-code-bg: rgba(251, 191, 36, 0.16);
   --docs-callout-warn-icon: #fbbf24;
 
   --docs-cta-bg: #151b2c;

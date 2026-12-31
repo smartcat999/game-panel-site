@@ -6,14 +6,33 @@ export interface TocEntry {
 
 import type { SiteLocale } from "@/app/lib/i18n/config";
 
+export interface ListSubItem {
+  title?: string;
+  body: string;
+}
+
+export interface ListItem extends ListSubItem {
+  children?: ListSubItem[];
+}
+
+export type CalloutContentBlock =
+  | { type: "paragraph"; text: string }
+  | { type: "list"; items: ListSubItem[] };
+
 export type MarkdownBlock =
   | { type: "heading"; level: 2 | 3; id: string; text: string }
   | { type: "paragraph"; text: string }
   | { type: "code"; lang: string; code: string }
-  | { type: "list"; ordered: boolean; items: Array<{ title?: string; body: string }> }
+  | { type: "list"; ordered: boolean; start?: number; items: ListItem[] }
   | { type: "table"; headers: string[]; rows: string[][] }
   | { type: "image"; alt: string; src: string; caption?: string }
-  | { type: "callout"; tone: "tip" | "note" | "warning"; title: string; body: string }
+  | {
+      type: "callout";
+      tone: "tip" | "note" | "warning";
+      title: string;
+      hasCustomTitle?: boolean;
+      content: CalloutContentBlock[];
+    }
   | { type: "hr" };
 
 export interface ParsedMarkdown {
@@ -73,12 +92,57 @@ function isTableSeparator(line: string): boolean {
   return t.includes("|") && /^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(t);
 }
 
-function splitListItem(raw: string): { title?: string; body: string } {
+function splitListItem(raw: string): ListSubItem {
   const boldLead = raw.match(/^\*\*([^*]+)\*\*[：:]\s*(.+)$/);
   if (boldLead) {
     return { title: boldLead[1].trim(), body: boldLead[2].trim() };
   }
   return { body: raw.trim() };
+}
+
+function parseCalloutContent(lines: string[]): CalloutContentBlock[] {
+  const content: CalloutContentBlock[] = [];
+  let idx = 0;
+  while (idx < lines.length) {
+    const cur = lines[idx].trim();
+    if (!cur) {
+      idx++;
+      continue;
+    }
+    if (/^[-*]\s+/.test(cur)) {
+      const items: ListSubItem[] = [];
+      while (idx < lines.length) {
+        const line = lines[idx].trim();
+        const m = line.match(/^[-*]\s+(.+)$/);
+        if (!m) break;
+        const itemLines = [m[1]];
+        idx++;
+        while (
+          idx < lines.length &&
+          lines[idx].trim() !== "" &&
+          !/^[-*]\s+/.test(lines[idx].trim())
+        ) {
+          itemLines.push(lines[idx].trim());
+          idx++;
+        }
+        items.push(splitListItem(itemLines.join(" ")));
+      }
+      content.push({ type: "list", items });
+      continue;
+    }
+    const paraLines: string[] = [cur];
+    idx++;
+    while (
+      idx < lines.length &&
+      lines[idx].trim() !== "" &&
+      !/^[-*]\s+/.test(lines[idx].trim())
+    ) {
+      paraLines.push(lines[idx].trim());
+      idx++;
+    }
+    content.push({ type: "paragraph", text: paraLines.join(" ") });
+  }
+  return content;
 }
 
 export function parseMarkdown(source: string, locale: SiteLocale = "zh"): ParsedMarkdown {
@@ -160,26 +224,48 @@ export function parseMarkdown(source: string, locale: SiteLocale = "zh"): Parsed
       let tone: "tip" | "note" | "warning" = "note";
       const isEn = locale === "en";
       let title = isEn ? "Tip" : "提示";
+      let hasCustomTitle = false;
       const first = quoteLines[0] || "";
       const marker = first.match(/^\[!(TIP|NOTE|WARNING|IMPORTANT)\]\s*(.*)$/i);
       if (marker) {
         const tag = marker[1].toUpperCase();
+        const customMarkerTitle = marker[2]?.trim();
+        if (customMarkerTitle) {
+          hasCustomTitle = true;
+        }
         if (tag === "TIP") {
           tone = "tip";
-          title = marker[2]?.trim() || (isEn ? "Tip" : "提示");
+          title = customMarkerTitle || (isEn ? "Tip" : "提示");
         } else if (tag === "WARNING") {
           tone = "warning";
-          title = marker[2]?.trim() || (isEn ? "Warning" : "注意");
+          title = customMarkerTitle || (isEn ? "Warning" : "注意");
         } else if (tag === "IMPORTANT") {
           tone = "warning";
-          title = marker[2]?.trim() || (isEn ? "Important" : "注意");
+          title = customMarkerTitle || (isEn ? "Important" : "注意");
         } else {
           tone = "note";
-          title = marker[2]?.trim() || (isEn ? "Note" : "说明");
+          title = customMarkerTitle || (isEn ? "Note" : "说明");
         }
         quoteLines.shift();
       }
-      blocks.push({ type: "callout", tone, title, body: quoteLines.join(" ").trim() });
+      while (quoteLines.length > 0 && !quoteLines[0].trim()) {
+        quoteLines.shift();
+      }
+      if (!hasCustomTitle && quoteLines.length > 1) {
+        const boldHeading = quoteLines[0].trim().match(/^\*\*([^*]+)\*\*[：:]?$/);
+        if (boldHeading) {
+          title = boldHeading[1].trim();
+          hasCustomTitle = true;
+          quoteLines.shift();
+        }
+      }
+      blocks.push({
+        type: "callout",
+        tone,
+        title,
+        hasCustomTitle,
+        content: parseCalloutContent(quoteLines),
+      });
       continue;
     }
 
@@ -197,32 +283,65 @@ export function parseMarkdown(source: string, locale: SiteLocale = "zh"): Parsed
     }
 
     // Ordered or unordered list
-    const orderedMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+    const orderedMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
     const unorderedMatch = trimmed.match(/^[-*]\s+(.+)$/);
     if (orderedMatch || unorderedMatch) {
       const ordered = Boolean(orderedMatch);
-      const items: Array<{ title?: string; body: string }> = [];
+      const start = orderedMatch ? Number(orderedMatch[1]) : undefined;
+      const items: ListItem[] = [];
       while (i < lines.length) {
-        const cur = lines[i].trim();
+        const rawLine = lines[i];
+        if (/^\s{2,}/.test(rawLine)) break;
+        const cur = rawLine.trim();
         const m = ordered ? cur.match(/^\d+\.\s+(.+)$/) : cur.match(/^[-*]\s+(.+)$/);
         if (!m) break;
         const itemLines = [m[1]];
+        const children: ListSubItem[] = [];
         i++;
-        while (
-          i < lines.length &&
-          lines[i].trim() !== "" &&
-          !/^\d+\.\s+/.test(lines[i].trim()) &&
-          !/^[-*]\s+/.test(lines[i].trim()) &&
-          !lines[i].trim().startsWith("#") &&
-          !lines[i].trim().startsWith("```") &&
-          !lines[i].trim().startsWith(">")
-        ) {
-          itemLines.push(lines[i].trim());
+        while (i < lines.length) {
+          const nextRaw = lines[i];
+          const nextTrim = nextRaw.trim();
+          if (
+            nextTrim === "" ||
+            nextTrim.startsWith("#") ||
+            nextTrim.startsWith("```") ||
+            nextTrim.startsWith(">") ||
+            nextTrim.startsWith("![")
+          ) {
+            break;
+          }
+          const subMatch = nextRaw.match(/^\s{2,}[-*]\s+(.+)$/);
+          if (subMatch) {
+            const subLines = [subMatch[1]];
+            i++;
+            while (
+              i < lines.length &&
+              lines[i].trim() !== "" &&
+              /^\s{2,}/.test(lines[i]) &&
+              !/^\s{2,}[-*]\s+/.test(lines[i]) &&
+              !lines[i].trim().startsWith("```") &&
+              !lines[i].trim().startsWith(">") &&
+              !lines[i].trim().startsWith("#")
+            ) {
+              subLines.push(lines[i].trim());
+              i++;
+            }
+            children.push(splitListItem(subLines.join(" ")));
+            continue;
+          }
+          if (/^\d+\.\s+/.test(nextTrim) || /^[-*]\s+/.test(nextTrim)) {
+            break;
+          }
+          itemLines.push(nextTrim);
           i++;
         }
-        items.push(splitListItem(itemLines.join(" ")));
+        const parsedItem: ListItem = splitListItem(itemLines.join(" "));
+        if (children.length > 0) {
+          parsedItem.children = children;
+        }
+        items.push(parsedItem);
       }
-      blocks.push({ type: "list", ordered, items });
+      blocks.push({ type: "list", ordered, start, items });
       continue;
     }
 

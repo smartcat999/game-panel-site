@@ -7,13 +7,16 @@ import { CodeBlock } from "./CodeBlock";
 
 const INLINE_RE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
 
-function renderInline(text: string): ReactNode[] {
+function renderInline(text: string, variant: "default" | "callout" = "default"): ReactNode[] {
   const parts = text.split(INLINE_RE);
   return parts.map((part, idx) => {
     if (!part) return null;
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={idx} className="font-semibold text-[var(--docs-ink)]">
+        <strong
+          key={idx}
+          className={variant === "callout" ? "font-semibold" : "font-semibold text-[var(--docs-ink)]"}
+        >
           {part.slice(2, -2)}
         </strong>
       );
@@ -22,7 +25,11 @@ function renderInline(text: string): ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded-md bg-[var(--docs-bg-code-inline)] px-1.5 py-0.5 font-mono text-[0.875em] text-[var(--docs-ink-code)]"
+          className={
+            variant === "callout"
+              ? "rounded-md bg-[var(--docs-callout-code-bg)] px-1.5 py-0.5 font-mono text-[0.875em] text-[var(--docs-callout-code-ink)]"
+              : "rounded-md bg-[var(--docs-bg-code-inline)] px-1.5 py-0.5 font-mono text-[0.875em] text-[var(--docs-ink-code)]"
+          }
         >
           {part.slice(1, -1)}
         </code>
@@ -156,14 +163,42 @@ export function MarkdownRenderer({
               </div>
             );
 
-          case "list":
+          case "list": {
+            const renderChildren = (children?: Array<{ title?: string; body: string }>) =>
+              children && children.length > 0 ? (
+                <ul className="mt-2 space-y-1.5 pl-0.5">
+                  {children.map((sub, subIdx) => (
+                    <li key={subIdx} className="flex items-start gap-2 text-[14.5px] leading-[1.7]">
+                      <span
+                        aria-hidden
+                        className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full border border-[var(--docs-accent-bullet)]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        {sub.title ? (
+                          <>
+                            <strong className="font-semibold text-[var(--docs-ink)]">
+                              {sub.title}
+                              {colon}
+                            </strong>
+                            {renderInline(sub.body)}
+                          </>
+                        ) : (
+                          renderInline(sub.body)
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : null;
+
             if (block.ordered) {
+              const startNum = block.start ?? 1;
               return (
-                <ol key={idx} className="my-4 space-y-3.5">
+                <ol key={idx} start={startNum} className="my-4 space-y-3.5">
                   {block.items.map((item, itemIdx) => (
                     <li key={itemIdx} className="flex items-start gap-3">
                       <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--docs-bg-active)] text-xs font-semibold tabular-nums text-[var(--docs-accent)]">
-                        {itemIdx + 1}
+                        {startNum + itemIdx}
                       </span>
                       <div className="min-w-0 flex-1 max-w-[64ch]">
                         {item.title && (
@@ -172,6 +207,7 @@ export function MarkdownRenderer({
                         <div className={item.title ? "mt-0.5 text-[var(--docs-ink-body)]" : "text-[var(--docs-ink-body)]"}>
                           {renderInline(item.body)}
                         </div>
+                        {renderChildren(item.children)}
                       </div>
                     </li>
                   ))}
@@ -190,18 +226,21 @@ export function MarkdownRenderer({
                       {item.title ? (
                         <>
                           <strong className="font-semibold text-[var(--docs-ink)]">
-                            {item.title}{colon}
+                            {item.title}
+                            {colon}
                           </strong>
                           {renderInline(item.body)}
                         </>
                       ) : (
                         renderInline(item.body)
                       )}
+                      {renderChildren(item.children)}
                     </div>
                   </li>
                 ))}
               </ul>
             );
+          }
 
           case "image":
             return (
@@ -227,14 +266,18 @@ export function MarkdownRenderer({
           case "callout": {
             const isWarn = block.tone === "warning";
             const Icon = isWarn ? AlertTriangle : block.tone === "tip" ? Lightbulb : Info;
+            const isCompact =
+              !block.hasCustomTitle &&
+              block.content.length === 1 &&
+              block.content[0].type === "paragraph";
+            const toneStyle = isWarn
+              ? "border-[var(--docs-callout-warn-border)] bg-[var(--docs-callout-warn-bg)] text-[var(--docs-callout-warn-ink)] [--docs-callout-code-bg:var(--docs-callout-warn-code-bg)] [--docs-callout-code-ink:var(--docs-callout-warn-ink)]"
+              : "border-[var(--docs-callout-info-border)] bg-[var(--docs-callout-info-bg)] text-[var(--docs-callout-info-ink)] [--docs-callout-code-bg:var(--docs-callout-info-code-bg)] [--docs-callout-code-ink:var(--docs-callout-info-ink)]";
+
             return (
               <div
                 key={idx}
-                className={`my-5 flex items-start gap-3 rounded-xl border px-4 py-3.5 text-[14px] leading-[1.65] ${
-                  isWarn
-                    ? "border-[var(--docs-callout-warn-border)] bg-[var(--docs-callout-warn-bg)] text-[var(--docs-callout-warn-ink)]"
-                    : "border-[var(--docs-callout-info-border)] bg-[var(--docs-callout-info-bg)] text-[var(--docs-callout-info-ink)]"
-                }`}
+                className={`my-5 flex items-start gap-3 rounded-xl border px-4 py-3.5 text-[14px] leading-[1.68] ${toneStyle}`}
               >
                 <Icon
                   className={`mt-0.5 h-4 w-4 shrink-0 ${
@@ -242,10 +285,52 @@ export function MarkdownRenderer({
                   }`}
                   aria-hidden
                 />
-                <div className="min-w-0 flex-1">
-                  <span className="font-semibold">{block.title}{colon}</span>
-                  {renderInline(block.body)}
-                </div>
+                {isCompact && block.content[0].type === "paragraph" ? (
+                  <div className="min-w-0 flex-1">
+                    <span className="font-semibold">
+                      {renderInline(block.title, "callout")}
+                      {colon}
+                    </span>
+                    {renderInline(block.content[0].text, "callout")}
+                  </div>
+                ) : (
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="font-semibold leading-snug">
+                      {renderInline(block.title, "callout")}
+                    </div>
+                    {block.content.map((part, pIdx) =>
+                      part.type === "paragraph" ? (
+                        <p key={pIdx} className="leading-[1.7] opacity-95">
+                          {renderInline(part.text, "callout")}
+                        </p>
+                      ) : (
+                        <ul key={pIdx} className="space-y-1.5 pt-0.5">
+                          {part.items.map((item, liIdx) => (
+                            <li key={liIdx} className="flex items-start gap-2 leading-[1.65]">
+                              <span
+                                aria-hidden
+                                className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"
+                              />
+                              <div className="min-w-0 flex-1">
+                                {item.title ? (
+                                  <>
+                                    <strong className="font-semibold">
+                                      {item.title}
+                                      {colon}
+                                    </strong>
+                                    {renderInline(item.body, "callout")}
+                                  </>
+                                ) : (
+                                  renderInline(item.body, "callout")
+                                )}
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      ),
+                    )}
+                  </div>
+                )}
               </div>
             );
           }

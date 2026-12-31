@@ -32,7 +32,7 @@ description: 七日杀专服免许可免费开服、纯 Steam/局域网模式跳
 > [!IMPORTANT]
 > **关于纯 Steam 联机与 Epic EOS 跨平台模式**
 > 七日杀新版默认会尝试连接 Epic Online Services（`api.epicgames.dev`），国内网络或部分代理节点常因限流触发 `NoLoginTicket` 导致启动 5 秒后秒退。
-> - **默认状态（未开启「允许跨平台联机」）**：GamePanel Desktop 会自动以 **纯 Steam + 局域网模式**（`-crossplatform=None -serverplatforms=Steam,LAN -EACEnabled=false`）启动，稳定跳过 EOS 握手，PC / Steam 好友可正常直连。
+> - **默认状态（未开启「允许跨平台联机」）**：桌面端会自动以 **纯 Steam + 局域网模式** 启动，跳过 EOS 握手与 EAC 检查，PC / Steam 好友可稳定直连。
 > - **需要与主机（PS5 / Xbox）跨平台联机时**：在房间 **「设置」** 页开启 **「允许跨平台联机」** 与 **「启用 EAC 反作弊」**，并将最大人数控制在 **8 人以内**（需本机网络能稳定直连 Epic EOS 服务）。
 
 ## 四、模组管理与安全停服

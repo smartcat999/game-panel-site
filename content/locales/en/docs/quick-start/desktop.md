@@ -59,17 +59,17 @@ GamePanel Desktop natively supports **17 popular multiplayer titles** with visua
 | **Don't Starve Together** | `10999/UDP` | Windows / macOS | Steam Workshop + visual options | Yes (`Cluster_x` / Steam Cloud) |
 | **Palworld** | `8211/UDP` | Windows | Thunderstore | Yes (`Level.sav`) |
 | **Counter-Strike 1.6** | `27015/UDP` | Windows / macOS | Cloud plugin catalog (Metamod / AMXX) | Config & plugins |
-| **V Rising** | `9876/UDP` | Windows | Thunderstore / BepInEx | Yes (`save-data`) |
-| **Soulmask** | `8777/UDP` | Windows | Steam Workshop | Yes (`world.db`) |
-| **Valheim** | `2456/UDP` | Windows | Thunderstore / BepInEx | Yes (`.fwl` + `.db`) |
+| **V Rising** | `9876/UDP` | Windows | Thunderstore / BepInEx | [Guide](/en/docs/games/v-rising) |
+| **Soulmask** | `8777/UDP` | Windows | Steam Workshop | [Guide](/en/docs/games/soulmask) |
+| **Valheim** | `2456/UDP` | Windows | Thunderstore / BepInEx | [Guide](/en/docs/games/valheim) |
 | **7 Days to Die** | `26900/UDP+TCP` | Windows / macOS | Cloud mods (`userdata/Mods`) | [Guide](/en/docs/games/seven-days-to-die) |
 | **Project Zomboid** | `16261–16262/UDP` | Windows / macOS | Steam Workshop | [Guide](/en/docs/games/project-zomboid) |
 | **Core Keeper** | `27015/UDP` | Windows | Thunderstore | Yes (`.world.gzip`) |
 | **Satisfactory** | `7777/UDP+TCP` | Windows | Cloud SML mods | Yes (`.sav`) |
 | **Left 4 Dead 2** | `27015/UDP` | Windows | Steam Workshop (`.vpk`) | [Guide](/en/docs/games/left-4-dead-2) |
 | **Rust** | `28015/UDP` | Windows | uMod / Oxide plugins | Yes (`.sav`) |
-| **ARK: Survival Evolved** | `7777–7778/UDP` | Windows | Steam Workshop | Yes (`.ark`) |
-| **Counter-Strike 2** | `27015/UDP` | Windows | Cloud plugins (Metamod / CSS) | Config & plugins |
+| **ARK: Survival Evolved** | `7777–7778/UDP` | Windows | Steam Workshop | [Guide](/en/docs/games/ark) |
+| **Counter-Strike 2** | `27015/UDP` | Windows | Cloud plugins (Metamod / CSS) | [Guide](/en/docs/games/counter-strike-2) |
 
 > [!TIP]
 > Games listed as Windows-only do not ship an official macOS dedicated server binary from their publishers. To host them from a Linux server or NAS, use [Linux / NAS (GamePanel Lite)](/en/docs/quick-start/lite-deploy).

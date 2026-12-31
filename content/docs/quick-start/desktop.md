@@ -67,17 +67,17 @@ GamePanel Desktop 原生内置 **17 款** 热门联机游戏的专用服务端�
 | **饥荒联机版（DST）** | `10999/UDP` | Windows / macOS | Steam 创意工坊 + 可视化配置 | 支持（`Cluster_x` / 云存档） |
 | **幻兽帕鲁（Palworld）** | `8211/UDP` | Windows | Thunderstore 模组 | 支持（`Level.sav`） |
 | **反恐精英 1.6（CS 1.6）** | `27015/UDP` | Windows / macOS | 云端插件库（Metamod / AMXX） | 配置/插件同步 |
-| **夜族崛起（V Rising）** | `9876/UDP` | Windows | Thunderstore / BepInEx | 支持（`save-data`） |
-| **灵魂面甲（Soulmask）** | `8777/UDP` | Windows | Steam 创意工坊 | 支持（`world.db`） |
-| **英灵神殿（Valheim）** | `2456/UDP` | Windows | Thunderstore / BepInEx | 支持（`.fwl` + `.db`） |
+| **夜族崛起（V Rising）** | `9876/UDP` | Windows | Thunderstore / BepInEx | [开服教程](/docs/games/v-rising) |
+| **灵魂面甲（Soulmask）** | `8777/UDP` | Windows | Steam 创意工坊 | [图文教程](/docs/games/soulmask) |
+| **英灵神殿（Valheim）** | `2456/UDP` | Windows | Thunderstore / BepInEx | [开服教程](/docs/games/valheim) |
 | **七日杀（7 Days to Die）** | `26900/UDP+TCP` | Windows / macOS | 云端模组库（`userdata/Mods`） | [图文教程](/docs/games/seven-days-to-die) |
 | **僵尸毁灭工程（Project Zomboid）** | `16261–16262/UDP` | Windows / macOS | Steam 创意工坊 | [图文教程](/docs/games/project-zomboid) |
 | **护核纪元（Core Keeper）** | `27015/UDP` | Windows | Thunderstore 模组 | 支持（`.world.gzip`） |
 | **幸福工厂（Satisfactory）** | `7777/UDP+TCP` | Windows | 云端 SML 模组库 | 支持（`.sav`） |
 | **求生之路 2（Left 4 Dead 2）** | `27015/UDP` | Windows | Steam 创意工坊（`.vpk`） | [图文教程](/docs/games/left-4-dead-2) |
 | **腐蚀（Rust）** | `28015/UDP` | Windows | uMod / Oxide 插件 | 支持（`.sav`） |
-| **方舟：生存进化（ARK）** | `7777–7778/UDP` | Windows | Steam 创意工坊 | 支持（`.ark`） |
-| **反恐精英 2（CS2）** | `27015/UDP` | Windows | 云端插件库（Metamod / CSS） | 配置/插件同步 |
+| **方舟：生存进化（ARK）** | `7777–7778/UDP` | Windows | Steam 创意工坊 | [开服教程](/docs/games/ark) |
+| **反恐精英 2（CS2）** | `27015/UDP` | Windows | 云端插件库（Metamod / CSS） | [开服教程](/docs/games/counter-strike-2) |
 
 > [!TIP]
 > 标为仅限 Windows 的游戏是因为官方 Steam 专用服务端未提供 macOS 原生版本；如在 macOS 或 Linux 上托管这些游戏，推荐使用 [Linux / NAS 部署（GamePanel Lite）](/docs/quick-start/lite-deploy)。

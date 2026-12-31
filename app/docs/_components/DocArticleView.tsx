@@ -39,17 +39,19 @@ export function DocArticleView({
           </div>
         )}
 
-        <h1 className="text-[28px] font-bold leading-[1.2] tracking-[-0.025em] text-[var(--docs-ink)] sm:text-[32px] [text-wrap:balance]">
-          {doc.title}
-        </h1>
+        <header className="mb-7 border-b border-[var(--docs-border-subtle)] pb-6">
+          <h1 className="text-[28px] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--docs-ink)] sm:text-[32px]">
+            {doc.title}
+          </h1>
 
-        {doc.description && (
-          <p className="mt-3 max-w-[65ch] text-[15.5px] leading-[1.7] text-[var(--docs-ink-muted)] [text-wrap:pretty]">
-            {doc.description}
-          </p>
-        )}
+          {doc.description && (
+            <p className="mt-3 text-[15px] leading-[1.75] text-[var(--docs-ink-muted)]">
+              {doc.description}
+            </p>
+          )}
+        </header>
 
-        <div className="mt-7">
+        <div>
           <MarkdownRenderer
             blocks={doc.blocks}
             locale={doc.isFallbackLocale ? DEFAULT_LOCALE : locale}

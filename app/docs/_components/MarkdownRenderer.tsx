@@ -27,8 +27,8 @@ function renderInline(text: string, variant: "default" | "callout" = "default"):
           key={idx}
           className={
             variant === "callout"
-              ? "rounded-md bg-[var(--docs-callout-code-bg)] px-1.5 py-0.5 font-mono text-[0.875em] text-[var(--docs-callout-code-ink)]"
-              : "rounded-md bg-[var(--docs-bg-code-inline)] px-1.5 py-0.5 font-mono text-[0.875em] text-[var(--docs-ink-code)]"
+              ? "mx-[0.12em] rounded-md bg-[var(--docs-callout-code-bg)] px-[0.38em] py-[0.12em] font-mono text-[0.84em] text-[var(--docs-callout-code-ink)]"
+              : "mx-[0.12em] rounded-md bg-[var(--docs-bg-code-inline)] px-[0.38em] py-[0.12em] font-mono text-[0.84em] text-[var(--docs-ink-code)]"
           }
         >
           {part.slice(1, -1)}
@@ -82,7 +82,7 @@ export function MarkdownRenderer({
 }) {
   const colon = locale === "en" ? ": " : "：";
   return (
-    <div className="space-y-4 text-[15px] leading-[1.75] text-[var(--docs-ink-body)]">
+    <div className="space-y-4 text-[15px] leading-[1.82] text-[var(--docs-ink-body)]">
       {blocks.map((block, idx) => {
         switch (block.type) {
           case "heading":
@@ -91,7 +91,7 @@ export function MarkdownRenderer({
                 <h2
                   key={block.id}
                   id={block.id}
-                  className="scroll-mt-20 border-t border-[var(--docs-border-subtle)] pt-7 text-[20px] font-bold tracking-[-0.02em] text-[var(--docs-ink)] first:border-t-0 first:pt-2 [text-wrap:balance]"
+                  className="scroll-mt-20 border-t border-[var(--docs-border-subtle)] pt-7 text-[20px] font-bold tracking-[-0.015em] text-[var(--docs-ink)] first:border-t-0 first:pt-2"
                 >
                   <a href={`#${block.id}`} className="group inline-flex items-center gap-2">
                     <span>{block.text}</span>
@@ -109,7 +109,7 @@ export function MarkdownRenderer({
               <h3
                 key={block.id}
                 id={block.id}
-                className="scroll-mt-20 pt-3 text-[16px] font-semibold tracking-[-0.01em] text-[var(--docs-ink)] [text-wrap:balance]"
+                className="scroll-mt-20 pt-3 text-[16px] font-semibold tracking-[-0.01em] text-[var(--docs-ink)]"
               >
                 {block.text}
               </h3>
@@ -117,7 +117,7 @@ export function MarkdownRenderer({
 
           case "paragraph":
             return (
-              <p key={idx} className="max-w-[68ch] [text-wrap:pretty]">
+              <p key={idx} className="break-words">
                 {renderInline(block.text)}
               </p>
             );
@@ -200,7 +200,7 @@ export function MarkdownRenderer({
                       <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--docs-bg-active)] text-xs font-semibold tabular-nums text-[var(--docs-accent)]">
                         {startNum + itemIdx}
                       </span>
-                      <div className="min-w-0 flex-1 max-w-[64ch]">
+                      <div className="min-w-0 flex-1">
                         {item.title && (
                           <div className="font-semibold text-[var(--docs-ink)]">{item.title}</div>
                         )}
@@ -217,7 +217,7 @@ export function MarkdownRenderer({
             return (
               <ul key={idx} className="my-4 space-y-2.5 pl-1">
                 {block.items.map((item, itemIdx) => (
-                  <li key={itemIdx} className="flex max-w-[66ch] items-start gap-2.5">
+                  <li key={itemIdx} className="flex items-start gap-2.5">
                     <span
                       aria-hidden
                       className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--docs-accent-bullet)]"

@@ -356,7 +356,7 @@ export function DocsShell({
 
       {/* Three-column body aligned flush with unified 1280px header */}
       <div className="mx-auto flex max-w-[1280px] items-start">
-        <aside className="sticky top-14 hidden h-[calc(100dvh-56px)] w-[248px] shrink-0 overflow-y-auto border-r border-[var(--docs-border-subtle)] px-4 py-7 lg:block">
+        <aside className="docs-sidebar-scroll sticky top-14 hidden h-[calc(100dvh-56px)] w-[248px] shrink-0 overflow-y-auto border-r border-[var(--docs-border-subtle)] px-4 py-7 lg:block">
           <SidebarNav pathname={pathname} locale={locale} layoutPrefix="docs-desktop" reduce={reduce} />
         </aside>
 

@@ -1,27 +1,61 @@
-# GamePanel Official Site & Community Events Hub (`gamepanel.site`)
+# GamePanel Site (`gamepanel.site`)
 
-独立的 GamePanel 开源项目官网与多游戏玩家活动 / 社区工具站，与 `game-panel-lite` 面板代码仓物理隔离，互不污染。
+GamePanel 开源项目官网、中英文使用文档、版本更新日志与玩家社区活动站（Next.js 15 + React 19 + Tailwind CSS 4），与核心代码仓物理隔离，独立构建与发布。
 
-## 站点结构
+## 站点路由
 
-- `/` — GamePanel 开源项目官网（一键安装命令、在线演示站入口、33+ 游戏目录、核心架构）
-- `/events` — 多游戏活动与社区工具广场（由 `app/lib/catalog.ts` 声明式注册表驱动，自动适配 1~N 个同时进行中的活动与按游戏筛选）
-- `/tools/dst` — 《饥荒联机版》常驻 3D 折纸皮影剧场与四季原声舞台
-- `/tools/dst/events/finders-feast-2026` — 2026 冬日寻宝盛宴 4K 实景缩放全岛点位图与活动原声
-- `/tools/dst-finders-feast-radar.user.js` — Finder's Feast 油猴精准雷达脚本（v2.2.3）
+| 路径 | 说明 |
+|---|---|
+| `/` · `/en` | 中英文官网首页（桌面端下载、Lite 一键部署、42 款支持游戏目录、实时界面预览） |
+| `/docs/**` · `/en/docs/**` | 中英文静态文档站（快速上手、好友联机、热门游戏开服教程、镜像代理与排错） |
+| `/changelog` · `/en/changelog` | Desktop 与 Lite 版本更新日志、直链安装包与校验和入口 |
+| `/events` | 多游戏玩家活动与社区工具广场（由 `app/lib/catalog.ts` 声明式驱动） |
+| `/tools/dst` · `/tools/live2d` | 《饥荒联机版》活动与 3D 折纸皮影工具页、Live2D 工具页 |
+| `/join` | 联机邀请落地页 |
+| `/api/releases/{desktop,lite}.json` | 桌面端与 Lite 最新发布元数据接口 |
+| `/api/feedback` · `/api/community` | 用户反馈提交（支持飞书通知与截图上传）与社区交流群配置接口 |
 
-## 新增游戏活动或工具
+## 目录结构
 
-1. 在 `app/lib/catalog.ts` 的 `EVENT_CATALOG` 中追加一条声明式记录（`gameId`、`status: "live" | "evergreen" | "upcoming" | "archived"`、`href` 等）；
-2. 在 `app/tools/<game>/...` 添加对应独立路由与静态素材；
-3. 首页公告胶囊、顶栏蓝点、`/events` 进行中焦点区与游戏筛选会自动联动更新。
+```text
+game-panel-site/
+├── app/
+│   ├── page.tsx & [locale]/   # 中英文首页、文档与更新日志路由
+│   ├── docs/                  # 文档布局、主题变量、Markdown 解析与渲染器
+│   ├── changelog/             # 版本发布记录与解析逻辑
+│   ├── events/ & tools/       # 社区活动与游戏工具页面
+│   ├── api/                   # 发布元数据、社区与反馈接口
+│   └── lib/                   # 国际化文案、游戏目录、活动目录与配置加载
+├── content/
+│   ├── docs/                  # 中文文档 Markdown（quick-start / networking / games / registry / operations）
+│   └── locales/en/docs/       # 英文文档 Markdown
+├── public/                    # 静态资源与文档实机截图（public/docs/screenshots/）
+├── config.example.yaml        # 运行时配置模板（支持热加载与 GP_* 环境变量覆盖）
+├── AGENTS.md                  # 文档排版、字体与写作规范
+└── Dockerfile                 # Node 22 + pnpm standalone 生产镜像
+```
 
-## 配置文件与部署（统一 YAML + `GP_*` 覆盖规范）
+## 内容维护约定
 
-与 GamePanel 平台服务保持一致，优先通过单个 YAML 配置文件管理站点运行参数，同时支持 `${ENV_VAR:-default}` 占位符与 `GP_*` 环境变量覆盖，修改挂载的 YAML 后自动热加载，无需重启容器：
+- **文档写作与排版**：新增或修改教程前请遵循 [AGENTS.md](./AGENTS.md)（统一中英文同步、2 列规格表、克制加粗与行内代码规范），并在以下位置同步登记：
+  - 侧边栏导航：`app/docs/_lib/nav.ts` 与 `app/lib/i18n/messages.ts`
+  - 首页游戏目录：`app/lib/supportedGames.ts`
+  - 桌面端游戏矩阵：`content/docs/quick-start/desktop.md` 与对应英文版
+- **社区活动与工具**：在 `app/lib/catalog.ts` 的 `EVENT_CATALOG` 追加声明式条目并在 `app/tools/<game>/` 添加页面，首页提示与 `/events` 筛选会自动联动。
 
-1. 参考 [config.example.yaml](./config.example.yaml) 在宿主机准备 `/etc/gamepanel/site.yaml`（本地开发可直接复制为 `./config.yaml`，已加入 `.gitignore`）。
-2. 容器启动挂载即可（无需堆叠一长串 `-e`）：
+## 本地开发与校验
+
+全站英数与等宽字体采用 `@fontsource-variable/inter` 与 `@fontsource-variable/jetbrains-mono` 本地打包自托管，构建与运行均不依赖外部字体 CDN。
+
+```bash
+pnpm install
+pnpm dev
+pnpm typecheck && pnpm lint && pnpm build
+```
+
+## 配置与容器部署
+
+运行时配置支持单个 YAML 文件热加载（参考 [config.example.yaml](./config.example.yaml)，本地开发可复制为 `config.yaml`），并可通过 `GP_*` 环境变量按字段覆盖（常用如 `GP_CONFIG`、`GP_FEEDBACK_FEISHU_*`、`GP_FEEDBACK_GITHUB_TOKEN`）。
 
 ```bash
 docker run -d --name gamepanel-site --restart unless-stopped \
@@ -31,20 +65,4 @@ docker run -d --name gamepanel-site --restart unless-stopped \
   registry.cn-hangzhou.aliyuncs.com/gamepanel-lite/gamepanel-site:latest
 ```
 
-也可通过 `GP_CONFIG` 指定自定义路径，或用 `GP_FEEDBACK_FEISHU_WEBHOOK_URL` / `GP_FEEDBACK_FEISHU_SECRET` / `GP_FEEDBACK_FEISHU_APP_ID` / `GP_FEEDBACK_FEISHU_APP_SECRET` / `GP_FEEDBACK_GITHUB_TOKEN` 等 `GP_*` 环境变量单独覆盖。若配置了飞书自建应用的 `appId` + `appSecret`（`im:resource` 权限），用户上传的截图将直接内嵌显示在飞书卡片中；未配置时自动降级为同域截图直链。
-
-## 本地开发与校验
-
-```bash
-pnpm install
-pnpm dev
-pnpm typecheck && pnpm lint && pnpm build
-```
-
-## 远程构建镜像（um773）
-
-```bash
-docker --context=um773 buildx build --platform linux/amd64 \
-  -t registry.cn-hangzhou.aliyuncs.com/gamepanel-lite/gamepanel-site:latest \
-  --push .
-```
+> 若配置了飞书自建应用 `appId` + `appSecret`（需 `im:resource` 权限），反馈截图会自动内嵌至飞书卡片；未配置时自动降级为同域图片直链。

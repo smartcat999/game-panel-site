@@ -437,8 +437,8 @@ const enMessages: SiteMessages = {
     closeMenu: "Close menu",
   },
   hero: {
-    seasonalEvent: "v2.3.34",
-    enAnnouncementLabel: "Capability-gated controls, Soulmask EchoPort polish & direct-connect hints",
+    seasonalEvent: "v2.3.35",
+    enAnnouncementLabel: "Capability-gated controls, Soulmask EchoPort polish & clean storage paths",
     h1: "Host game servers effortlessly",
     subtitle:
       "Open-source game server panel for 42 multiplayer titles. Host locally on Windows and macOS, or deploy on Linux and NAS with one command.",

@@ -450,8 +450,8 @@ const enMessages: SiteMessages = {
     closeMenu: "Close menu",
   },
   hero: {
-    seasonalEvent: "v2.3.41",
-    enAnnouncementLabel: "Enshrouded & GMod support, same-port relay auto-reconnect & setup guides",
+    seasonalEvent: "v2.3.42",
+    enAnnouncementLabel: "Pre-launch preflight checks, 24h+ same-port relay renewal & live health UI",
     h1: "Host game servers effortlessly",
     subtitle:
       "Open-source game server panel for 42 multiplayer titles. Host locally on Windows and macOS, or deploy on Linux and NAS with one command.",

@@ -15,7 +15,11 @@ function renderInline(text: string, variant: "default" | "callout" = "default"):
       return (
         <strong
           key={idx}
-          className={variant === "callout" ? "font-semibold" : "font-semibold text-[var(--docs-ink)]"}
+          className={
+            variant === "callout"
+              ? "font-medium text-[var(--docs-callout-title-ink)]"
+              : "font-medium text-[var(--docs-ink-strong)]"
+          }
         >
           {part.slice(2, -2)}
         </strong>
@@ -27,8 +31,8 @@ function renderInline(text: string, variant: "default" | "callout" = "default"):
           key={idx}
           className={
             variant === "callout"
-              ? "mx-[0.12em] rounded-md bg-[var(--docs-callout-code-bg)] px-[0.38em] py-[0.12em] font-mono text-[0.84em] text-[var(--docs-callout-code-ink)]"
-              : "mx-[0.12em] rounded-md bg-[var(--docs-bg-code-inline)] px-[0.38em] py-[0.12em] font-mono text-[0.84em] text-[var(--docs-ink-code)]"
+              ? "mx-[0.12em] rounded bg-[var(--docs-callout-code-bg)] px-1.5 py-[1px] font-mono text-[0.85em] text-[var(--docs-callout-code-ink)]"
+              : "mx-[0.12em] rounded border border-[var(--docs-border-code-inline)] bg-[var(--docs-bg-code-inline)] px-1.5 py-[1px] font-mono text-[0.85em] text-[var(--docs-ink-code)]"
           }
         >
           {part.slice(1, -1)}
@@ -82,7 +86,7 @@ export function MarkdownRenderer({
 }) {
   const colon = locale === "en" ? ": " : "：";
   return (
-    <div className="space-y-4 text-[15px] leading-[1.82] text-[var(--docs-ink-body)]">
+    <div className="space-y-4 text-[14.5px] leading-[1.85] text-[var(--docs-ink-body)]">
       {blocks.map((block, idx) => {
         switch (block.type) {
           case "heading":
@@ -91,7 +95,7 @@ export function MarkdownRenderer({
                 <h2
                   key={block.id}
                   id={block.id}
-                  className="scroll-mt-20 border-t border-[var(--docs-border-subtle)] pt-7 text-[20px] font-bold tracking-[-0.015em] text-[var(--docs-ink)] first:border-t-0 first:pt-2"
+                  className="scroll-mt-20 border-t border-[var(--docs-border-subtle)] pt-6 text-[18px] font-semibold tracking-[-0.01em] text-[var(--docs-ink)] first:border-t-0 first:pt-1"
                 >
                   <a href={`#${block.id}`} className="group inline-flex items-center gap-2">
                     <span>{block.text}</span>
@@ -109,7 +113,7 @@ export function MarkdownRenderer({
               <h3
                 key={block.id}
                 id={block.id}
-                className="scroll-mt-20 pt-3 text-[16px] font-semibold tracking-[-0.01em] text-[var(--docs-ink)]"
+                className="scroll-mt-20 pt-3 text-[15.5px] font-semibold tracking-[-0.01em] text-[var(--docs-ink)]"
               >
                 {block.text}
               </h3>
@@ -127,12 +131,15 @@ export function MarkdownRenderer({
 
           case "table":
             return (
-              <div key={idx} className="my-5 overflow-x-auto">
-                <table className="w-full min-w-[520px] border-collapse text-left text-[14px] leading-[1.6]">
+              <div
+                key={idx}
+                className="my-5 overflow-x-auto rounded-lg border border-[var(--docs-border)] bg-[var(--docs-bg-table)]"
+              >
+                <table className="w-full min-w-[480px] border-collapse text-left text-[13.5px] leading-[1.65]">
                   <thead>
-                    <tr className="border-b border-[var(--docs-border)] text-[var(--docs-ink-muted)]">
+                    <tr className="border-b border-[var(--docs-border)] text-[12.5px] text-[var(--docs-ink-muted)]">
                       {block.headers.map((h, hIdx) => (
-                        <th key={hIdx} scope="col" className="py-2.5 pr-4 font-semibold first:pl-0">
+                        <th key={hIdx} scope="col" className="px-3.5 py-2.5 font-medium">
                           {renderInline(h)}
                         </th>
                       ))}
@@ -147,9 +154,9 @@ export function MarkdownRenderer({
                         {row.map((cell, cIdx) => (
                           <td
                             key={cIdx}
-                            className={`py-3 pr-4 align-top first:pl-0 ${
+                            className={`px-3.5 py-2.5 align-top ${
                               cIdx === 0
-                                ? "font-medium text-[var(--docs-ink)]"
+                                ? "font-medium text-[var(--docs-ink-strong)]"
                                 : "text-[var(--docs-ink-body)]"
                             }`}
                           >
@@ -168,7 +175,7 @@ export function MarkdownRenderer({
               children && children.length > 0 ? (
                 <ul className="mt-2 space-y-1.5 pl-0.5">
                   {children.map((sub, subIdx) => (
-                    <li key={subIdx} className="flex items-start gap-2 text-[14.5px] leading-[1.7]">
+                    <li key={subIdx} className="flex items-start gap-2 text-[14px] leading-[1.72]">
                       <span
                         aria-hidden
                         className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full border border-[var(--docs-accent-bullet)]"
@@ -176,7 +183,7 @@ export function MarkdownRenderer({
                       <div className="min-w-0 flex-1">
                         {sub.title ? (
                           <>
-                            <strong className="font-semibold text-[var(--docs-ink)]">
+                            <strong className="font-medium text-[var(--docs-ink-strong)]">
                               {sub.title}
                               {colon}
                             </strong>
@@ -194,19 +201,24 @@ export function MarkdownRenderer({
             if (block.ordered) {
               const startNum = block.start ?? 1;
               return (
-                <ol key={idx} start={startNum} className="my-4 space-y-3.5">
+                <ol key={idx} start={startNum} className="my-4 space-y-3">
                   {block.items.map((item, itemIdx) => (
                     <li key={itemIdx} className="flex items-start gap-3">
-                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--docs-bg-active)] text-xs font-semibold tabular-nums text-[var(--docs-accent)]">
+                      <span className="mt-0.5 inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[var(--docs-bg-active)] text-[11.5px] font-medium tabular-nums text-[var(--docs-accent)]">
                         {startNum + itemIdx}
                       </span>
                       <div className="min-w-0 flex-1">
-                        {item.title && (
-                          <div className="font-semibold text-[var(--docs-ink)]">{item.title}</div>
+                        {item.title ? (
+                          <>
+                            <strong className="font-medium text-[var(--docs-ink-strong)]">
+                              {item.title}
+                              {colon}
+                            </strong>
+                            {renderInline(item.body)}
+                          </>
+                        ) : (
+                          renderInline(item.body)
                         )}
-                        <div className={item.title ? "mt-0.5 text-[var(--docs-ink-body)]" : "text-[var(--docs-ink-body)]"}>
-                          {renderInline(item.body)}
-                        </div>
                         {renderChildren(item.children)}
                       </div>
                     </li>
@@ -220,12 +232,12 @@ export function MarkdownRenderer({
                   <li key={itemIdx} className="flex items-start gap-2.5">
                     <span
                       aria-hidden
-                      className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--docs-accent-bullet)]"
+                      className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--docs-accent-bullet)]"
                     />
                     <div className="min-w-0 flex-1">
                       {item.title ? (
                         <>
-                          <strong className="font-semibold text-[var(--docs-ink)]">
+                          <strong className="font-medium text-[var(--docs-ink-strong)]">
                             {item.title}
                             {colon}
                           </strong>
@@ -271,13 +283,13 @@ export function MarkdownRenderer({
               block.content.length === 1 &&
               block.content[0].type === "paragraph";
             const toneStyle = isWarn
-              ? "border-[var(--docs-callout-warn-border)] bg-[var(--docs-callout-warn-bg)] text-[var(--docs-callout-warn-ink)] [--docs-callout-code-bg:var(--docs-callout-warn-code-bg)] [--docs-callout-code-ink:var(--docs-callout-warn-ink)]"
-              : "border-[var(--docs-callout-info-border)] bg-[var(--docs-callout-info-bg)] text-[var(--docs-callout-info-ink)] [--docs-callout-code-bg:var(--docs-callout-info-code-bg)] [--docs-callout-code-ink:var(--docs-callout-info-ink)]";
+              ? "border-[var(--docs-callout-warn-border)] bg-[var(--docs-callout-warn-bg)] text-[var(--docs-callout-warn-body)] [--docs-callout-title-ink:var(--docs-callout-warn-ink)] [--docs-callout-code-bg:var(--docs-callout-warn-code-bg)] [--docs-callout-code-ink:var(--docs-callout-warn-ink)]"
+              : "border-[var(--docs-callout-info-border)] bg-[var(--docs-callout-info-bg)] text-[var(--docs-callout-info-body)] [--docs-callout-title-ink:var(--docs-callout-info-ink)] [--docs-callout-code-bg:var(--docs-callout-info-code-bg)] [--docs-callout-code-ink:var(--docs-callout-info-ink)]";
 
             return (
               <div
                 key={idx}
-                className={`my-5 flex items-start gap-3 rounded-xl border px-4 py-3.5 text-[14px] leading-[1.68] ${toneStyle}`}
+                className={`my-5 flex items-start gap-3 rounded-lg border px-4 py-3.5 text-[13.5px] leading-[1.7] ${toneStyle}`}
               >
                 <Icon
                   className={`mt-0.5 h-4 w-4 shrink-0 ${
@@ -287,34 +299,34 @@ export function MarkdownRenderer({
                 />
                 {isCompact && block.content[0].type === "paragraph" ? (
                   <div className="min-w-0 flex-1">
-                    <span className="font-semibold">
+                    <span className="font-medium text-[var(--docs-callout-title-ink)]">
                       {renderInline(block.title, "callout")}
                       {colon}
                     </span>
                     {renderInline(block.content[0].text, "callout")}
                   </div>
                 ) : (
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <div className="font-semibold leading-snug">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="font-medium leading-snug text-[var(--docs-callout-title-ink)]">
                       {renderInline(block.title, "callout")}
                     </div>
                     {block.content.map((part, pIdx) =>
                       part.type === "paragraph" ? (
-                        <p key={pIdx} className="leading-[1.7] opacity-95">
+                        <p key={pIdx} className="leading-[1.7]">
                           {renderInline(part.text, "callout")}
                         </p>
                       ) : (
                         <ul key={pIdx} className="space-y-1.5 pt-0.5">
                           {part.items.map((item, liIdx) => (
-                            <li key={liIdx} className="flex items-start gap-2 leading-[1.65]">
+                            <li key={liIdx} className="flex items-start gap-2 leading-[1.68]">
                               <span
                                 aria-hidden
-                                className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"
+                                className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-45"
                               />
                               <div className="min-w-0 flex-1">
                                 {item.title ? (
                                   <>
-                                    <strong className="font-semibold">
+                                    <strong className="font-medium text-[var(--docs-callout-title-ink)]">
                                       {item.title}
                                       {colon}
                                     </strong>

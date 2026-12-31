@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { SITE_THEME_INIT_SCRIPT } from "./lib/theme";
 import { buildLocaleAlternates, DEFAULT_LOCALE } from "./lib/i18n/config";

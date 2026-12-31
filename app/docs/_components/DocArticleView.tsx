@@ -21,10 +21,10 @@ export function DocArticleView({
   return (
     <div className="flex items-start justify-center gap-10 px-5 py-8 sm:px-10 lg:py-10">
       <article className="min-w-0 w-full max-w-[720px]">
-        <div className="mb-3 flex items-center gap-1.5 text-[13px] font-medium text-[var(--docs-ink-subtle)]">
+        <div className="mb-3 flex items-center gap-1.5 text-[12.5px] font-medium tracking-[0.01em] text-[var(--docs-ink-subtle)]">
           <span>{doc.groupTitle}</span>
-          <span aria-hidden>/</span>
-          <span className="text-[var(--docs-ink-body)]">{doc.title}</span>
+          <span aria-hidden className="opacity-60">/</span>
+          <span className="text-[var(--docs-ink-muted)]">{doc.title}</span>
         </div>
 
         {doc.isFallbackLocale && t.docs.fallbackBannerTitle && (
@@ -40,12 +40,12 @@ export function DocArticleView({
         )}
 
         <header className="mb-7 border-b border-[var(--docs-border-subtle)] pb-6">
-          <h1 className="text-[28px] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--docs-ink)] sm:text-[32px]">
+          <h1 className="text-[28px] font-semibold leading-[1.28] tracking-[-0.02em] text-[var(--docs-ink)] sm:text-[30px]">
             {doc.title}
           </h1>
 
           {doc.description && (
-            <p className="mt-3 text-[15px] leading-[1.75] text-[var(--docs-ink-muted)]">
+            <p className="mt-2.5 text-[15px] leading-[1.75] text-[var(--docs-ink-muted)]">
               {doc.description}
             </p>
           )}

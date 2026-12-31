@@ -37,7 +37,7 @@ const STAGE_SLIDES: StageSlide[] = [
     gameLabel: "饥荒联机版 · 网页寻宝",
     shortTitle: "全岛寻宝地图",
     title: "全岛实景寻宝地图",
-    description: `4K 全岛点位标记与前 ${EVENT_CONFIG.latestDay} 天每日皮肤奖励，支持油猴雷达实时定位。`,
+    description: `4K 全岛点位标记与${EVENT_CONFIG.latestDay >= EVENT_CONFIG.totalDays ? "全" : "前"} ${EVENT_CONFIG.latestDay} 天每日皮肤奖励，支持油猴雷达实时定位。`,
     ctaLabel: "立即进入寻宝地图",
     href: LATEST_FINDERS_FEAST_HREF,
     ctaStyle: "cobalt",

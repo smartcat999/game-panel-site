@@ -5,8 +5,10 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import LogoMark from "@/app/components/LogoMark";
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Compass,
   Crosshair,
   ExternalLink,
@@ -55,7 +57,18 @@ export function InteractivePinMapModal({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [noteExpanded, setNoteExpanded] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchRef = useRef({
+    active: false,
+    startDist: 1,
+    startZoom: 1,
+    startMidX: 0,
+    startMidY: 0,
+    origPanX: 0,
+    origPanY: 0,
+  });
 
   const dragRef = useRef({
     active: false,
@@ -127,7 +140,7 @@ export function InteractivePinMapModal({
       setZoom(1);
       setPan({ x: 0, y: 0 });
       setActiveIndex(null);
-      setNoteExpanded(false);
+      setMobileSheetOpen(false);
     },
     [onSelectDay]
   );
@@ -196,6 +209,25 @@ export function InteractivePinMapModal({
     (e: React.PointerEvent<HTMLDivElement>) => {
       if ((e.target as HTMLElement).closest("button")) return;
       e.currentTarget.setPointerCapture(e.pointerId);
+      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointersRef.current.size === 2) {
+        const pts = Array.from(pointersRef.current.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        pinchRef.current = {
+          active: true,
+          startDist: dist,
+          startZoom: zoom,
+          startMidX: (pts[0].x + pts[1].x) / 2,
+          startMidY: (pts[0].y + pts[1].y) / 2,
+          origPanX: pan.x,
+          origPanY: pan.y,
+        };
+        dragRef.current.active = false;
+        setIsDragging(true);
+        return;
+      }
+
       dragRef.current = {
         active: true,
         pointerId: e.pointerId,
@@ -206,12 +238,37 @@ export function InteractivePinMapModal({
       };
       setIsDragging(true);
     },
-    [pan.x, pan.y]
+    [pan.x, pan.y, zoom]
   );
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!dragRef.current.active) return;
+      if (pointersRef.current.has(e.pointerId)) {
+        pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (pinchRef.current.active && pointersRef.current.size === 2) {
+        const pts = Array.from(pointersRef.current.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        const nextZoom = Math.max(
+          1,
+          Math.min(4.5, Number((pinchRef.current.startZoom * (dist / pinchRef.current.startDist)).toFixed(2)))
+        );
+        const ratio = nextZoom / pinchRef.current.startZoom;
+        const dx = midX - pinchRef.current.startMidX;
+        const dy = midY - pinchRef.current.startMidY;
+        setZoom(nextZoom);
+        setPan(
+          nextZoom <= 1.02
+            ? { x: 0, y: 0 }
+            : clampPan(pinchRef.current.origPanX * ratio + dx, pinchRef.current.origPanY * ratio + dy, nextZoom)
+        );
+        return;
+      }
+
+      if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
       const dx = e.clientX - dragRef.current.startX;
       const dy = e.clientY - dragRef.current.startY;
       setPan(clampPan(dragRef.current.origPanX + dx, dragRef.current.origPanY + dy, zoom));
@@ -219,14 +276,35 @@ export function InteractivePinMapModal({
     [clampPan, zoom]
   );
 
-  const endDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current.active) return;
-    if (e.currentTarget.hasPointerCapture(dragRef.current.pointerId)) {
-      e.currentTarget.releasePointerCapture(dragRef.current.pointerId);
-    }
-    dragRef.current.active = false;
-    setIsDragging(false);
-  }, []);
+  const endDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      pointersRef.current.delete(e.pointerId);
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+
+      if (pointersRef.current.size < 2) {
+        pinchRef.current.active = false;
+      }
+
+      if (pointersRef.current.size === 1) {
+        const [remId, remPt] = Array.from(pointersRef.current.entries())[0];
+        dragRef.current = {
+          active: true,
+          pointerId: remId,
+          startX: remPt.x,
+          startY: remPt.y,
+          origPanX: pan.x,
+          origPanY: pan.y,
+        };
+        return;
+      }
+
+      dragRef.current.active = false;
+      setIsDragging(false);
+    },
+    [pan.x, pan.y]
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -251,7 +329,7 @@ export function InteractivePinMapModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/84 p-1.5 backdrop-blur-md sm:p-3 md:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/84 p-0 backdrop-blur-md sm:p-3 md:p-5"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.97, y: 8 }}
@@ -259,7 +337,7 @@ export function InteractivePinMapModal({
         exit={{ opacity: 0, scale: 0.97, y: 6 }}
         transition={{ duration: 0.18 }}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[94dvh] w-full max-w-[1260px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0c121d] text-[#f3f0e8] shadow-2xl sm:h-[90dvh] sm:rounded-3xl"
+        className="flex h-[100dvh] w-full max-w-[1260px] flex-col overflow-hidden rounded-none border-0 bg-[#0c121d] text-[#f3f0e8] shadow-2xl sm:h-[90dvh] sm:rounded-3xl sm:border sm:border-white/15"
       >
         {/* Top Control Bar */}
         <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-white/10 bg-[#0e1522] px-2.5 py-2 sm:gap-2 sm:px-4 sm:py-2.5">
@@ -528,12 +606,16 @@ export function InteractivePinMapModal({
             </div>
           </div>
 
-          {/* Right Coordinate Navigator Sidebar (Bottom Sheet on Mobile) */}
-          <aside className="flex h-[46%] min-h-[250px] max-h-[380px] w-full shrink-0 flex-col overflow-hidden border-t border-white/10 bg-[#0e1522] md:h-auto md:max-h-none md:min-h-0 md:w-[310px] md:border-t-0 md:border-l">
-            <div className="shrink-0 border-b border-white/10 px-3 py-2.5 md:p-4">
+          {/* Right Coordinate Navigator Sidebar (Collapsible Clean Bottom Sheet on Mobile) */}
+          <aside
+            className={`flex w-full shrink-0 flex-col overflow-hidden border-t border-white/10 bg-[#0e1522] transition-[height,max-height] duration-200 md:h-auto md:max-h-none md:w-[310px] md:border-t-0 md:border-l ${
+              mobileSheetOpen ? "h-[58dvh] max-h-[520px]" : "h-auto"
+            }`}
+          >
+            <div className="shrink-0 border-b border-white/10 px-3.5 py-2.5 md:p-4">
               <div className="flex items-center gap-2.5 md:gap-3">
                 {quest.rewardImage && (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#f0ad42]/35 bg-[#171c28] p-1 md:h-12 md:w-12 md:p-1.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#f0ad42]/35 bg-[#171c28] p-1 md:h-12 md:w-12 md:p-1.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={quest.rewardImage}
@@ -550,39 +632,53 @@ export function InteractivePinMapModal({
                     {quest.reward}
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheetOpen((prev) => !prev)}
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 text-[11px] font-semibold text-[#e2e8f0] active:bg-white/15 md:hidden"
+                >
+                  <span>{mobileSheetOpen ? "收起" : "列表与攻略"}</span>
+                  {mobileSheetOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setNoteExpanded((prev) => !prev)}
-                className="mt-1.5 block w-full text-left md:pointer-events-none md:mt-2.5"
+              {/* Active target subtitle on collapsed mobile so map stays clean & wide */}
+              {!mobileSheetOpen && activeIndex !== null && numberedTargets[activeIndex] && (
+                <div className="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-[#38bdf8]/12 px-2.5 py-1 text-[11px] text-[#bae6fd] md:hidden">
+                  <span className="truncate font-semibold">
+                    {getTargetTitle(numberedTargets[activeIndex].target, numberedTargets[activeIndex].displayNum)}
+                  </span>
+                  <span className="shrink-0 font-mono text-[10px] opacity-85">
+                    {numberedTargets[activeIndex].target.x.toFixed(0)}%, {numberedTargets[activeIndex].target.y.toFixed(0)}%
+                  </span>
+                </div>
+              )}
+
+              <p
+                className={`mt-2 text-xs leading-5 text-[#9eb0c7] ${
+                  mobileSheetOpen ? "block max-h-28 overflow-y-auto pr-1" : "hidden md:block"
+                }`}
               >
-                <p
-                  className={`text-[11px] leading-4 text-[#9eb0c7] md:text-xs md:leading-5 ${
-                    noteExpanded ? "" : "line-clamp-2 md:line-clamp-none"
-                  }`}
-                >
-                  {quest.note}
-                </p>
-              </button>
+                {quest.note}
+              </p>
 
               {/* Stepper controls */}
-              <div className="mt-2 flex items-center gap-2 md:mt-3">
+              <div className="mt-2.5 flex items-center gap-2 md:mt-3">
                 <button
                   type="button"
                   onClick={() => stepTarget(-1)}
-                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full border border-white/12 bg-white/[0.04] text-xs font-semibold text-[#e2e8f0] hover:border-[#f0ad42]"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full border border-white/12 bg-white/[0.04] text-xs font-semibold text-[#e2e8f0] hover:border-[#f0ad42] md:h-8"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>上一个</span>
                 </button>
-                <span className="min-w-[54px] text-center text-xs font-bold tabular-nums text-[#f7cb75]">
+                <span className="min-w-[56px] text-center text-xs font-bold tabular-nums text-[#f7cb75]">
                   {activeIndex === null ? `共 ${targets.length} 处` : `${activeIndex + 1} / ${targets.length}`}
                 </span>
                 <button
                   type="button"
                   onClick={() => stepTarget(1)}
-                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[#f0ad42] text-xs font-bold text-[#110d08] hover:brightness-110"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full bg-[#f0ad42] text-xs font-bold text-[#110d08] hover:brightness-110 md:h-8"
                 >
                   <span>下一个</span>
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -590,8 +686,12 @@ export function InteractivePinMapModal({
               </div>
             </div>
 
-            {/* Clickable Numbered Coordinate List */}
-            <div className="dark-scrollbar min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2.5 md:p-3">
+            {/* Clickable Numbered Coordinate List (Hidden on Mobile until Expanded so Map gets ~70% Viewport!) */}
+            <div
+              className={`dark-scrollbar min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2.5 md:block md:p-3 ${
+                mobileSheetOpen ? "block" : "hidden"
+              }`}
+            >
               {numberedTargets.map(({ target, idx, displayNum }) => {
                 const isSelected = activeIndex === idx;
                 const isTool = target.kind === "tool";
@@ -599,7 +699,10 @@ export function InteractivePinMapModal({
                   <button
                     key={`${quest.day}-list-${idx}`}
                     type="button"
-                    onClick={() => focusTarget(idx, Math.max(zoom, 2.6))}
+                    onClick={() => {
+                      focusTarget(idx, Math.max(zoom, 2.6));
+                      setMobileSheetOpen(false);
+                    }}
                     className={`flex w-full items-center justify-between rounded-xl border px-2.5 py-2 text-left text-xs transition md:px-3 ${
                       isSelected
                         ? "border-[#38bdf8] bg-[#38bdf8]/16 text-white"
@@ -636,7 +739,7 @@ export function InteractivePinMapModal({
               })}
             </div>
 
-            <div className="shrink-0 space-y-2 border-t border-white/10 px-3 py-2.5 md:p-3">
+            <div className="shrink-0 space-y-2 border-t border-white/10 px-3.5 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:p-3">
               <div className="flex items-center gap-2">
                 <a
                   href={EVENT_CONFIG.officialUrl}
@@ -660,7 +763,7 @@ export function InteractivePinMapModal({
               </div>
               <Link
                 href="/"
-                className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.025] px-2.5 py-1.5 text-[11px] text-[#9fb0c7] transition hover:border-[#f0ad42]/45 hover:text-[#ffd98f]"
+                className={`${mobileSheetOpen ? "flex" : "hidden md:flex"} items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.025] px-2.5 py-1.5 text-[11px] text-[#9fb0c7] transition hover:border-[#f0ad42]/45 hover:text-[#ffd98f]`}
               >
                 <span className="inline-flex items-center gap-1.5 truncate">
                   <LogoMark className="h-3.5 w-3.5 shrink-0" />

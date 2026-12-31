@@ -231,37 +231,59 @@ export default function FindersFeastSubPage() {
           <button
             type="button"
             onClick={() => openModal("vault")}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 h-9 px-2 max-[360px]:h-8 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:px-3.5"
+            className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:inline-flex"
           >
             <Gift className="h-3.5 w-3.5 shrink-0 text-[#f0ad42]" />
-            <span className="max-sm:sr-only md:hidden">福利</span>
+            <span className="md:hidden">福利</span>
             <span className="hidden md:inline">额外福利</span>
           </button>
           <button
             type="button"
             onClick={() => openModal("radar")}
             data-umami-event="open-feast-radar"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 h-9 px-2 max-[360px]:h-8 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:px-3.5"
+            className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#0e1420]/75 px-3.5 font-semibold whitespace-nowrap text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 sm:inline-flex"
           >
             <Radar className="h-3.5 w-3.5 shrink-0 text-[#7cc6f7]" />
             <span className="hidden md:inline">雷达脚本</span>
-            <span className="max-sm:sr-only md:hidden">雷达</span>
+            <span className="md:hidden">雷达</span>
           </button>
           <button
             type="button"
             popoverTarget="feast-more"
             aria-label="更多入口"
-            className="grid size-9 max-[360px]:size-8 place-items-center rounded-full border border-white/15 bg-[#0e1420]/75 lg:hidden"
+            className="grid size-8 place-items-center rounded-full border border-white/15 bg-[#0e1420]/75 text-[#dce4f0] backdrop-blur-md transition hover:border-white/40 hover:text-white sm:size-9 lg:hidden"
           >
-            <Ellipsis className="size-5" />
+            <Ellipsis className="size-4 sm:size-5" />
           </button>
-          <div id="feast-more" popover="auto" className="fixed inset-auto top-14 right-3 m-0 rounded-2xl border border-white/15 bg-[#101724] p-4 text-white shadow-xl [&_a]:min-h-10">
-            <Link href="/tools/live2d" className="flex items-center gap-2 font-semibold">
-              <Sparkles className="size-4 text-[#c084fc]" />
-              镭射卡
+          <div id="feast-more" popover="auto" className="fixed inset-auto top-14 right-3 m-0 w-48 rounded-2xl border border-white/15 bg-[#101724]/95 p-2 text-white shadow-2xl backdrop-blur-xl">
+            <button
+              type="button"
+              onClick={() => {
+                (document.getElementById("feast-more") as HTMLElement & { hidePopover?: () => void })?.hidePopover?.();
+                openModal("vault");
+              }}
+              className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-xs font-semibold text-[#eef3fb] transition hover:bg-white/8 sm:hidden"
+            >
+              <Gift className="size-4 shrink-0 text-[#f0ad42]" />
+              <span>额外福利点数</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                (document.getElementById("feast-more") as HTMLElement & { hidePopover?: () => void })?.hidePopover?.();
+                openModal("radar");
+              }}
+              className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-xs font-semibold text-[#eef3fb] transition hover:bg-white/8 sm:hidden"
+            >
+              <Radar className="size-4 shrink-0 text-[#7cc6f7]" />
+              <span>电脑雷达脚本</span>
+            </button>
+            <Link href="/tools/live2d" className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-[#eef3fb] transition hover:bg-white/8">
+              <Sparkles className="size-4 shrink-0 text-[#c084fc]" />
+              <span>角色镭射卡</span>
             </Link>
-            <Link href="/" className="mt-1 flex items-center gap-2 border-t border-white/10 pt-2 text-xs font-semibold text-[#cbd5e1] hover:text-white">
-              返回 GamePanel 首页
+            <Link href="/" className="mt-1 flex min-h-10 items-center gap-2.5 border-t border-white/10 px-3 pt-1 text-xs font-semibold text-[#cbd5e1] transition hover:text-white">
+              <span>返回 GamePanel 首页</span>
             </Link>
           </div>
           <Link
@@ -277,20 +299,20 @@ export default function FindersFeastSubPage() {
       </WinterEventHeader>
 
       {/* 2. FOCUSED FLOATING QUEST CARD (Real Klei Sprite + Real Annotated Map + Single Official CTA, Zero Claim State!) */}
-      <main className="pointer-events-none relative z-20 mx-auto flex w-full max-w-[1360px] flex-1 items-end justify-center px-3 pb-3 md:items-center md:justify-end md:px-10 md:pb-0">
-        <div className="pointer-events-auto w-full max-w-[412px] rounded-3xl border border-white/15 bg-[#0c111b]/90 p-4 md:p-5 shadow-2xl backdrop-blur-xl">
+      <main className="pointer-events-none relative z-20 mx-auto flex w-full max-w-[1360px] flex-1 items-end justify-center px-3 pb-2.5 md:items-center md:justify-end md:px-10 md:pb-0">
+        <div className="pointer-events-auto w-full max-w-[412px] rounded-2xl border border-white/15 bg-[#0c111b]/88 p-3.5 shadow-2xl backdrop-blur-xl sm:rounded-3xl md:p-5">
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="inline-block rounded-full bg-[#f0ad42]/20 px-3 py-1 text-xs font-bold text-[#f7cb75]">
+            <div className="min-w-0">
+              <span className="inline-block rounded-full bg-[#f0ad42]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#f7cb75] md:px-3 md:py-1 md:text-xs">
                 {currentQuest.dateLabel} · 第 {currentQuest.day} 日
               </span>
-              <h1 className="mt-1.5 text-balance font-serif text-2xl md:text-3xl font-black text-[#faf5ea]">
+              <h1 className="mt-1 text-balance font-serif text-xl font-black text-[#faf5ea] sm:text-2xl md:mt-1.5 md:text-3xl">
                 {currentQuest.reward}
               </h1>
             </div>
 
             {currentQuest.rewardImage && (
-              <div className="flex size-16 shrink-0 md:size-20 items-center justify-center rounded-2xl border border-[#f0ad42]/35 bg-gradient-to-b from-[#201912] to-[#111520] p-2 shadow-[0_8px_24px_rgba(240,173,66,0.18)]">
+              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-[#f0ad42]/35 bg-gradient-to-b from-[#201912] to-[#111520] p-1.5 shadow-[0_8px_24px_rgba(240,173,66,0.18)] sm:size-16 md:size-20 md:p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={currentQuest.rewardImage}
@@ -301,7 +323,7 @@ export default function FindersFeastSubPage() {
             )}
           </div>
 
-          <p className="mt-2 min-h-10 text-pretty text-sm font-semibold text-[#e6edf7]">
+          <p className="mt-1.5 line-clamp-2 text-pretty text-xs leading-5 font-medium text-[#dce5f2] sm:text-sm md:mt-2 md:line-clamp-none md:min-h-10 md:font-semibold">
             {currentQuest.target}
           </p>
 
@@ -311,9 +333,9 @@ export default function FindersFeastSubPage() {
               type="button"
               onClick={() => openModal("annotated")}
               data-umami-event="open-feast-pinmap"
-              className="group mt-3 flex w-full items-center gap-4 text-left"
+              className="group mt-2.5 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-left transition hover:border-[#f0ad42]/45 sm:mt-3 sm:gap-4 sm:border-0 sm:bg-transparent sm:p-0"
             >
-              <div className="relative aspect-square w-[40%] max-w-36 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black">
+              <div className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-black sm:w-[40%] sm:max-w-36 sm:rounded-xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={EVENT_CONFIG.fullMapImage}
@@ -334,10 +356,10 @@ export default function FindersFeastSubPage() {
               </div>
 
               <div className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#faf5ea]">今日寻宝地图</span>
-                <span className="mt-1 block text-xs text-[#b5c3d8]">已标出 {currentQuest.targets.length} 处点位</span>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#f7cb75] group-hover:underline">
-                  查看全图 <ChevronRight className="size-4" />
+                <span className="block text-sm font-bold text-[#faf5ea]">4K 全岛点位图</span>
+                <span className="mt-0.5 block text-xs text-[#b5c3d8]">已标出 {currentQuest.targets.length} 处点位 · 支持双指缩放</span>
+                <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#f7cb75] group-hover:underline sm:mt-3 sm:text-sm">
+                  点击展开全图 <ChevronRight className="size-4" />
                 </span>
               </div>
             </button>
@@ -391,7 +413,7 @@ export default function FindersFeastSubPage() {
             title="上一天 (←)"
             disabled={selectedDay <= 1}
             onClick={() => selectDay((d) => Math.max(1, d - 1))}
-            className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition-[background-color,color,opacity] duration-150 hover:bg-white/8 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent"
+            className="hidden h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition-[background-color,color,opacity] duration-150 hover:bg-white/8 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent sm:inline-flex"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -439,7 +461,7 @@ export default function FindersFeastSubPage() {
             title="下一天 (→)"
             disabled={selectedDay >= EVENT_CONFIG.unlockedDays}
             onClick={() => selectDay((d) => Math.min(EVENT_CONFIG.unlockedDays, d + 1))}
-            className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition-[background-color,color,opacity] duration-150 hover:bg-white/8 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent"
+            className="hidden h-9 w-8 shrink-0 items-center justify-center rounded-xl text-[#cbd5e1] transition-[background-color,color,opacity] duration-150 hover:bg-white/8 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent sm:inline-flex"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

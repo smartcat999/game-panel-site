@@ -27,7 +27,7 @@ GamePanel Desktop 专为普通玩家设计：不需要安装 Docker、不需要�
 
 ![GamePanel Desktop 我的房间主界面，支持多款游戏房间一键启停与常用房间快捷切换](/docs/screenshots/desktop-rooms-latest.jpg)
 
-2. **自动扫描本机游戏**：在左侧 **「游戏库」** 中点击 **「+ 添加游戏」**，桌面端会自动扫描本机 Steam 安装目录中的游戏与专用服务端，核对路径即可一键入库。
+2. **自动扫描或一键下载专服**：在左侧 **「游戏库」** 中点击 **「+ 添加游戏」**，桌面端既会自动扫描本机 Steam 已安装的专服，也支持通过内置匿名 SteamCMD 一键下载并入库（顶部可自选 D 盘等下载位置，随时可在 **「设置 → 存储 → 管理」** 中跨盘无损迁移或清理专服）。
 
 ![GamePanel Desktop 游戏库界面，集中管理本机已添加的 Steam 专用服务端](/docs/screenshots/desktop-game-library.jpg)
 
@@ -88,7 +88,7 @@ GamePanel Desktop 原生内置 **17 款** 热门联机游戏的专用服务端�
 2. **一键放行 Windows 防火墙**：若地址旁出现黄色「放行端口」按钮，点一下即可自动添加入站放行规则。
 3. **一键复制进服**：点击地址自动复制连接地址或直连指令，发给朋友即可加入。
 
-![房间概览中的联机地址切换菜单，支持一键刷新组网网卡与直达联机指引](/docs/screenshots/desktop-network-menu.png)
+![房间概览中的联机网络切换菜单，支持局域网与 Tailscale 等组网网卡切换、防火墙状态查看与直连引导](/docs/screenshots/desktop-network-menu-latest.jpg)
 
 > [!NOTE]
 > 需要与外地朋友免费联机，请前往 [虚拟局域网组网](/docs/networking/mesh-vpn) 获取国内可直连的 EasyTier / 蒲公英 / Radmin VPN 下载与配置步骤。

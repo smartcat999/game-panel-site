@@ -41,7 +41,7 @@ export const ALL_SUPPORTED_GAMES: SupportedGameItem[] = [
   { id: "garrys-mod", name: "盖瑞模组", enName: "Garry's Mod", category: "sandbox", hasMods: true },
   { id: "unturned-dedicated", name: "未转变者", enName: "Unturned", category: "survival", hasMods: true },
   { id: "ets2-dedicated", name: "欧洲卡车模拟 2", enName: "Euro Truck Simulator 2", category: "simulation", hasMods: false },
-  { id: "soulmask-dedicated", name: "灵魂面甲", enName: "Soulmask", category: "survival", hasMods: true },
+  { id: "soulmask-dedicated", name: "灵魂面甲", enName: "Soulmask", category: "survival", hasMods: true, docHref: "/docs/games/soulmask" },
   { id: "enshrouded-dedicated", name: "雾锁王国", enName: "Enshrouded", category: "survival", hasMods: false },
   { id: "vrising-dedicated", name: "夜族崛起", enName: "V Rising", category: "survival", hasMods: true },
   { id: "necesse-dedicated", name: "奈斯启示录", enName: "Necesse", category: "sandbox", hasMods: true },

@@ -24,7 +24,7 @@ GamePanel Desktop lets you run dedicated game servers directly on your Windows o
 
 ![GamePanel Desktop rooms view for quick start/stop management](/docs/screenshots/desktop-rooms-latest.jpg)
 
-2. **Scan installed Steam games**: Open **Game Library** in the sidebar and click **+ Add Game**. Desktop scans your local Steam libraries for supported games and dedicated servers automatically.
+2. **Scan or one-click install dedicated servers**: Open **Game Library** in the sidebar and click **+ Add Game**. Desktop scans your local Steam libraries automatically and also supports one-click dedicated server downloads via built-in anonymous SteamCMD (choose your preferred download drive at the top, or migrate/clean servers anytime under **Settings → Storage → Manage**).
 
 ![GamePanel Desktop game library managing local Steam dedicated servers](/docs/screenshots/desktop-game-library.jpg)
 
@@ -80,7 +80,7 @@ GamePanel Desktop natively supports **17 popular multiplayer titles** with visua
 2. **Allow Windows Firewall access**: If a yellow **Allow Port** button appears beside the address, click it to add the inbound Windows Firewall rule and clean up any stale block rules.
 3. **Copy and share**: Click the address pill to copy the `IP:Port` or in-game connect command and send it to your friends.
 
-![Multi-network address selector menu in GamePanel Desktop](/docs/screenshots/desktop-network-menu.png)
+![Multi-network address switcher menu in GamePanel Desktop showing LAN, Tailscale, firewall status, and direct-connect hint](/docs/screenshots/desktop-network-menu-latest.jpg)
 
 > [!NOTE]
 > Playing with friends outside your local network? See [Connection Modes](/en/docs/networking/overview) to compare Mesh VPN, direct IPv6, and Public Relay.

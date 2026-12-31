@@ -48,13 +48,24 @@ If the room has a password, pass it as the third argument: `c_connect("192.168.2
 2. Enter `IP:Port` (for example `192.168.2.8:8211`) in the bottom direct-connect box.
 3. If the server requires a password, check **Enter Password** before clicking **Connect**.
 
+### Soulmask
+
+1. On the room **Overview** tab in GamePanel Desktop, open the network selector beside **Join Address**, choose **LAN** (or your Mesh VPN adapter such as Tailscale), and confirm **Firewall allowed** is green.
+
+![GamePanel Desktop network switcher showing LAN, Tailscale, and active Windows Firewall status](/docs/screenshots/desktop-network-menu-latest.jpg)
+
+2. Open Soulmask → **Online Game → Server Selection**, and click **Direct Connect** at the bottom (LAN, Mesh VPN, and Public Relay servers connect directly and do not appear in the in-game Private Servers list).
+3. Enter the **IP** in the left field (for example `192.168.2.8`, or `127.0.0.1` on the host PC) and the **Port** (`8777` by default) in the right field, enter the password if set, and click **Confirm**. See the full [Soulmask guide](/en/docs/games/soulmask) for setup and storage tips.
+
+![Soulmask in-game Direct Connect dialog with IP on the left and port 8777 on the right](/docs/screenshots/soulmask-direct-connect.jpg)
+
 ### Other supported games
 
 | Game | Default Port | How friends join |
 |---|---|---|
 | **Valheim** | `2456/UDP` | Join Game → Add Server → enter `IP:2456` |
 | **V Rising** | `9876/UDP` | Play → Online Play → Direct Connect to `IP:9876` |
-| **Soulmask** | `8777/UDP` | Online Game → Direct Connect to `IP:8777` |
+| **Soulmask** | `8777/UDP` | Online Game → Direct Connect → enter IP and port `8777` (see guide above) |
 | **7 Days to Die** | `26900/UDP+TCP` | Join a Game → Connect to IP → enter IP and port `26900` |
 | **Project Zomboid** | `16261/UDP` | Join → fill IP, port `16261`, username & password → Save & Join |
 | **Satisfactory** | `7777/UDP+TCP` | Server Manager → Add Server → enter IP and port `7777` |

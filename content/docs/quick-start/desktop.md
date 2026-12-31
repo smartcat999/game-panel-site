@@ -70,11 +70,11 @@ GamePanel Desktop 原生内置 **17 款** 热门联机游戏的专用服务端�
 | **夜族崛起（V Rising）** | `9876/UDP` | Windows | Thunderstore / BepInEx | 支持（`save-data`） |
 | **灵魂面甲（Soulmask）** | `8777/UDP` | Windows | Steam 创意工坊 | 支持（`world.db`） |
 | **英灵神殿（Valheim）** | `2456/UDP` | Windows | Thunderstore / BepInEx | 支持（`.fwl` + `.db`） |
-| **七日杀（7 Days to Die）** | `26900/UDP+TCP` | Windows / macOS | 云端模组库（`userdata/Mods`） | 支持（`main.ttw`） |
-| **僵尸毁灭工程（Project Zomboid）** | `16261–16262/UDP` | Windows / macOS | Steam 创意工坊 | 支持（`Zomboid/Saves`） |
+| **七日杀（7 Days to Die）** | `26900/UDP+TCP` | Windows / macOS | 云端模组库（`userdata/Mods`） | [图文教程](/docs/games/seven-days-to-die) |
+| **僵尸毁灭工程（Project Zomboid）** | `16261–16262/UDP` | Windows / macOS | Steam 创意工坊 | [图文教程](/docs/games/project-zomboid) |
 | **护核纪元（Core Keeper）** | `27015/UDP` | Windows | Thunderstore 模组 | 支持（`.world.gzip`） |
 | **幸福工厂（Satisfactory）** | `7777/UDP+TCP` | Windows | 云端 SML 模组库 | 支持（`.sav`） |
-| **求生之路 2（Left 4 Dead 2）** | `27015/UDP` | Windows | Steam 创意工坊（`.vpk`） | 配置/插件同步 |
+| **求生之路 2（Left 4 Dead 2）** | `27015/UDP` | Windows | Steam 创意工坊（`.vpk`） | [图文教程](/docs/games/left-4-dead-2) |
 | **腐蚀（Rust）** | `28015/UDP` | Windows | uMod / Oxide 插件 | 支持（`.sav`） |
 | **方舟：生存进化（ARK）** | `7777–7778/UDP` | Windows | Steam 创意工坊 | 支持（`.ark`） |
 | **反恐精英 2（CS2）** | `27015/UDP` | Windows | 云端插件库（Metamod / CSS） | 配置/插件同步 |
@@ -82,7 +82,20 @@ GamePanel Desktop 原生内置 **17 款** 热门联机游戏的专用服务端�
 > [!TIP]
 > 标为仅限 Windows 的游戏是因为官方 Steam 专用服务端未提供 macOS 原生版本；如在 macOS 或 Linux 上托管这些游戏，推荐使用 [Linux / NAS 部署（GamePanel Lite）](/docs/quick-start/lite-deploy)。
 
-## 五、复制联机地址并放行端口
+## 五、专服多盘存储与跨盘迁移
+
+不少热门游戏专服体积都在 **5–15 GB**（如求生之路 2 约 9 GB、僵毁约 6.7 GB、灵魂面甲约 5.5 GB），为避免把系统 C 盘撑满，桌面端提供了完整的多盘下载与无损迁移能力：
+
+1. **下载前自选硬盘**：在 **「游戏库 → + 添加游戏」** 弹窗顶部可直接切换或新增 **「专服下载位置」**（如 `D:\GamePanel`），后续通过内置匿名 SteamCMD 安装的专服都会直接写入该目录。
+2. **随时一键跨盘迁移**：打开左下角 **「设置 → 存储 → 管理」** 进入 **「专服存储总览」**：
+   - 顶部彩色分段条直观展示已安装各款专服的空间占用与当前路径；
+   - 点击任意专服右侧的 **「迁移」**，弹窗会自动扫描本机其他可用磁盘并实时校验剩余空间（空间不足的盘会直接标红拦截），确认后支持随时悬停取消；
+   - 迁移完成后会自动同步 **游戏库路径** 以及所有**已停服房间**的启动路径，无需重新创建房间或重新导入存档。
+3. **安全清理释放空间**：不再游玩的专服点击 **「清理」** 并经气泡二次确认即可安全删除专服文件（不会误删你的房间存档备份）。
+
+![GamePanel Desktop 专服存储总览弹窗：支持按盘符查看空间占用、新增默认下载目录以及校验剩余空间后一键跨盘迁移](/docs/screenshots/desktop-server-storage-migrate.jpg)
+
+## 六、复制联机地址并放行端口
 
 1. **选择当前网络**：在房间「概览」的「联机地址」行，桌面端会自动识别本机局域网、`EasyTier`、`蒲公英`、`Radmin VPN`、`Tailscale`、`ZeroTier` 及 `公网 IPv6` 地址。
 2. **一键放行 Windows 防火墙**：若地址旁出现黄色「放行端口」按钮，点一下即可自动添加入站放行规则。

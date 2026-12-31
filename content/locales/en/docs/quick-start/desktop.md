@@ -62,17 +62,30 @@ GamePanel Desktop natively supports **17 popular multiplayer titles** with visua
 | **V Rising** | `9876/UDP` | Windows | Thunderstore / BepInEx | Yes (`save-data`) |
 | **Soulmask** | `8777/UDP` | Windows | Steam Workshop | Yes (`world.db`) |
 | **Valheim** | `2456/UDP` | Windows | Thunderstore / BepInEx | Yes (`.fwl` + `.db`) |
-| **7 Days to Die** | `26900/UDP+TCP` | Windows / macOS | Cloud mods (`userdata/Mods`) | Yes (`main.ttw`) |
-| **Project Zomboid** | `16261–16262/UDP` | Windows / macOS | Steam Workshop | Yes (`Zomboid/Saves`) |
+| **7 Days to Die** | `26900/UDP+TCP` | Windows / macOS | Cloud mods (`userdata/Mods`) | [Guide](/en/docs/games/seven-days-to-die) |
+| **Project Zomboid** | `16261–16262/UDP` | Windows / macOS | Steam Workshop | [Guide](/en/docs/games/project-zomboid) |
 | **Core Keeper** | `27015/UDP` | Windows | Thunderstore | Yes (`.world.gzip`) |
 | **Satisfactory** | `7777/UDP+TCP` | Windows | Cloud SML mods | Yes (`.sav`) |
-| **Left 4 Dead 2** | `27015/UDP` | Windows | Steam Workshop (`.vpk`) | Config & addons |
+| **Left 4 Dead 2** | `27015/UDP` | Windows | Steam Workshop (`.vpk`) | [Guide](/en/docs/games/left-4-dead-2) |
 | **Rust** | `28015/UDP` | Windows | uMod / Oxide plugins | Yes (`.sav`) |
 | **ARK: Survival Evolved** | `7777–7778/UDP` | Windows | Steam Workshop | Yes (`.ark`) |
 | **Counter-Strike 2** | `27015/UDP` | Windows | Cloud plugins (Metamod / CSS) | Config & plugins |
 
 > [!TIP]
 > Games listed as Windows-only do not ship an official macOS dedicated server binary from their publishers. To host them from a Linux server or NAS, use [Linux / NAS (GamePanel Lite)](/en/docs/quick-start/lite-deploy).
+
+## Multi-drive server storage and migration
+
+Dedicated server binaries often weigh **5–15 GB** each (e.g., Left 4 Dead 2 ~9 GB, Project Zomboid ~6.7 GB, Soulmask ~5.5 GB). GamePanel Desktop keeps your system drive clean with built-in multi-drive management:
+
+1. **Pick a download drive upfront**: Inside **Game Library → + Add Game**, switch or add a custom **Download location** (such as `D:\GamePanel`) before installing via built-in anonymous SteamCMD.
+2. **One-click cross-drive migration**: Open **Settings → Storage → Manage** to launch **Server Storage Overview**:
+   - Inspect per-game disk usage on a segmented bar and change or add default download locations;
+   - Click **Migrate** on any server to see available target drives with real-time free-space checks (drives without enough room are flagged automatically), with cancellable progress;
+   - Once complete, Desktop updates both your **Game Library** and all **stopped rooms** automatically—no need to recreate rooms or re-import saves.
+3. **Safe cleanup**: Click **Clean** with popover confirmation to reclaim space from unused servers without touching room save backups.
+
+![GamePanel Desktop Server Storage Overview modal showing per-game usage bar and multi-drive migration popover with live free-space validation](/docs/screenshots/desktop-server-storage-migrate.jpg)
 
 ## Share the join address
 

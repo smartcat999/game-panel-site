@@ -437,8 +437,8 @@ const enMessages: SiteMessages = {
     closeMenu: "Close menu",
   },
   hero: {
-    seasonalEvent: "v2.3.31",
-    enAnnouncementLabel: "Multi-drive server storage & migration, default SteamCMD & clearer lobby controls",
+    seasonalEvent: "v2.3.32",
+    enAnnouncementLabel: "Soulmask live players fix, multi-drive server storage & zero-shift update UX",
     h1: "Host game servers effortlessly",
     subtitle:
       "Open-source game server panel for 42 multiplayer titles. Host locally on Windows and macOS, or deploy on Linux and NAS with one command.",

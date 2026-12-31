@@ -49,7 +49,7 @@ GamePanel Desktop lets you run dedicated game servers directly on your Windows o
 
 ## Supported native desktop games
 
-GamePanel Desktop natively supports **17 popular multiplayer titles** with visual configuration editors, official gameplay presets, port conflict detection, and one-click Windows Firewall setup:
+GamePanel Desktop natively supports **19 popular multiplayer titles** with visual configuration editors, official gameplay presets, port conflict detection, and one-click Windows Firewall setup:
 
 | Game | Default Port | Desktop OS | Mod Ecosystem | Guide |
 |---|---|---|---|---|
@@ -70,6 +70,8 @@ GamePanel Desktop natively supports **17 popular multiplayer titles** with visua
 | Rust | `28015/UDP` | Windows | uMod / Oxide plugins | [Guide](/en/docs/games/rust) |
 | ARK: Survival Evolved | `7777–7778/UDP` | Windows | Steam Workshop | [Guide](/en/docs/games/ark) |
 | Counter-Strike 2 | `27015/UDP` | Windows | Metamod / CounterStrikeSharp | [Guide](/en/docs/games/counter-strike-2) |
+| Enshrouded | `15637/UDP` | Windows | — | [Guide](/en/docs/games/enshrouded) |
+| Garry's Mod | `27015/UDP` | Windows | Steam Workshop | [Guide](/en/docs/games/garrys-mod) |
 
 > [!TIP]
 > Games listed as Windows-only do not ship an official macOS dedicated server binary from their publishers. To host them from a Linux server or NAS, use [Linux / NAS (GamePanel Lite)](/en/docs/quick-start/lite-deploy).

@@ -53,6 +53,8 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
       { slug: ["games", "rust"], title: "腐蚀 (Rust)" },
       { slug: ["games", "satisfactory"], title: "幸福工厂 (Satisfactory)" },
       { slug: ["games", "core-keeper"], title: "护核纪元 (Core Keeper)" },
+      { slug: ["games", "enshrouded"], title: "雾锁王国 (Enshrouded)" },
+      { slug: ["games", "garrys-mod"], title: "盖瑞模组 (Garry's Mod)" },
       { slug: ["games", "counter-strike-2"], title: "反恐精英 2 (CS2)" },
       { slug: ["games", "counter-strike-16"], title: "反恐精英 1.6 (CS 1.6)" },
     ],

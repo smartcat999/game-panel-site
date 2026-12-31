@@ -53,7 +53,7 @@ description: 在 Windows 或 macOS 电脑上通过国内直链安装 GamePanel D
 
 ## 桌面端原生支持的游戏矩阵
 
-GamePanel Desktop 原生内置 17 款热门联机游戏的专用服务端支持（持续扩充中），均提供可视化参数表单、官方一键预设、端口冲突检查与 Windows 防火墙一键放行：
+GamePanel Desktop 原生内置 19 款热门联机游戏的专用服务端支持（持续扩充中），均提供可视化参数表单、官方一键预设、端口冲突检查与 Windows 防火墙一键放行：
 
 | 游戏 | 默认端口 | 支持平台 | 模组生态 | 开服指南 |
 |---|---|---|---|---|
@@ -74,6 +74,8 @@ GamePanel Desktop 原生内置 17 款热门联机游戏的专用服务端支持�
 | 腐蚀 (Rust) | `28015/UDP` | Windows | uMod / Oxide 插件 | [查看教程](/docs/games/rust) |
 | 方舟：生存进化 (ARK) | `7777–7778/UDP` | Windows | Steam 创意工坊 | [查看教程](/docs/games/ark) |
 | 反恐精英 2 (CS2) | `27015/UDP` | Windows | Metamod / CounterStrikeSharp | [查看教程](/docs/games/counter-strike-2) |
+| 雾锁王国 (Enshrouded) | `15637/UDP` | Windows | — | [查看教程](/docs/games/enshrouded) |
+| 盖瑞模组 (Garry's Mod) | `27015/UDP` | Windows | Steam 创意工坊 | [查看教程](/docs/games/garrys-mod) |
 
 > [!TIP]
 > 标为仅限 Windows 的游戏是因为官方 Steam 专用服务端未提供 macOS 原生版本；如在 macOS 或 Linux 上托管这些游戏，推荐使用 [Linux / NAS 部署（GamePanel Lite）](/docs/quick-start/lite-deploy)。

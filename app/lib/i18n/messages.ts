@@ -450,8 +450,8 @@ const enMessages: SiteMessages = {
     closeMenu: "Close menu",
   },
   hero: {
-    seasonalEvent: "v2.3.44",
-    enAnnouncementLabel: "One-click relay self-test, dataDir lock & multi-gateway failover",
+    seasonalEvent: "v2.3.45",
+    enAnnouncementLabel: "Localized preflight & self-test, hardened failover & concurrent port retry",
     h1: "Host game servers effortlessly",
     subtitle:
       "Open-source game server panel for 42 multiplayer titles. Host locally on Windows and macOS, or deploy on Linux and NAS with one command.",

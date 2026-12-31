@@ -438,7 +438,7 @@ const enMessages: SiteMessages = {
     closeMenu: "Close menu",
   },
   hero: {
-    seasonalEvent: "v2.3.39",
+    seasonalEvent: "v2.3.40",
     enAnnouncementLabel: "Capability-gated controls, Soulmask EchoPort polish & clean storage paths",
     h1: "Host game servers effortlessly",
     subtitle:

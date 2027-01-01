@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import LogoMark from "@/app/components/LogoMark";
-import { DST_PUZZLES_HREF, LATEST_FINDERS_FEAST_HREF, WINTERS_FEAST_HREF } from "../_lib/events";
+import { LATEST_FINDERS_FEAST_HREF, WINTERS_FEAST_HREF } from "../_lib/events";
 
 const events = [
   { id: "finders", href: LATEST_FINDERS_FEAST_HREF, title: "冬日寻宝", short: "寻宝" },
   { id: "winters", href: WINTERS_FEAST_HREF, title: "冬季盛宴", short: "盛宴" },
-  { id: "puzzles", href: DST_PUZZLES_HREF, title: "隐藏解密", short: "解密" },
   { id: "theater", href: "/tools/dst", title: "3D 剧场", short: "剧场" },
 ] as const;
 

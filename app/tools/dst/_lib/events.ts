@@ -30,8 +30,6 @@ export const LATEST_FINDERS_FEAST_HREF = "/tools/dst/events/finders-feast-2026";
 
 export const WINTERS_FEAST_HREF = "/tools/dst/events/winters-feast-2026";
 
-export const DST_PUZZLES_HREF = "/tools/dst/puzzles";
-
 export const DST_EVENT_TIMELINE: DstEventNode[] = [
   {
     id: "finders-feast-2026",

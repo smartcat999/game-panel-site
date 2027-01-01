@@ -664,3 +664,74 @@ export function HoloCardsPosterCard() {
     </Link>
   );
 }
+
+/**
+ * Torchlit ancient-ruins poster card for the permanent Cyclum & Metheus secret web puzzles (/tools/dst/puzzles).
+ */
+export function SecretPuzzlesPosterCard() {
+  return (
+    <Link
+      href="/tools/dst/puzzles"
+      className={`group relative flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[24px] bg-[#16100C] p-7 shadow-[0_20px_48px_-28px_rgba(22,16,12,0.72)] transition-transform duration-300 hover:-translate-y-0.5 ${focusRing}`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_68%_28%,rgba(232,164,60,0.34),transparent_54%),radial-gradient(circle_at_24%_30%,rgba(147,96,216,0.26),transparent_54%),linear-gradient(155deg,#1d140e_0%,#140f17_55%,#0e0a08_100%)] transition-transform duration-700 group-hover:scale-105"
+      />
+
+      {/* Maxwell + Gothic Firepit torchlit vignette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-4 flex items-end justify-center gap-3"
+      >
+        <div className="relative mb-2 flex flex-col items-center">
+          <span className="mb-[-18px] h-16 w-16 rounded-full bg-[radial-gradient(circle,#FFF2B2_0%,#F59E0B_44%,rgba(245,158,11,0)_74%)] blur-[3px]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/tools/dst/cast/firepit-bowl-gothic.png"
+            alt=""
+            className="relative z-10 h-12 w-auto object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.7)]"
+          />
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/tools/dst/cast/maxwell-original-in-game.png"
+          alt=""
+          className="h-[146px] w-[104px] object-cover object-left drop-shadow-[0_14px_18px_rgba(0,0,0,0.68)] transition-transform duration-500 group-hover:-translate-y-1"
+        />
+      </div>
+
+      {/* Subtle 3x2 ancient rune dots accent */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-5 top-5 grid grid-cols-3 gap-1.5 rounded-xl border border-[#e6be78]/25 bg-black/40 p-2 backdrop-blur-sm"
+      >
+        {[1, 2, 3, 4, 5, 6].map((n) => (
+          <span
+            key={n}
+            className="flex h-4 w-4 items-center justify-center rounded bg-[#e6a43c]/25 font-mono text-[9px] font-bold text-[#ffd87d]"
+          >
+            {n}
+          </span>
+        ))}
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(16,11,8,0.06)_0%,rgba(16,11,8,0.5)_54%,rgba(14,10,7,0.95)_100%)]"
+      />
+
+      <div className="relative z-10">
+        <p className="text-xs font-semibold text-[#F6CA86]">永久常驻 · 3 件免费专属皮肤</p>
+        <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-white">循回 & 远古双解密助手</h3>
+        <p className="mt-1.5 text-sm text-white/78">
+          悲惨火把密语清单 + 远古棋盘 6 格算法求解器与宝箱指令。
+        </p>
+        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#F6CA86]">
+          <span>开始解密</span>
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+        </span>
+      </div>
+    </Link>
+  );
+}

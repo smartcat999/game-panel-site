@@ -44,6 +44,17 @@ export const EVENT_CATALOG: CatalogEntry[] = [
     featuredVisual: "dst-winter",
   },
   {
+    id: "dst-secret-puzzles",
+    gameId: "dst",
+    gameName: "饥荒联机版",
+    status: "evergreen",
+    title: "循回 & 远古双解密助手",
+    shortTitle: "隐藏解密助手",
+    summary: "永久常驻官方隐藏解谜：悲惨火把密语清单 + 远古棋盘 6 格算法求解器与宝箱指令生成。",
+    actionLabel: "开始解密",
+    href: "/tools/dst/puzzles",
+  },
+  {
     id: "dst-origami-theater",
     gameId: "dst",
     gameName: "饥荒联机版",

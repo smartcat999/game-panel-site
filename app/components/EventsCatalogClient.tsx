@@ -8,6 +8,7 @@ import {
   HoloCardsPosterCard,
   OrigamiTheaterPosterCard,
   RadarScriptPosterCard,
+  SecretPuzzlesPosterCard,
 } from "./EventShowcaseCards";
 import { FeedbackButton } from "./FeedbackModal";
 import { getGameFilters } from "@/app/lib/catalog";
@@ -82,7 +83,8 @@ export default function EventsCatalogClient() {
       {showDst && (
         <div className="mt-8 space-y-6">
           <WinterEventPosters />
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <SecretPuzzlesPosterCard />
             <HoloCardsPosterCard />
             <OrigamiTheaterPosterCard />
             <RadarScriptPosterCard />

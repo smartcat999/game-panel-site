@@ -18,10 +18,24 @@ interface Particle {
   vtumble: number;
   color: string;
   alpha: number;
+  goldSparkle?: boolean;
+}
+
+interface CornerFirework {
+  x: number;
+  y: number;
+  progress: number;
+  color: string;
 }
 
 const AUTUMN_COLORS = ["#EA580C", "#D97706", "#DC2626", "#CA8A04", "#C2410C"];
 const SAKURA_COLORS = ["#F472B6", "#FB7185", "#FDA4AF", "#F9A8D4"];
+
+export function isNewYearWindow(now = new Date()): boolean {
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  return (month === 12 && day === 31) || (month === 1 && day <= 5);
+}
 
 function resolveSeasonalEffect(): ResolvedEffect {
   const month = new Date().getMonth() + 1;
@@ -65,6 +79,55 @@ function drawSnowflake(ctx: CanvasRenderingContext2D, p: Particle, isDark: boole
   ctx.beginPath();
   ctx.arc(0, 0, Math.max(1, r * 0.22), 0, Math.PI * 2);
   ctx.fill();
+}
+
+function drawGoldSparkle(ctx: CanvasRenderingContext2D, p: Particle, isDark: boolean) {
+  const r = p.size * 1.15;
+  ctx.fillStyle = isDark ? "rgba(251, 191, 36, 0.82)" : "rgba(217, 119, 6, 0.58)";
+  ctx.beginPath();
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 2;
+    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    ctx.lineTo(Math.cos(a + Math.PI / 4) * r * 0.34, Math.sin(a + Math.PI / 4) * r * 0.34);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawCornerFireworks(
+  ctx: CanvasRenderingContext2D,
+  bursts: CornerFirework[],
+  vw: number,
+  vh: number,
+  isDark: boolean,
+) {
+  for (const b of bursts) {
+    b.progress += 0.0045;
+    if (b.progress > 1) {
+      b.progress = 0;
+      b.x = Math.random() < 0.5 ? 0.12 + Math.random() * 0.16 : 0.72 + Math.random() * 0.16;
+      b.y = 0.14 + Math.random() * 0.18;
+      b.color = Math.random() < 0.55 ? "#F59E0B" : "#E11D48";
+    }
+    if (b.progress > 0.62) continue;
+    const p = b.progress / 0.62;
+    const alpha = (1 - p) * (isDark ? 0.48 : 0.32);
+    const radius = 10 + p * 36;
+    ctx.save();
+    ctx.translate(b.x * vw, b.y * vh);
+    ctx.strokeStyle = b.color;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = 1.2;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI * 2) / 12;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * radius * 0.48, Math.sin(a) * radius * 0.48);
+      ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 function drawSakuraPetal(ctx: CanvasRenderingContext2D, p: Particle) {
@@ -141,6 +204,13 @@ export default function HeroSeasonalCanvas() {
   useEffect(() => {
     const activeEffect = resolveSeasonalEffect();
     if (activeEffect === "none") return;
+    const newYearActive = activeEffect === "snow" && isNewYearWindow();
+    const cornerBursts: CornerFirework[] = newYearActive
+      ? [
+          { x: 0.18, y: 0.2, progress: 0.15, color: "#F59E0B" },
+          { x: 0.82, y: 0.18, progress: 0.65, color: "#E11D48" },
+        ]
+      : [];
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -193,6 +263,7 @@ export default function HeroSeasonalCanvas() {
               ? AUTUMN_COLORS[i % AUTUMN_COLORS.length]
               : SAKURA_COLORS[i % SAKURA_COLORS.length],
           alpha: (0.44 + Math.random() * 0.32) * Math.min(1, depth + 0.15),
+          goldSparkle: newYearActive && i % 5 === 0,
         });
       }
     };
@@ -255,11 +326,17 @@ export default function HeroSeasonalCanvas() {
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.globalAlpha = p.alpha;
-        if (activeEffect === "snow") drawSnowflake(ctx, p, isDark);
-        else if (activeEffect === "sakura") drawSakuraPetal(ctx, p);
+        if (activeEffect === "snow") {
+          if (p.goldSparkle) drawGoldSparkle(ctx, p, isDark);
+          else drawSnowflake(ctx, p, isDark);
+        } else if (activeEffect === "sakura") drawSakuraPetal(ctx, p);
         else if (activeEffect === "autumn") drawMapleLeaf(ctx, p);
         else if (activeEffect === "summer") drawFirefly(ctx, p, isDark, t);
         ctx.restore();
+      }
+
+      if (newYearActive && vw >= 640) {
+        drawCornerFireworks(ctx, cornerBursts, vw, vh, isDark);
       }
 
       rafId = window.requestAnimationFrame(tick);

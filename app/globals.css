@@ -222,3 +222,48 @@ pre,
     border-radius: 9999px;
   }
 }
+
+/* Seasonal New Year Hero atmosphere (auto-active Dec 31 – Jan 5, zero layout shift) */
+.gp-ny-hero-glow {
+  background: radial-gradient(
+    ellipse 78% 60% at 50% 0%,
+    rgba(245, 158, 11, 0.16) 0%,
+    rgba(225, 29, 72, 0.08) 42%,
+    transparent 82%
+  );
+}
+
+html[data-docs-theme="dark"] .gp-ny-hero-glow {
+  background: radial-gradient(
+    ellipse 78% 62% at 50% 0%,
+    rgba(225, 29, 72, 0.22) 0%,
+    rgba(245, 158, 11, 0.14) 42%,
+    rgba(43, 58, 232, 0.08) 70%,
+    transparent 90%
+  );
+}
+
+@keyframes gp-lantern-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.gp-lantern-sway {
+  animation: gp-lantern-sway 5.6s ease-in-out infinite;
+}
+
+.gp-lantern-sway-slow {
+  animation: gp-lantern-sway 6.8s ease-in-out infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-lantern-sway,
+  .gp-lantern-sway-slow {
+    animation: none;
+  }
+}

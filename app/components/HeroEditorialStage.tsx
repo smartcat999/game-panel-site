@@ -12,12 +12,12 @@ import {
   useTransform,
 } from "motion/react";
 import { ArrowRight, ArrowUpRight, Check, Copy, Download } from "lucide-react";
-import { useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { SITE_LINKS, type AnnouncementMeta } from "@/app/lib/catalog";
 import { useClientOS } from "@/app/lib/detectOS";
 import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
 import { getMessages } from "@/app/lib/i18n/messages";
-import HeroSeasonalCanvas from "./HeroSeasonalCanvas";
+import HeroSeasonalCanvas, { isNewYearWindow } from "./HeroSeasonalCanvas";
 
 const SPRING = { type: "spring" as const, stiffness: 540, damping: 38 };
 const focusRing =
@@ -146,6 +146,11 @@ export default function HeroEditorialStage({
   const [manualScreenId, setManualScreenId] = useState<string | null>(null);
   const [manualInstallMode, setManualInstallMode] = useState<"desktop" | "linux" | null>(null);
   const [copied, setCopied] = useState(false);
+  const [newYearWindow, setNewYearWindow] = useState(false);
+
+  useEffect(() => {
+    setNewYearWindow(isNewYearWindow());
+  }, []);
 
   const installMode: "desktop" | "linux" =
     manualInstallMode ?? (clientOS === "linux" ? "linux" : "desktop");
@@ -240,6 +245,94 @@ export default function HeroEditorialStage({
         className="pointer-events-none absolute inset-x-0 top-0 h-[660px]"
         style={{ background: "var(--site-hero-glow)" }}
       />
+
+      {/* Automatic New Year warm atmosphere layer (Dec 31 – Jan 5, zero layout shift) */}
+      {newYearWindow && (
+        <>
+          <div
+            aria-hidden
+            className="gp-ny-hero-glow pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-14 z-10 hidden justify-between px-4 sm:flex lg:px-8"
+          >
+            <svg viewBox="0 0 180 175" className="h-32 w-32 overflow-visible opacity-90 lg:h-40 lg:w-40">
+              <defs>
+                <radialGradient id="gpNyLanternGrad" cx="45%" cy="38%" r="65%">
+                  <stop offset="0%" stopColor="#FEF08A" />
+                  <stop offset="48%" stopColor="#F97316" />
+                  <stop offset="100%" stopColor="#BE123C" />
+                </radialGradient>
+              </defs>
+              <path
+                d="M-12 18 Q 38 28, 78 14 T 144 26"
+                fill="none"
+                stroke="#9F4A3A"
+                strokeWidth="2"
+                strokeLinecap="round"
+                opacity="0.65"
+              />
+              <path
+                d="M48 22 Q 72 44, 102 48"
+                fill="none"
+                stroke="#9F4A3A"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                opacity="0.55"
+              />
+              <g fill="#E11D48" opacity="0.8">
+                <circle cx="32" cy="18" r="4" />
+                <circle cx="36" cy="14" r="3" />
+                <circle cx="29" cy="14" r="3" />
+                <circle cx="88" cy="16" r="3.5" />
+                <circle cx="92" cy="13" r="2.8" />
+                <circle cx="104" cy="48" r="3.5" />
+                <circle cx="136" cy="25" r="3" />
+              </g>
+              <circle cx="33" cy="16" r="1.3" fill="#FDE047" />
+              <circle cx="89" cy="15" r="1.2" fill="#FDE047" />
+              <g className="gp-lantern-sway" style={{ transformOrigin: "60px 22px" }}>
+                <line x1="60" y1="22" x2="60" y2="54" stroke="#D97706" strokeWidth="1.4" />
+                <rect x="52" y="52" width="16" height="4" rx="1.5" fill="#D97706" />
+                <ellipse cx="60" cy="78" rx="18" ry="24" fill="url(#gpNyLanternGrad)" stroke="#F59E0B" strokeWidth="1.2" />
+                <path
+                  d="M51 56 Q 60 78, 51 100 M69 56 Q 60 78, 69 100"
+                  fill="none"
+                  stroke="#FDE68A"
+                  strokeWidth="0.9"
+                  opacity="0.65"
+                />
+                <rect x="53" y="100" width="14" height="3.5" rx="1.5" fill="#D97706" />
+                <line x1="60" y1="103.5" x2="60" y2="124" stroke="#E11D48" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="60" cy="110" r="2.2" fill="#F59E0B" />
+              </g>
+            </svg>
+
+            <svg viewBox="0 0 150 150" className="h-28 w-28 overflow-visible opacity-85 lg:h-36 lg:w-36">
+              <path
+                d="M162 20 Q 112 30, 68 18"
+                fill="none"
+                stroke="#9F4A3A"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                opacity="0.6"
+              />
+              <g fill="#E11D48" opacity="0.75">
+                <circle cx="122" cy="24" r="3.5" />
+                <circle cx="76" cy="19" r="3" />
+              </g>
+              <g className="gp-lantern-sway-slow" style={{ transformOrigin: "96px 24px" }}>
+                <line x1="96" y1="24" x2="96" y2="50" stroke="#D97706" strokeWidth="1.3" />
+                <rect x="90" y="48" width="12" height="3.5" rx="1.2" fill="#D97706" />
+                <ellipse cx="96" cy="69" rx="14" ry="19" fill="url(#gpNyLanternGrad)" stroke="#F59E0B" strokeWidth="1.1" />
+                <rect x="90.5" y="87" width="11" height="3" rx="1.2" fill="#D97706" />
+                <line x1="96" y1="90" x2="96" y2="108" stroke="#E11D48" strokeWidth="1.6" strokeLinecap="round" />
+              </g>
+            </svg>
+          </div>
+        </>
+      )}
 
       <HeroSeasonalCanvas />
 

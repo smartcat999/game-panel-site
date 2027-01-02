@@ -19,7 +19,16 @@ export function DstBrandLinks() {
   return (
     <div className="pointer-events-auto flex shrink-0 items-center gap-2.5 text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)] sm:gap-3.5">
       <Link
+        href="/docs/games/dst"
+        data-umami-event="dst-header-to-guide"
+        className="text-[12.5px] font-medium whitespace-nowrap text-white/85 transition-opacity hover:text-white hover:underline"
+      >
+        饥荒开服
+      </Link>
+      <span aria-hidden className="h-3 w-px bg-white/25" />
+      <Link
         href="/"
+        data-umami-event="dst-header-to-home"
         aria-label="GamePanel 开源项目官网"
         title="GamePanel 开源项目官网"
         className="inline-flex items-center gap-1.5 text-[13px] font-semibold tracking-tight whitespace-nowrap opacity-90 transition-opacity hover:opacity-100"
@@ -31,6 +40,7 @@ export function DstBrandLinks() {
         href={SITE_LINKS.github}
         target="_blank"
         rel="noopener noreferrer"
+        data-umami-event="dst-header-to-github"
         aria-label="GitHub 开源仓库"
         title="GitHub"
         className="inline-flex items-center justify-center opacity-80 transition-opacity hover:opacity-100"

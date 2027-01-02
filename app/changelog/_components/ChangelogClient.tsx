@@ -403,6 +403,8 @@ export function ChangelogClient({
                       <a
                         key={item.id}
                         href={item.href}
+                        data-umami-event={`download-desktop-${item.id}`}
+                        data-umami-event-source="changelog-hero"
                         className={
                           idx === 0
                             ? `inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#2B3AE8] px-3.5 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#2330C8] ${focusRing}`
@@ -616,6 +618,8 @@ export function ChangelogClient({
                         <a
                           key={item.id}
                           href={item.href}
+                          data-umami-event={`download-desktop-${item.id}`}
+                          data-umami-event-source="changelog-list"
                           className="inline-flex items-center gap-1 font-medium text-[var(--docs-accent)] transition-opacity duration-150 hover:opacity-80"
                         >
                           <Download className="h-3.5 w-3.5" aria-hidden />

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Globe } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Globe } from "lucide-react";
 import type { LoadedDoc } from "../_lib/docs";
 import { getPrevNextDocs, githubEditUrl } from "../_lib/nav";
 import { DocsToc } from "./DocsToc";
 import { MarkdownRenderer } from "./MarkdownRenderer";
 import { DocFeedbackBar } from "@/app/components/FeedbackModal";
-import { DEFAULT_LOCALE, type SiteLocale } from "@/app/lib/i18n/config";
+import { DEFAULT_LOCALE, localizePath, type SiteLocale } from "@/app/lib/i18n/config";
 import { getMessages } from "@/app/lib/i18n/messages";
 
 export function DocArticleView({
@@ -57,6 +57,25 @@ export function DocArticleView({
             locale={doc.isFallbackLocale ? DEFAULT_LOCALE : locale}
           />
         </div>
+
+        {doc.slug[0] === "games" && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--docs-border-subtle)] pt-5 text-[13.5px]">
+            <span className="text-[var(--docs-ink-muted)]">
+              {locale === DEFAULT_LOCALE
+                ? `想快速启动 ${doc.title} 专服？桌面端双击开房、自带模组安装与公网联机。`
+                : `Ready to host ${doc.title}? Launch in minutes with GamePanel Desktop.`}
+            </span>
+            <Link
+              href={localizePath("/changelog", locale)}
+              data-umami-event="doc-to-desktop-download"
+              data-umami-event-game={doc.slug[1] || "game"}
+              className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[var(--docs-accent)] transition-opacity hover:underline"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden />
+              <span>{locale === DEFAULT_LOCALE ? "免费下载桌面端" : "Download Desktop"}</span>
+            </Link>
+          </div>
+        )}
 
         <DocFeedbackBar docTitle={doc.title} locale={locale} />
 

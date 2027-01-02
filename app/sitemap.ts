@@ -76,7 +76,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_ORIGIN}/tools/dst/events/finders-feast-2026`,
       lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.7,
+      priority: 0.85,
     },
     {
       url: `${SITE_ORIGIN}/tools/dst/events/winters-feast-2026`,
@@ -94,6 +94,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const docRoutes: MetadataRoute.Sitemap = getAllDocSlugs().flatMap((slug) => {
     const basePath = `/docs/${slug.join("/")}`;
+    const isGameGuide = slug[0] === "games";
     const alternates = buildSitemapAlternates(basePath);
     return SUPPORTED_LOCALES.map((spec) => ({
       url: `${SITE_ORIGIN}${localizePath(basePath, spec.code)}`,
@@ -101,7 +102,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority:
         spec.code === DEFAULT_LOCALE
-          ? 0.8
+          ? isGameGuide
+            ? 0.85
+            : 0.8
           : hasLocalizedDoc(slug, spec.code)
             ? 0.8
             : 0.6,

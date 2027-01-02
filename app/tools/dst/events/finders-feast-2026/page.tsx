@@ -397,6 +397,27 @@ export default function FindersFeastSubPage() {
               </span>
             )}
           </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-[11.5px] text-[#9fb0c7]">
+            <span>和朋友联机开饥荒专服？</span>
+            <div className="flex items-center gap-2.5 font-medium">
+              <Link
+                href="/docs/games/dst"
+                data-umami-event="feast-to-dst-guide"
+                className="text-[#f7cb75] transition hover:underline"
+              >
+                3 分钟开服教程
+              </Link>
+              <span aria-hidden className="text-white/25">·</span>
+              <Link
+                href="/"
+                data-umami-event="feast-to-home"
+                className="text-[#e2e8f0] transition hover:text-white hover:underline"
+              >
+                下载免费面板
+              </Link>
+            </div>
+          </div>
         </div>
       </main>
 

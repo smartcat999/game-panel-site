@@ -342,6 +342,7 @@ export default function HeroEditorialStage({
             <motion.div {...intro(0.02)} className="mb-3.5 flex justify-center sm:mb-5">
               <Link
                 href={locale === DEFAULT_LOCALE && announcement ? announcement.href : localizePath("/changelog", locale)}
+                data-umami-event="click-hero-announcement"
                 className={`group inline-flex max-w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-[13px] font-medium text-[var(--site-ink-body)] transition-colors duration-150 hover:text-[var(--site-accent)] sm:gap-2.5 ${focusRing}`}
               >
                 <span className="relative flex h-2 w-2 shrink-0">
@@ -444,6 +445,8 @@ export default function HeroEditorialStage({
                     <a
                       key={btn.id}
                       href={btn.href}
+                      data-umami-event={`download-desktop-${btn.id}`}
+                      data-umami-event-source="hero"
                       className={
                         btn.primary
                           ? `inline-flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2B3AE8] px-2.5 text-[12.5px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(43,58,232,0.75)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#3545F5] active:translate-y-0 active:scale-[0.98] sm:gap-2 sm:px-5 sm:text-[14px] ${focusRing}`
@@ -476,6 +479,8 @@ export default function HeroEditorialStage({
                     <button
                       type="button"
                       onClick={() => void handleCopyInstall()}
+                      data-umami-event="copy-install-command"
+                      data-umami-event-source="hero"
                       title={copied ? t.hero.copiedCmd : t.hero.copyCmd}
                       aria-label={copied ? t.hero.copiedCmd : t.hero.copyCmd}
                       className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-150 active:scale-[0.94] ${focusRing} ${

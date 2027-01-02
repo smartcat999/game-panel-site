@@ -195,6 +195,7 @@ export function CommunityModal({
                     href={`${SITE_LINKS.github}/discussions`}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-umami-event="join-community-github"
                     className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#2b3ae8] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#2432cf] ${focusRing}`}
                   >
                     <span>GitHub Discussions</span>
@@ -292,6 +293,7 @@ export function CommunityModal({
                       <button
                         type="button"
                         onClick={() => void handleCopyText(activeChannel.number)}
+                        data-umami-event="copy-qq-group"
                         className={`inline-flex h-[34px] items-center gap-2 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-subtle)] px-3 text-[12.5px] transition-colors hover:border-[var(--site-border-strong)] ${focusRing}`}
                       >
                         <span className="text-[var(--site-ink-subtle)]">群号</span>
@@ -331,6 +333,7 @@ export function CommunityModal({
                         href={activeChannel.joinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-umami-event={`join-community-${activeChannel.kind}`}
                         className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#2b3ae8] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#2432cf] ${focusRing}`}
                       >
                         <span>{activeChannel.ctaLabel}</span>
@@ -379,6 +382,7 @@ export function CommunityButton({
     <>
       <button
         type="button"
+        data-umami-event="open-community-modal"
         onClick={() => {
           onOpen?.();
           setOpen(true);

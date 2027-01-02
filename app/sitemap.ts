@@ -79,6 +79,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     },
     {
+      url: `${SITE_ORIGIN}/tools/server-config`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
       url: `${SITE_ORIGIN}/tools/dst/events/winters-feast-2026`,
       lastModified: now,
       changeFrequency: "weekly",

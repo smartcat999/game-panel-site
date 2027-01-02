@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   WinterEventPosters,
   HoloCardsPosterCard,
@@ -77,31 +77,6 @@ export default function EventsCatalogClient() {
           />
         </div>
       </div>
-
-      {/* Utility strip: Server Config & Hardware Estimator */}
-      <Link
-        href="/tools/server-config"
-        data-umami-event="events-to-server-config"
-        className={`mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] px-6 py-5 transition-colors hover:border-[var(--site-accent)]/45 ${focusRing}`}
-      >
-        <div className="flex items-start gap-3.5">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--site-accent-soft)] text-[var(--site-accent)]">
-            <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden />
-          </span>
-          <div>
-            <div className="text-[15px] font-semibold text-[var(--site-ink)]">
-              热门游戏开服配置生成器 & 内存硬件评估
-            </div>
-            <p className="mt-1 text-[13px] text-[var(--site-ink-muted)]">
-              在线生成幻兽帕鲁 PalWorldSettings.ini、七日杀 serverconfig.xml、灵魂面甲启动参数与 Minecraft server.properties，并一键估算开服内存与上行带宽。
-            </p>
-          </div>
-        </div>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[var(--site-accent)]">
-          <span>立即使用</span>
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </span>
-      </Link>
 
       {/* Full-bleed cinema stage + 3 poster cards */}
       {showDst && (
